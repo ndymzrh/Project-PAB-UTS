@@ -3,13 +3,11 @@ package id.ac.stmi.mobileproject
 import android.animation.Animator
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
-import android.animation.ValueAnimator
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
@@ -79,13 +77,6 @@ class SplashActivity : AppCompatActivity() {
         binding.root.removeCallbacks(openTarget)
         super.onDestroy()
     }
-
-    private fun animatorsEnabled(): Boolean =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            ValueAnimator.areAnimatorsEnabled()
-        } else {
-            Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
-        }
 
     private fun playLogoAnimation() = with(binding) {
         splashGearTop.setPivot(0.5f, 0.376f)

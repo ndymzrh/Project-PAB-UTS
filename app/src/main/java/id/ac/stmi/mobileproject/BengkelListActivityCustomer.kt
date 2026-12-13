@@ -28,6 +28,8 @@ import id.ac.stmi.mobileproject.databinding.ActivityBengkelListCustomerBinding
  */
 class BengkelListActivityCustomer : AppCompatActivity() {
 
+    private val listEntrance by lazy { ListEntrance(binding.rvBengkel) }
+
     private lateinit var binding: ActivityBengkelListCustomerBinding
     private lateinit var adapter: BengkelListAdapter
     private val db by lazy { FirebaseFirestore.getInstance() }
@@ -133,6 +135,7 @@ class BengkelListActivityCustomer : AppCompatActivity() {
             hasil = hasil.sortedBy { Jarak.meter(l.latitude, l.longitude, it.lat, it.lng) }
         }
         adapter.submit(hasil, lokasiSaya)
+        listEntrance.onDataShown(hasil.isNotEmpty())
         binding.tvKosong.visibility = if (hasil.isEmpty()) View.VISIBLE else View.GONE
         binding.rvBengkel.visibility = if (hasil.isEmpty()) View.GONE else View.VISIBLE
     }

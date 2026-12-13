@@ -4,8 +4,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Patterns
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
@@ -13,6 +13,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.transition.AutoTransition
+import androidx.transition.TransitionManager
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -34,7 +36,7 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var etEmail: TextInputEditText
     private lateinit var etPassword: TextInputEditText
     private lateinit var btnLogin: MaterialButton
-    private lateinit var progressBar: ProgressBar
+    private lateinit var morphLogin: MorphButtonHelper
 
     companion object {
         // Nilai field "role" di Firestore: users/{uid}.role
@@ -67,13 +69,21 @@ class LoginActivity : AppCompatActivity() {
         etEmail = findViewById(R.id.etEmail)
         etPassword = findViewById(R.id.etPassword)
         btnLogin = findViewById(R.id.btnLogin)
-        progressBar = findViewById(R.id.progressBar)
+        morphLogin = MorphButtonHelper(btnLogin, findViewById(R.id.btnLoginProgress))
         val layoutDaftar = findViewById<LinearLayout>(R.id.layoutDaftar)
         val tvDaftar = findViewById<TextView>(R.id.tvDaftar)
         val tvLupaPassword = findViewById<TextView>(R.id.tvLupaPassword)
 
         // 2. Sembunyikan "Daftar" saat pilihan Staf dipilih
+        val roleSwitcher = RoleSwitcher(rgRole, findViewById(R.id.roleIndicator))
         rgRole.setOnCheckedChangeListener { _, checkedId ->
+            roleSwitcher.onSelectionChanged()
+            if (animatorsEnabled()) {
+                TransitionManager.beginDelayedTransition(
+                    layoutDaftar.parent as ViewGroup,
+                    AutoTransition().setDuration(200)
+                )
+            }
             layoutDaftar.visibility =
                 if (checkedId == R.id.rbPetugas) View.GONE else View.VISIBLE
         }
@@ -212,8 +222,7 @@ class LoginActivity : AppCompatActivity() {
     // UTIL
     // ---------------------------------------------------------------
     private fun setLoading(loading: Boolean) {
-        progressBar.visibility = if (loading) View.VISIBLE else View.GONE
-        btnLogin.isEnabled = !loading
+        if (loading) morphLogin.startLoading() else morphLogin.stopLoading()
     }
 
     private fun pesanError(e: Exception?): String = when (e) {

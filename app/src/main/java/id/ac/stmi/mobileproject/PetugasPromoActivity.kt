@@ -21,6 +21,8 @@ import id.ac.stmi.mobileproject.databinding.ActivityPromoPetugasBinding
 
 class PetugasPromoActivity : AppCompatActivity() {
 
+    private val listEntrance by lazy { ListEntrance(rvPromo) }
+
     private lateinit var binding: ActivityPromoPetugasBinding
     private lateinit var adapter: PetugasPromoAdapter
     private lateinit var rvPromo: RecyclerView
@@ -99,6 +101,7 @@ class PetugasPromoActivity : AppCompatActivity() {
                 else -> null // chipSemua
             }
             warnaiChip(group)
+            listEntrance.replayOnNextData()
             render()
         }
         warnaiChip(chipGroup)
@@ -121,7 +124,7 @@ class PetugasPromoActivity : AppCompatActivity() {
 
         // Total di header mengikuti kategori yang dipilih (Semua = seluruh promo aktif)
         binding.tvTotal.text = "${list.size} promo aktif"
-        adapter.submitList(list)
+        adapter.submitList(list) { listEntrance.onDataShown(list.isNotEmpty()) }
         tvKosong.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
     }
 

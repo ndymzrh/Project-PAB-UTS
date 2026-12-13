@@ -18,6 +18,8 @@ import java.util.Locale
 
 class HomeActivityPetugas : AppCompatActivity() {
 
+    private val listEntrance by lazy { ListEntrance(binding.rvBooking) }
+
     private lateinit var binding: ActivityHomePetugasBinding
     private val auth by lazy { FirebaseAuth.getInstance() }
     private val db by lazy { FirebaseFirestore.getInstance() }
@@ -116,7 +118,7 @@ class HomeActivityPetugas : AppCompatActivity() {
         binding.tvPendapatan.text = "${monthlyRevenue.keRupiah()} bulan ini"
 
         val preview = bookings.filter { it.status in activeStatuses }.take(3)
-        bookingAdapter.submitList(preview)
+        bookingAdapter.submitList(preview) { listEntrance.onDataShown(preview.isNotEmpty()) }
         binding.tvNoBooking.isVisible = preview.isEmpty()
         binding.rvBooking.isVisible = preview.isNotEmpty()
     }
@@ -133,7 +135,7 @@ class HomeActivityPetugas : AppCompatActivity() {
     private fun setupClicks() {
         // Menu cepat
         binding.menuBooking.setOnClickListener { startActivity(Intent(this, BookingPetugasActivity::class.java)) }
-        binding.menuServis.setOnClickListener { toast("Kelola servis") }
+        binding.menuServis.setOnClickListener { startActivity(Intent(this, KelolaServisActivity::class.java)) }
         binding.menuTeknisi.setOnClickListener { toast("Kelola teknisi") }
         binding.menuPelanggan.setOnClickListener {
             startActivity(Intent(this, PetugasPelangganActivity::class.java))
@@ -169,9 +171,11 @@ class HomeActivityPetugas : AppCompatActivity() {
                     false
                 }
                 R.id.nav_servis -> {
-                    toast("Kelola servis")
-                    // Kembalikan seleksi ke tab Home agar tidak salah nyala
-                    binding.bottomNav.post { binding.bottomNav.selectedItemId = R.id.nav_home }
+                    val intent = Intent(this, KelolaServisActivity::class.java).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                    }
+                    startActivity(intent)
+                    overridePendingTransition(0, 0)
                     false
                 }
                 R.id.nav_account -> {

@@ -17,6 +17,8 @@ import id.ac.stmi.mobileproject.databinding.ActivityPetugasPelangganBinding
 
 class PetugasPelangganActivity : AppCompatActivity() {
 
+    private val listEntrance by lazy { ListEntrance(binding.rvPelanggan) }
+
     private lateinit var binding: ActivityPetugasPelangganBinding
     private val db by lazy { FirebaseFirestore.getInstance() }
     private val adapter = PelangganAdapter { p ->
@@ -86,6 +88,7 @@ class PetugasPelangganActivity : AppCompatActivity() {
                     it.noHp.contains(kata)
         }
         adapter.submit(hasil)
+        listEntrance.onDataShown(hasil.isNotEmpty())
         binding.tvTotal.text = "${hasil.size} pelanggan"
         binding.tvKosong.visibility = if (hasil.isEmpty()) View.VISIBLE else View.GONE
         binding.rvPelanggan.visibility = if (hasil.isEmpty()) View.GONE else View.VISIBLE

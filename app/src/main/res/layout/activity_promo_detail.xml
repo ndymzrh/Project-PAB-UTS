@@ -13,7 +13,7 @@
         layout="@layout/include_top_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:elevation="8dp"
+        android:elevation="0dp"
         android:translationZ="8dp" />
 
     <androidx.core.widget.NestedScrollView
@@ -50,7 +50,7 @@
                     android:background="@drawable/bg_badge_white"
                     android:clickable="true"
                     android:contentDescription="Kembali"
-                    android:elevation="4dp"
+                    android:elevation="2dp"
                     android:focusable="true"
                     android:padding="8dp"
                     android:src="@drawable/ic_arrow_back"

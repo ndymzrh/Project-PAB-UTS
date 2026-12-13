@@ -14,6 +14,8 @@ import kotlin.jvm.java
 
 class MyVehiclesActivityCustomer : AppCompatActivity() {
 
+    private val listEntrance by lazy { ListEntrance(binding.rvVehicles) }
+
     private lateinit var binding: ActivityMyVehiclesCustomerBinding
     private val adapter = VehicleAdapter(
         onClick = { openDetail(it) },
@@ -75,7 +77,7 @@ class MyVehiclesActivityCustomer : AppCompatActivity() {
         layoutEmpty.isVisible = empty
         rvVehicles.isVisible = !empty
         fabAddVehicle.isVisible = !empty   // saat kosong, tombol ada di tengah layar
-        adapter.submitList(list)
+        adapter.submitList(list) { listEntrance.onDataShown(list.isNotEmpty()) }
     }
 
     private fun openDetail(v: Vehicle) {

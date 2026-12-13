@@ -83,9 +83,9 @@ class PetugasPromoAdapter (private val onClick: (PromoItem) -> Unit) :
         val kartu = MaterialCardView(ctx).apply {
             layoutParams = RecyclerView.LayoutParams(-1, -2).apply { setMargins(dp(6), dp(6), dp(6), dp(6)) }
             radius = dp(20).toFloat()
-            cardElevation = dp(3).toFloat()
+            cardElevation = 0f
             strokeWidth = dp(1)
-            strokeColor = warna(R.color.bk_stroke_soft)
+            strokeColor = Color.parseColor("#E3E8EF")
             setCardBackgroundColor(Color.WHITE)
             isClickable = true
             isFocusable = true

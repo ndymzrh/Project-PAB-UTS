@@ -18,6 +18,8 @@ import id.ac.stmi.mobileproject.databinding.ActivityBookingListCustomerBinding
 
 class BookingListActivityCustomer : AppCompatActivity() {
 
+    private val listEntrance by lazy { ListEntrance(binding.rvBookings) }
+
     private lateinit var binding: ActivityBookingListCustomerBinding
     private val auth by lazy { FirebaseAuth.getInstance() }
     private var listener: ListenerRegistration? = null
@@ -79,7 +81,7 @@ class BookingListActivityCustomer : AppCompatActivity() {
                         BookingStatus.SEDANG_DISERVIS
                     )
                 }
-                adapter.submitList(activeBookings)
+                adapter.submitList(activeBookings) { listEntrance.onDataShown(activeBookings.isNotEmpty()) }
                 binding.progress.isVisible = false
                 binding.tvEmpty.isVisible = activeBookings.isEmpty()
             },

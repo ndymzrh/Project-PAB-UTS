@@ -25,6 +25,8 @@ import kotlin.jvm.java
  */
 class BengkelActivityPetugas : AppCompatActivity() {
 
+    private val listEntrance by lazy { ListEntrance(binding.rvBengkel) }
+
     private lateinit var binding: ActivityBengkelPetugasBinding
     private val db by lazy { FirebaseFirestore.getInstance() }
     private val adapter = BengkelPetugasAdapter(
@@ -101,6 +103,7 @@ class BengkelActivityPetugas : AppCompatActivity() {
             it.nama.lowercase().contains(kata) || it.alamat.lowercase().contains(kata)
         }
         adapter.submit(hasil)
+        listEntrance.onDataShown(hasil.isNotEmpty())
         binding.tvTotal.text = "${hasil.size} bengkel"
         binding.tvKosong.visibility = if (hasil.isEmpty()) View.VISIBLE else View.GONE
         binding.rvBengkel.visibility = if (hasil.isEmpty()) View.GONE else View.VISIBLE

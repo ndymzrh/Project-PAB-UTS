@@ -163,7 +163,9 @@ class HomeActivityCustomer : AppCompatActivity() {
                 layoutParams = LinearLayout.LayoutParams(dp(320), dp(170))
                     .apply { marginEnd = dp(12) }
                 radius = dp(20).toFloat()
-                cardElevation = dp(3).toFloat()
+                cardElevation = 0f
+                strokeWidth = dp(1)
+                strokeColor = Color.parseColor("#E3E8EF")
                 isClickable = true
                 isFocusable = true
                 setOnClickListener {

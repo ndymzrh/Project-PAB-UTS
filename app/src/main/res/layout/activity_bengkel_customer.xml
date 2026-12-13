@@ -35,7 +35,6 @@
             android:focusable="true"
             app:cardBackgroundColor="@android:color/white"
             app:cardCornerRadius="24dp"
-            app:cardElevation="4dp"
             app:strokeWidth="0dp">
 
             <ImageView
@@ -55,7 +54,6 @@
             android:layout_weight="1"
             app:cardBackgroundColor="@android:color/white"
             app:cardCornerRadius="24dp"
-            app:cardElevation="4dp"
             app:strokeWidth="0dp">
 
             <EditText
@@ -82,7 +80,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:background="@android:color/white"
-        android:elevation="4dp"
+        android:elevation="0dp"
         android:padding="16dp"
         android:text="Belum ada bengkel yang cocok"
         android:textColor="@color/bk_text_secondary"
@@ -119,6 +117,7 @@
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvBengkel"
+            android:layoutAnimation="@anim/layout_slide_up"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:clipToPadding="false" />

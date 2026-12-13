@@ -1,4 +1,20 @@
 <resources>
     <string name="app_name">Annova AutoCare</string>
     <string name="splash_footer">Politeknik STMI Jakarta · v%1$s</string>
+    <string name="welcome_logo">Logo Annova AutoCare</string>
+    <string name="welcome_tagline">Servis mobil tanpa ribet</string>
+    <string name="welcome_foto">Bengkel Annova AutoCare</string>
+    <string name="welcome_label">Booking servis dari HP</string>
+    <string name="welcome_judul_1">Bengkel Mobil Modern,</string>
+    <string name="welcome_judul_2">Servis Tanpa Cemas</string>
+    <string name="welcome_subjudul">Perawatan kendaraan profesional, teknisi bersertifikat, dan suku cadang original bergaransi.</string>
+    <string name="welcome_booking_judul">Booking servis</string>
+    <string name="welcome_booking_isi">Pilih layanan dan jadwal langsung dari aplikasi.</string>
+    <string name="welcome_bengkel_judul">Bengkel terdekat</string>
+    <string name="welcome_bengkel_isi">Lihat lokasi bengkel di peta.</string>
+    <string name="welcome_promo_judul">Promo dan voucher</string>
+    <string name="welcome_promo_isi">Pakai potongan harga saat booking.</string>
+    <string name="welcome_whatsapp">Butuh bantuan cepat? Konsultasi via WhatsApp</string>
+    <string name="welcome_daftar">Daftar Akun</string>
+    <string name="welcome_masuk">Masuk</string>
 </resources>

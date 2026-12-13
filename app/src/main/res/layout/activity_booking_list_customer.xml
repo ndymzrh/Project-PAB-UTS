@@ -14,7 +14,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_header"
-        android:elevation="4dp"
+        android:elevation="0dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="8dp"
@@ -63,6 +63,7 @@
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvBookings"
+            android:layoutAnimation="@anim/layout_slide_up"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
@@ -109,7 +110,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@android:color/white"
-        android:elevation="12dp"
+        android:elevation="2dp"
         android:orientation="vertical"
         android:padding="16dp">
 

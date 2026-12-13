@@ -86,7 +86,8 @@ object BookingNotificationSync {
         fun n(judul: String, isi: String, kategori: String, aksiLabel: String, aksiTarget: String) =
             mapOf<String, Any>(
                 "judul" to judul, "isi" to isi, "kategori" to kategori,
-                "aksi_label" to aksiLabel, "aksi_target" to aksiTarget
+                "aksi_label" to aksiLabel, "aksi_target" to aksiTarget,
+                "booking_id" to bookingId
             )
 
         return when (status) {

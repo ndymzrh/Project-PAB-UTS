@@ -17,6 +17,8 @@ import java.util.Locale
 
 class PromoActivityCustomer : AppCompatActivity() {
 
+    private val listEntrance by lazy { ListEntrance(binding.rvPromo) }
+
     private lateinit var binding: ActivityPromoCustomerBinding
 
     private val auth by lazy { FirebaseAuth.getInstance() }
@@ -138,7 +140,7 @@ class PromoActivityCustomer : AppCompatActivity() {
             aktif.filter { promo -> promo.kategori == kategori }
         }
 
-        promoAdapter.submitList(list)
+        promoAdapter.submitList(list) { listEntrance.onDataShown(list.isNotEmpty()) }
 
         binding.tvPromoHeader.visibility = View.VISIBLE
         binding.scrollKategori.visibility = View.VISIBLE
@@ -202,6 +204,7 @@ class PromoActivityCustomer : AppCompatActivity() {
                     else -> null // chipSemua
                 }
 
+                listEntrance.replayOnNextData()
                 render()
             }
     }

@@ -3,8 +3,6 @@ package id.ac.stmi.mobileproject
 import android.content.Intent
 import android.os.Bundle
 import android.util.Patterns
-import android.view.View
-import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -45,7 +43,7 @@ class RegisterActivity : AppCompatActivity() {
         val etPassword = findViewById<TextInputEditText>(R.id.etPassword)
         val etKonfirmasi = findViewById<TextInputEditText>(R.id.etKonfirmasi)
         val btnDaftar = findViewById<MaterialButton>(R.id.btnDaftar)
-        val progressBar = findViewById<ProgressBar>(R.id.progressBar)
+        val morphDaftar = MorphButtonHelper(btnDaftar, findViewById(R.id.btnDaftarProgress))
         val tvKembaliLogin = findViewById<TextView>(R.id.tvKembaliLogin)
 
         // Tombol kembali ke halaman login
@@ -92,26 +90,20 @@ class RegisterActivity : AppCompatActivity() {
             }
 
             // Tampilkan loading dan matikan tombol agar tidak diklik dua kali
-            progressBar.visibility = View.VISIBLE
-            btnDaftar.isEnabled = false
-
-            val resetLoading = {
-                progressBar.visibility = View.GONE
-                btnDaftar.isEnabled = true
-            }
+            morphDaftar.startLoading()
 
             // 5. Proses pembuatan akun
             auth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this) { task ->
                     if (!task.isSuccessful) {
-                        resetLoading()
+                        morphDaftar.stopLoading()
                         Toast.makeText(this, pesanError(task.exception), Toast.LENGTH_LONG).show()
                         return@addOnCompleteListener
                     }
 
                     val user = auth.currentUser
                     if (user == null) {
-                        resetLoading()
+                        morphDaftar.stopLoading()
                         Toast.makeText(this, "Terjadi kesalahan, coba lagi", Toast.LENGTH_LONG).show()
                         return@addOnCompleteListener
                     }
@@ -136,7 +128,7 @@ class RegisterActivity : AppCompatActivity() {
                         .addOnFailureListener { e ->
                             // Hapus akun Auth supaya pengguna bisa daftar ulang dengan email yang sama
                             user.delete().addOnCompleteListener {
-                                resetLoading()
+                                morphDaftar.stopLoading()
                                 Toast.makeText(
                                     this,
                                     "Gagal menyimpan data: ${e.message}",

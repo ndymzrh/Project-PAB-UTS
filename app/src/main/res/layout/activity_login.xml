@@ -57,12 +57,15 @@
             android:textSize="13sp" />
 
         <!-- Card Form Login -->
-        <androidx.cardview.widget.CardView
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
+            app:cardBackgroundColor="#FFFFFF"
             app:cardCornerRadius="16dp"
-            app:cardElevation="6dp">
+            app:cardElevation="0dp"
+            app:strokeColor="#E3E8EF"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -80,44 +83,65 @@
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
-                <RadioGroup
-                    android:id="@+id/rgRole"
+                <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_role_track"
-                    android:orientation="horizontal"
-                    android:padding="4dp">
+                    android:background="@drawable/bg_role_track">
 
-                    <RadioButton
-                        android:id="@+id/rbCustomer"
-                        android:layout_width="0dp"
+                    <!-- Penanda pilihan aktif: setengah lebar track, digeser lewat kode -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_role_selector"
-                        android:button="@null"
-                        android:checked="true"
-                        android:fontFamily="@font/poppins_medium"
-                        android:gravity="center"
-                        android:text="Pelanggan"
-                        android:textColor="@color/role_text_color"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:orientation="horizontal"
+                        android:padding="4dp"
+                        android:weightSum="2">
 
-                    <RadioButton
-                        android:id="@+id/rbPetugas"
-                        android:layout_width="0dp"
+                        <View
+                            android:id="@+id/roleIndicator"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_role_selected" />
+                    </LinearLayout>
+
+                    <RadioGroup
+                        android:id="@+id/rgRole"
+                        android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_role_selector"
-                        android:button="@null"
-                        android:fontFamily="@font/poppins_medium"
-                        android:gravity="center"
-                        android:text="Staff"
-                        android:textColor="@color/role_text_color"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-                </RadioGroup>
+                        android:orientation="horizontal"
+                        android:padding="4dp">
+
+                        <RadioButton
+                            android:id="@+id/rbCustomer"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:background="@android:color/transparent"
+                            android:button="@null"
+                            android:checked="true"
+                            android:fontFamily="@font/poppins_medium"
+                            android:gravity="center"
+                            android:text="Pelanggan"
+                            android:textColor="@color/role_text_color"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <RadioButton
+                            android:id="@+id/rbPetugas"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:background="@android:color/transparent"
+                            android:button="@null"
+                            android:fontFamily="@font/poppins_medium"
+                            android:gravity="center"
+                            android:text="Staff"
+                            android:textColor="@color/role_text_color"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </RadioGroup>
+                </FrameLayout>
 
                 <!-- Email / Username -->
                 <com.google.android.material.textfield.TextInputLayout
@@ -170,27 +194,38 @@
                     android:textSize="13sp" />
 
                 <!-- Tombol Login -->
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnLogin"
+                <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:layout_marginTop="16dp"
-                    android:fontFamily="@font/poppins_semibold"
-                    android:text="Masuk ke Annova AutoCare"
-                    android:textAllCaps="false"
-                    android:textSize="16sp"
-                    app:backgroundTint="#022C50"
-                    app:cornerRadius="12dp" />
-
-                <ProgressBar
-                    android:id="@+id/progressBar"
-                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="12dp"
-                    android:visibility="gone" />
+                    android:layout_marginTop="16dp">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnLogin"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:layout_gravity="center_horizontal"
+                        android:fontFamily="@font/poppins_semibold"
+                        android:text="Masuk ke Annova AutoCare"
+                        android:textAllCaps="false"
+                        android:textSize="16sp"
+                        app:backgroundTint="#022C50"
+                        app:cornerRadius="12dp" />
+
+                    <com.google.android.material.progressindicator.CircularProgressIndicator
+                        android:id="@+id/btnLoginProgress"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:elevation="4dp"
+                        android:indeterminate="true"
+                        android:visibility="gone"
+                        app:indicatorColor="#FFFFFF"
+                        app:indicatorInset="0dp"
+                        app:indicatorSize="24dp"
+                        app:trackThickness="3dp" />
+                </FrameLayout>
             </LinearLayout>
-        </androidx.cardview.widget.CardView>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Daftar (khusus user) -->
         <LinearLayout

@@ -57,8 +57,9 @@
         </LinearLayout>
     </LinearLayout>
 
-    <androidx.recyclerview.widget.RecyclerView
+    <id.ac.stmi.mobileproject.GridAnimationRecyclerView
         android:id="@+id/rvMenu"
+        android:layoutAnimation="@anim/grid_fade_scale"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"

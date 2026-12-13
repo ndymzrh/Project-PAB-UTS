@@ -164,6 +164,10 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".KelolaServisActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".BookingPetugasActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

@@ -13,7 +13,7 @@
         layout="@layout/include_top_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:elevation="8dp"
+        android:elevation="0dp"
         android:translationZ="8dp" />
 
     <androidx.core.widget.NestedScrollView
@@ -49,8 +49,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     app:cardBackgroundColor="@color/bk_primary"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="3dp">
+                    app:cardCornerRadius="20dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -110,7 +109,6 @@
                     android:focusable="true"
                     app:cardBackgroundColor="@android:color/white"
                     app:cardCornerRadius="20dp"
-                    app:cardElevation="3dp"
                     app:strokeColor="@color/bk_stroke_soft"
                     app:strokeWidth="1dp">
 
@@ -256,6 +254,7 @@
             <!-- DAFTAR PROMO -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvPromo"
+                android:layoutAnimation="@anim/layout_slide_up"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"

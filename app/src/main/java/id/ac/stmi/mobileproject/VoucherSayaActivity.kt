@@ -19,6 +19,8 @@ import kotlin.jvm.java
 
 class VoucherSayaActivity : AppCompatActivity() {
 
+    private val listEntrance by lazy { ListEntrance(binding.rvVouchers) }
+
     private lateinit var binding: ActivityVoucherSayaBinding
     private lateinit var voucherAdapter: VoucherAdapter
     private var voucherListener: PromoListener? = null
@@ -64,6 +66,7 @@ class VoucherSayaActivity : AppCompatActivity() {
         binding.tabFilter.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
                 selectedTab = tab.position
+                listEntrance.replayOnNextData()
                 render()
             }
             override fun onTabUnselected(tab: TabLayout.Tab) {}
@@ -103,7 +106,7 @@ class VoucherSayaActivity : AppCompatActivity() {
         val totalTersedia = semuaVoucher.count { it.status(now) == StatusVoucher.TERSEDIA }
         binding.tvTotalVoucher.text = "$totalTersedia voucher"
 
-        voucherAdapter.submitList(filtered)
+        voucherAdapter.submitList(filtered) { listEntrance.onDataShown(filtered.isNotEmpty()) }
         binding.rvVouchers.isVisible = filtered.isNotEmpty()
         binding.tvKosong.isVisible = filtered.isEmpty()
     }

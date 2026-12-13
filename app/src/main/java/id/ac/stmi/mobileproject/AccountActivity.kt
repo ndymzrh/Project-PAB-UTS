@@ -1,8 +1,6 @@
 package id.ac.stmi.mobileproject
 
-import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -36,11 +34,6 @@ class AccountActivity : AppCompatActivity() {
 
     private var currentVehicle: Vehicle? = null
     private var bookingListener: ListenerRegistration? = null
-
-    companion object {
-        // Nomor WhatsApp customer care. Format internasional, TANPA "+" dan TANPA 0 di depan.
-        private const val CS_WHATSAPP_NUMBER = "6285156210062"
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -207,24 +200,15 @@ class AccountActivity : AppCompatActivity() {
 
         bindMenu(binding.menuCare, R.drawable.ic_headset,
             R.string.menu_cs_title, R.string.menu_cs_sub) {
-            openWhatsApp("Halo Annova AutoCare, saya ingin konsultasi teknis mengenai kendaraan saya.")
+            bukaWhatsAppCS("Halo Annova AutoCare, saya ingin konsultasi teknis mengenai kendaraan saya.")
         }
         bindMenu(binding.menuFaq, R.drawable.ic_help_box,
             R.string.menu_faq_title, R.string.menu_faq_sub) {
-            openWhatsApp("Halo Annova AutoCare, saya butuh bantuan terkait estimasi waktu pengerjaan & suku cadang.")
+            bukaWhatsAppCS("Halo Annova AutoCare, saya butuh bantuan terkait estimasi waktu pengerjaan & suku cadang.")
         }
         bindMenu(binding.menuPolicy, R.drawable.ic_verified,
             R.string.menu_garansi_title, R.string.menu_garansi_sub) {
             toast("Kebijakan garansi & privasi")
-        }
-    }
-
-    private fun openWhatsApp(message: String) {
-        val url = "https://wa.me/$CS_WHATSAPP_NUMBER?text=${Uri.encode(message)}"
-        try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-        } catch (e: ActivityNotFoundException) {
-            toast("WhatsApp atau browser tidak ditemukan")
         }
     }
 

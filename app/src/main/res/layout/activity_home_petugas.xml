@@ -98,7 +98,6 @@
                     android:layout_weight="1"
                     app:cardBackgroundColor="@android:color/white"
                     app:cardCornerRadius="20dp"
-                    app:cardElevation="3dp"
                     app:strokeColor="@color/bk_stroke_soft"
                     app:strokeWidth="1dp">
 
@@ -133,7 +132,6 @@
                     android:layout_weight="1"
                     app:cardBackgroundColor="@android:color/white"
                     app:cardCornerRadius="20dp"
-                    app:cardElevation="3dp"
                     app:strokeColor="@color/bk_stroke_soft"
                     app:strokeWidth="1dp">
 
@@ -178,7 +176,6 @@
                     android:layout_weight="1"
                     app:cardBackgroundColor="@android:color/white"
                     app:cardCornerRadius="20dp"
-                    app:cardElevation="3dp"
                     app:strokeColor="@color/bk_stroke_soft"
                     app:strokeWidth="1dp">
 
@@ -213,7 +210,6 @@
                     android:layout_weight="1"
                     app:cardBackgroundColor="@android:color/white"
                     app:cardCornerRadius="20dp"
-                    app:cardElevation="3dp"
                     app:strokeColor="@color/bk_stroke_soft"
                     app:strokeWidth="1dp">
 
@@ -283,7 +279,6 @@
                 android:layout_marginEnd="16dp"
                 app:cardBackgroundColor="@android:color/white"
                 app:cardCornerRadius="20dp"
-                app:cardElevation="3dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
 
@@ -455,7 +450,6 @@
                 android:visibility="gone"
                 app:cardBackgroundColor="@android:color/white"
                 app:cardCornerRadius="20dp"
-                app:cardElevation="3dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
 
@@ -570,6 +564,7 @@
                 <!-- Daftar booking: tiap item kartu sendiri, tidak lagi dibungkus kartu -->
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvBooking"
+                    android:layoutAnimation="@anim/layout_slide_up"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:clipToPadding="false"

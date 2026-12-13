@@ -2,9 +2,7 @@ package id.ac.stmi.mobileproject
 
 import android.os.Bundle
 import android.util.Patterns
-import android.view.View
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -25,7 +23,7 @@ class ForgotPasswordActivity : AppCompatActivity() {
     private lateinit var tilEmail: TextInputLayout
     private lateinit var etEmail: TextInputEditText
     private lateinit var btnRecover: MaterialButton
-    private lateinit var progressBar: ProgressBar
+    private lateinit var morphRecover: MorphButtonHelper
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,7 +40,7 @@ class ForgotPasswordActivity : AppCompatActivity() {
         tilEmail = findViewById(R.id.tilEmail)
         etEmail = findViewById(R.id.etEmail)
         btnRecover = findViewById(R.id.btnRecover)
-        progressBar = findViewById(R.id.progressBar)
+        morphRecover = MorphButtonHelper(btnRecover, findViewById(R.id.btnRecoverProgress))
 
         // Isi otomatis jika email sudah diketik di halaman login
         intent.getStringExtra(EXTRA_EMAIL)?.let { etEmail.setText(it) }
@@ -68,7 +66,8 @@ class ForgotPasswordActivity : AppCompatActivity() {
         // Firebase hanya mengirim email jika akunnya memang ada.
         auth.sendPasswordResetEmail(email)
             .addOnCompleteListener(this) { task ->
-                setLoading(false)
+                // Saat berhasil tombol tetap loading sampai halaman ditutup
+                if (!task.isSuccessful) setLoading(false)
                 val e = task.exception
                 when {
                     task.isSuccessful -> {
@@ -87,8 +86,7 @@ class ForgotPasswordActivity : AppCompatActivity() {
     }
 
     private fun setLoading(loading: Boolean) {
-        progressBar.visibility = if (loading) View.VISIBLE else View.GONE
-        btnRecover.isEnabled = !loading
+        if (loading) morphRecover.startLoading() else morphRecover.stopLoading()
     }
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()

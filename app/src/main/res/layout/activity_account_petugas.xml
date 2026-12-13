@@ -35,7 +35,6 @@
                 android:layout_marginEnd="16dp"
                 app:cardBackgroundColor="@android:color/white"
                 app:cardCornerRadius="20dp"
-                app:cardElevation="3dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
 
@@ -305,7 +304,6 @@
                 android:layout_marginEnd="16dp"
                 app:cardBackgroundColor="@android:color/white"
                 app:cardCornerRadius="20dp"
-                app:cardElevation="3dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
 
@@ -515,7 +513,6 @@
                 android:layout_marginEnd="16dp"
                 app:cardBackgroundColor="@android:color/white"
                 app:cardCornerRadius="20dp"
-                app:cardElevation="3dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
 

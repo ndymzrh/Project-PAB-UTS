@@ -85,7 +85,6 @@
                 android:focusable="true"
                 app:cardBackgroundColor="@android:color/white"
                 app:cardCornerRadius="20dp"
-                app:cardElevation="3dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
 
@@ -238,7 +237,6 @@
                     android:layout_weight="1"
                     app:cardBackgroundColor="@android:color/white"
                     app:cardCornerRadius="20dp"
-                    app:cardElevation="3dp"
                     app:strokeColor="@color/bk_stroke_soft"
                     app:strokeWidth="1dp">
 
@@ -274,7 +272,6 @@
                     android:layout_weight="1"
                     app:cardBackgroundColor="@android:color/white"
                     app:cardCornerRadius="20dp"
-                    app:cardElevation="3dp"
                     app:strokeColor="@color/bk_stroke_soft"
                     app:strokeWidth="1dp">
 
@@ -320,7 +317,6 @@
                     android:layout_weight="1"
                     app:cardBackgroundColor="@android:color/white"
                     app:cardCornerRadius="20dp"
-                    app:cardElevation="3dp"
                     app:strokeColor="@color/bk_stroke_soft"
                     app:strokeWidth="1dp">
 
@@ -356,7 +352,6 @@
                     android:layout_weight="1"
                     app:cardBackgroundColor="@android:color/white"
                     app:cardCornerRadius="20dp"
-                    app:cardElevation="3dp"
                     app:strokeColor="@color/bk_stroke_soft"
                     app:strokeWidth="1dp">
 
@@ -474,7 +469,6 @@
                 android:visibility="gone"
                 app:cardBackgroundColor="@android:color/white"
                 app:cardCornerRadius="20dp"
-                app:cardElevation="3dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
 
@@ -510,7 +504,6 @@
                 android:visibility="gone"
                 app:cardBackgroundColor="@android:color/white"
                 app:cardCornerRadius="20dp"
-                app:cardElevation="3dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
 

@@ -2,7 +2,6 @@ package id.ac.stmi.mobileproject
 
 import android.app.Activity
 import android.graphics.Color
-import android.widget.Toast
 import android.content.Intent
 import android.view.View
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -21,7 +20,7 @@ import com.google.android.material.badge.ExperimentalBadgeUtils
 @androidx.annotation.OptIn(ExperimentalBadgeUtils::class)
 fun Activity.setupTopBar(
     showNotificationDot: Boolean = false,
-    onSupport: () -> Unit = { toastTopBar("Bantuan") },
+    onSupport: () -> Unit = { bukaWhatsAppCS("Halo Annova AutoCare, saya butuh bantuan.") },
     // DIUBAH: dulu toast("Notifikasi"), sekarang membuka halaman Notifikasi
     onNotification: () -> Unit = {
         startActivity(Intent(this@setupTopBar, NotificationActivity::class.java))
@@ -95,9 +94,6 @@ fun Activity.observeWhileStarted(register: () -> ListenerRegistration) {
         }
     })
 }
-
-private fun Activity.toastTopBar(msg: String) =
-    Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
 
 fun Activity.confirmLogout() {
     MaterialAlertDialogBuilder(this)

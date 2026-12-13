@@ -49,7 +49,8 @@ data class NotificationItem(
     val waktu: Date = Date(),
     val dibaca: Boolean = false,
     val aksiLabel: String = "",
-    val aksiTarget: String = ""
+    val aksiTarget: String = "",
+    val bookingId: String = ""
 )
 
 /** Baris di RecyclerView: judul grup ("HARI INI") atau kartu notifikasi. */
@@ -121,6 +122,8 @@ private fun timeLabel(date: Date): String {
 // ACTIVITY
 // =====================================================================
 class NotificationActivity : AppCompatActivity() {
+
+    private val listEntrance by lazy { ListEntrance(binding.rvNotif) }
 
     private lateinit var binding: ActivityNotificationBinding
 
@@ -200,7 +203,8 @@ class NotificationActivity : AppCompatActivity() {
                             waktu = d.getTimestamp("waktu")?.toDate() ?: Date(),
                             dibaca = d.getBoolean("dibaca") ?: false,
                             aksiLabel = d.getString("aksi_label") ?: "",
-                            aksiTarget = d.getString("aksi_target") ?: ""
+                            aksiTarget = d.getString("aksi_target") ?: "",
+                            bookingId = d.getString("booking_id") ?: ""
                         )
                     }
                 render()
@@ -233,10 +237,12 @@ class NotificationActivity : AppCompatActivity() {
         }
 
         adapter.submit(rows)
+        listEntrance.onDataShown(rows.isNotEmpty())
         binding.tvEmpty.visibility = if (rows.isEmpty()) View.VISIBLE else View.GONE
     }
 
     private fun setFilter(value: String) {
+        if (value != filter) listEntrance.replayOnNextData()
         filter = value
         styleChip(binding.chipAll, value == FILTER_ALL)
         styleChip(binding.chipServis, value == FILTER_SERVIS)
@@ -285,10 +291,23 @@ class NotificationActivity : AppCompatActivity() {
         markRead(item)
         when (item.aksiTarget) {
             "promo" -> startActivity(Intent(this, PromoActivityCustomer::class.java))
-            "status_servis" -> toast("Halaman status servis belum tersedia")
-            "booking" -> toast("Halaman detail booking belum tersedia")
-            "riwayat" -> toast("Halaman riwayat belum tersedia")
+            "booking", "status_servis" -> bukaBooking(
+                item.bookingId, BookingSuccessActivity::class.java, BookingSuccessActivity.EXTRA_BOOKING_ID
+            )
+            "riwayat" -> bukaBooking(
+                item.bookingId, InvoiceBookingActivity::class.java, InvoiceBookingActivity.EXTRA_BOOKING_ID
+            )
         }
+    }
+
+    /** Notifikasi lama belum menyimpan booking_id: arahkan ke daftar riwayat. */
+    private fun bukaBooking(bookingId: String, halaman: Class<*>, extra: String) {
+        val intent = if (bookingId.isNotEmpty()) {
+            Intent(this, halaman).putExtra(extra, bookingId)
+        } else {
+            Intent(this, RiwayatBookingActivityCustomer::class.java)
+        }
+        startActivity(intent)
     }
 
     // ------------------------------------------------------------------

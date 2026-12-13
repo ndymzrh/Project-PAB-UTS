@@ -39,7 +39,6 @@ class AccountPetugasActivity : AppCompatActivity() {
         private val STATUS_SELESAI = listOf("SELESAI", "DISERAHKAN")
 
         private const val HALAMAN_ANTREAN = "BookingPetugasActivity"
-        private const val HALAMAN_BANTUAN = "BantuanPetugasActivity"
         private const val HALAMAN_LAPORAN_PEMILIK = "LaporanPendapatanActivity"
         private const val HALAMAN_EDIT_PROFIL = "EditProfilPetugasActivity"
         private const val HALAMAN_HOME = "HomeActivityPetugas"
@@ -153,7 +152,9 @@ class AccountPetugasActivity : AppCompatActivity() {
                 "Pilih rentang tanggal, unduh CSV & PDF") { bukaHalaman(HALAMAN_LAPORAN_PEMILIK) }
         }
         items += MenuItem(R.drawable.ic_help_box, "Bantuan Operasional",
-            "Hubungi kepala bengkel & laporkan kendala") { bukaHalaman(HALAMAN_BANTUAN) }
+            "Hubungi kepala bengkel & laporkan kendala") {
+            bukaWhatsAppCS("Halo, saya petugas Annova AutoCare dan ingin melaporkan kendala operasional.")
+        }
 
         val inflater = LayoutInflater.from(this)
         llMenuContainer.removeAllViews()
@@ -206,8 +207,11 @@ class AccountPetugasActivity : AppCompatActivity() {
                     false
                 }
                 R.id.nav_servis -> {
-                    toast("Kelola servis")
-                    bottomNav.post { bottomNav.selectedItemId = R.id.nav_account }
+                    val intent = Intent(this, KelolaServisActivity::class.java).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                    }
+                    startActivity(intent)
+                    overridePendingTransition(0, 0)
                     false
                 }
                 R.id.nav_account -> true

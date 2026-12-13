@@ -22,6 +22,8 @@ import id.ac.stmi.mobileproject.databinding.DialogFormLayananBinding
 
 class LayananActivityPetugas : AppCompatActivity() {
 
+    private val listEntrance by lazy { ListEntrance(binding.rvLayanan) }
+
     companion object {
         // ===== SESUAIKAN DENGAN STRUKTUR FIRESTORE ANDA =====
         // Koleksi tingkat atas tempat layanan disimpan.
@@ -98,6 +100,7 @@ class LayananActivityPetugas : AppCompatActivity() {
             it.nama.lowercase().contains(kata) || it.deskripsi.lowercase().contains(kata)
         }
         adapter.submit(hasil)
+        listEntrance.onDataShown(hasil.isNotEmpty())
         binding.tvTotal.text = "${hasil.size} layanan"
         binding.tvKosong.visibility = if (hasil.isEmpty()) View.VISIBLE else View.GONE
         binding.rvLayanan.visibility = if (hasil.isEmpty()) View.GONE else View.VISIBLE

@@ -66,7 +66,9 @@ class ChangePasswordActivity : AppCompatActivity() {
     private fun setupClicks() {
         binding.btnBack.setOnClickListener { finish() }
         binding.btnCancel.setOnClickListener { finish() }
-        binding.btnHelp.setOnClickListener { toast("Butuh bantuan? Hubungi CS 24/7") }
+        binding.btnHelp.setOnClickListener {
+            bukaWhatsAppCS("Halo Annova AutoCare, saya butuh bantuan mengubah password akun saya.")
+        }
         binding.btnSave.setOnClickListener { onSaveClicked() }
 
         // Ikon mata: tampilkan / sembunyikan kata sandi

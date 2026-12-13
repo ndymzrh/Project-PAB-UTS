@@ -207,6 +207,7 @@
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvNotif"
+            android:layoutAnimation="@anim/layout_slide_up"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"

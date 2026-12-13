@@ -19,6 +19,8 @@ import id.ac.stmi.mobileproject.databinding.ActivityRiwayatBookingCustomerBindin
 
 class RiwayatBookingActivityCustomer : AppCompatActivity() {
 
+    private val listEntrance by lazy { ListEntrance(binding.rvBookings) }
+
     private lateinit var binding: ActivityRiwayatBookingCustomerBinding
     private val auth by lazy { FirebaseAuth.getInstance() }
     private var listener: ListenerRegistration? = null
@@ -71,7 +73,7 @@ class RiwayatBookingActivityCustomer : AppCompatActivity() {
             onResult = { bookings ->
                 // Riwayat memuat SEMUA booking (aktif, selesai, ditolak, dibatalkan).
                 // Urutan dari repository: yang aktif di atas, lalu yang terbaru.
-                adapter.submitList(bookings)
+                adapter.submitList(bookings) { listEntrance.onDataShown(bookings.isNotEmpty()) }
                 binding.progress.isVisible = false
                 binding.tvEmpty.isVisible = bookings.isEmpty()
             },

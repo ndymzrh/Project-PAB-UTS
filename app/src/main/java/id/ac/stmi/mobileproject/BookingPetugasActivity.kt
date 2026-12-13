@@ -27,6 +27,8 @@ import kotlin.jvm.java
  */
 class BookingPetugasActivity : AppCompatActivity() {
 
+    private val listEntrance by lazy { ListEntrance(binding.rvBookings) }
+
     private lateinit var binding: ActivityBookingPetugasBinding
     private val auth by lazy { FirebaseAuth.getInstance() }
     private var listener: ListenerRegistration? = null
@@ -74,8 +76,9 @@ class BookingPetugasActivity : AppCompatActivity() {
     private fun pilihFilter(baru: Filter) {
         if (filter == baru) return
         filter = baru
-        tampilkan()
-        binding.rvBookings.scrollToPosition(0)
+        listEntrance.replayOnNextData()
+        // Gulir setelah daftar baru masuk: submitList menghitung selisihnya di belakang layar
+        tampilkan { binding.rvBookings.scrollToPosition(0) }
     }
 
     override fun onStart() {
@@ -122,7 +125,7 @@ class BookingPetugasActivity : AppCompatActivity() {
         )
     }
 
-    private fun tampilkan() {
+    private fun tampilkan(setelahTampil: () -> Unit = {}) {
         // Jumlah di chip dihitung dari semua booking (tidak terpengaruh kata pencarian)
         val jumlahAktif = semua.count { !it.status.isFinal }
         val jumlahRiwayat = semua.size - jumlahAktif
@@ -153,9 +156,13 @@ class BookingPetugasActivity : AppCompatActivity() {
                 }
                 R.id.nav_booking -> true
                 R.id.nav_servis -> {
-                    toast("Kelola servis")
-                    binding.bottomNav.post { binding.bottomNav.selectedItemId = R.id.nav_booking }
-                    false
+                    val intent = Intent(this, KelolaServisActivity::class.java).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                    }
+                    startActivity(intent)
+                    overridePendingTransition(0, 0)
+                    finish()
+                    true
                 }
                 R.id.nav_account -> {
                     val intent = Intent(this, AccountPetugasActivity::class.java).apply {
@@ -187,7 +194,10 @@ class BookingPetugasActivity : AppCompatActivity() {
                     .thenByDescending { it.createdAt?.toDate()?.time ?: 0L }
             )
         } else dicari
-        adapter.submitList(hasil)
+        adapter.submitList(hasil) {
+            listEntrance.onDataShown(hasil.isNotEmpty())
+            setelahTampil()
+        }
 
         binding.tvTotal.text = "${hasil.size} booking ditampilkan"
         binding.tvEmpty.text = when {

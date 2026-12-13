@@ -15,6 +15,8 @@ import id.ac.stmi.mobileproject.databinding.ActivitySemuaMenuPetugasBinding
 
 class SemuaMenuActivityPetugas : AppCompatActivity() {
 
+    private val listEntrance by lazy { ListEntrance(binding.rvMenu) }
+
     companion object {
         const val MENU_BOOKING = "booking"
         const val MENU_SERVIS = "servis"
@@ -56,6 +58,7 @@ class SemuaMenuActivityPetugas : AppCompatActivity() {
 
         // Tampilkan menu dasar dulu, menu khusus pemilik menyusul setelah role terbaca
         adapter.submit(daftarMenu(isPemilik = false))
+        listEntrance.onDataShown(true)
         val uid = auth.currentUser?.uid
         if (uid != null) {
             db.collection("users").document(uid).get().addOnSuccessListener { doc ->
@@ -90,12 +93,12 @@ class SemuaMenuActivityPetugas : AppCompatActivity() {
             MENU_PROMO ->
                 startActivity(Intent(this, PetugasPromoActivity::class.java))
             MENU_BOOKING -> startActivity(Intent(this, BookingPetugasActivity::class.java))
-            MENU_SERVIS -> toast("Kelola servis")
+            MENU_SERVIS -> startActivity(Intent(this, KelolaServisActivity::class.java))
             MENU_TEKNISI -> toast("Kelola teknisi")
             MENU_LAYANAN -> {
                 startActivity(Intent(this, LayananActivityPetugas::class.java))
             }
-            MENU_LAPORAN -> toast("Laporan pendapatan")
+            MENU_LAPORAN -> startActivity(Intent(this, LaporanPendapatanActivity::class.java))
             MENU_STAFF -> toast("Kelola Staff")
             MENU_BENGKEL -> {
                 startActivity(Intent(this, BengkelActivityPetugas::class.java))

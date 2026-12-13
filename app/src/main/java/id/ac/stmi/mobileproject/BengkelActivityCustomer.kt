@@ -46,6 +46,8 @@ import kotlin.math.cos
  */
 class BengkelActivityCustomer : AppCompatActivity() {
 
+    private val listEntrance by lazy { ListEntrance(binding.rvBengkel) }
+
     companion object {
         const val EXTRA_MODE_PILIH = "mode_pilih"
         const val RESULT_ID = "bengkel_id"
@@ -201,6 +203,7 @@ class BengkelActivityCustomer : AppCompatActivity() {
         tampil = hasil
 
         adapter.submit(hasil, lokasiSaya)
+        listEntrance.onDataShown(hasil.isNotEmpty())
         binding.tvKosong.visibility = if (hasil.isEmpty()) View.VISIBLE else View.GONE
         binding.rvBengkel.visibility = if (hasil.isEmpty()) View.GONE else View.VISIBLE
         gambarMarker()

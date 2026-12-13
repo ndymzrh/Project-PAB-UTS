@@ -1,10 +1,22 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.MobileProject" parent="Theme.Material3.DayNight.NoActionBar">
-
+        <item name="materialCardViewStyle">@style/Widget.Annova.Card</item>
     </style>
 
     <style name="Theme.MobileProject" parent="Base.Theme.MobileProject" />
+
+    <!-- Gaya bawaan semua MaterialCardView: rata dengan garis tepi tipis, tanpa bayangan -->
+    <style name="Widget.Annova.Card" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardElevation">0dp</item>
+        <item name="cardBackgroundColor">#FFFFFF</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="strokeColor">#E3E8EF</item>
+    </style>
+
+    <style name="ShapeAppearance.Annova.Hero" parent="">
+        <item name="cornerSize">16dp</item>
+    </style>
 
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">#F8F9FF</item>
