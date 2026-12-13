@@ -46,6 +46,7 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.legacy.support.v4)
     implementation(libs.material)
     implementation("org.osmdroid:osmdroid-android:6.1.18")

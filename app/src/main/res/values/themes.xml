@@ -6,8 +6,10 @@
 
     <style name="Theme.MobileProject" parent="Base.Theme.MobileProject" />
 
-    <style name="Theme.Splash" parent="Theme.MobileProject">
-        <item name="android:windowBackground">@drawable/bg_splash</item>
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#F8F9FF</item>
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="postSplashScreenTheme">@style/Theme.MobileProject</item>
     </style>
 
 </resources>

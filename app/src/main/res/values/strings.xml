@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Annova AutoCare</string>
+    <string name="splash_footer">Politeknik STMI Jakarta · v%1$s</string>
 </resources>
