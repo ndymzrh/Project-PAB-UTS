@@ -1,18 +1,18 @@
 package id.ac.stmi.mobileproject
 
+import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
-import android.text.method.HideReturnsTransformationMethod
-import android.text.method.PasswordTransformationMethod
-import android.view.View
-import android.widget.EditText
-import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
+import androidx.core.widget.doAfterTextChanged
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.EmailAuthProvider
@@ -42,14 +42,20 @@ class ChangePasswordActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // Ikon bilah status putih, karena header-nya gelap
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         binding = ActivityChangePasswordBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Jarak agar konten tidak tertutup status bar / navigation bar
-        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+        // Header di bawah status bar, tombol di atas navigation bar atau keyboard
+        val headerTop = binding.header.paddingTop
+        val panelBottom = binding.panelSimpan.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { _, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
+            )
+            binding.header.updatePadding(top = headerTop + bars.top)
+            binding.panelSimpan.updatePadding(bottom = panelBottom + bars.bottom)
             insets
         }
 
@@ -60,51 +66,55 @@ class ChangePasswordActivity : AppCompatActivity() {
         }
 
         setupClicks()
-        setupMatchIndicator()
+        setupSyarat()
     }
 
     private fun setupClicks() {
         binding.btnBack.setOnClickListener { finish() }
-        binding.btnCancel.setOnClickListener { finish() }
         binding.btnHelp.setOnClickListener {
-            bukaWhatsAppCS("Halo Annova AutoCare, saya butuh bantuan mengubah password akun saya.")
+            startActivity(
+                Intent(this, ForgotPasswordActivity::class.java)
+                    .putExtra(ForgotPasswordActivity.EXTRA_EMAIL, auth.currentUser?.email)
+            )
         }
         binding.btnSave.setOnClickListener { onSaveClicked() }
-
-        // Ikon mata: tampilkan / sembunyikan kata sandi
-        binding.ivToggleOld.setOnClickListener { togglePassword(binding.etOldPassword, binding.ivToggleOld) }
-        binding.ivToggleNew.setOnClickListener { togglePassword(binding.etNewPassword, binding.ivToggleNew) }
-        binding.ivToggleConfirm.setOnClickListener { togglePassword(binding.etConfirmPassword, binding.ivToggleConfirm) }
     }
 
-    // ------------------------------------------------------------------
-    // Tampilkan / sembunyikan password
-    // ------------------------------------------------------------------
-    private fun togglePassword(editText: EditText, icon: ImageView) {
-        val isHidden = editText.transformationMethod is PasswordTransformationMethod
-        editText.transformationMethod =
-            if (isHidden) HideReturnsTransformationMethod.getInstance()
-            else PasswordTransformationMethod.getInstance()
-        icon.setImageResource(if (isHidden) R.drawable.ic_ep_eye else R.drawable.ic_ep_eye_off)
-        editText.setSelection(editText.text.length) // kursor tetap di akhir teks
-    }
-
-    // ------------------------------------------------------------------
-    // Chip "Cocok" muncul saat konfirmasi sama dengan sandi baru
-    // ------------------------------------------------------------------
-    private fun setupMatchIndicator() {
-        val watcher = object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable?) {
-                val confirm = binding.etConfirmPassword.text.toString()
-                val isMatch = confirm.isNotEmpty() &&
-                        confirm == binding.etNewPassword.text.toString()
-                binding.tvMatch.visibility = if (isMatch) View.VISIBLE else View.GONE
+    /** Error hilang begitu diketik ulang, dan daftar syarat diperbarui. */
+    private fun setupSyarat() {
+        listOf(
+            binding.etOldPassword to binding.tilOldPassword,
+            binding.etNewPassword to binding.tilNewPassword,
+            binding.etConfirmPassword to binding.tilConfirmPassword
+        ).forEach { (kolom, bingkai) ->
+            kolom.doAfterTextChanged {
+                bingkai.error = null
+                bingkai.isErrorEnabled = false
+                periksaSyarat()
             }
         }
-        binding.etNewPassword.addTextChangedListener(watcher)
-        binding.etConfirmPassword.addTextChangedListener(watcher)
+        periksaSyarat()
+    }
+
+    private fun periksaSyarat() {
+        val lama = binding.etOldPassword.text.toString()
+        val baru = binding.etNewPassword.text.toString()
+        val ulang = binding.etConfirmPassword.text.toString()
+        tandai(binding.syaratPanjang, baru.length >= 6)
+        tandai(binding.syaratBeda, lama.isNotEmpty() && baru.isNotEmpty() && baru != lama)
+        tandai(binding.syaratCocok, ulang.isNotEmpty() && ulang == baru)
+    }
+
+    /** Bentuk ikon ikut berubah, jadi status tidak hanya dibedakan lewat warna. */
+    private fun tandai(baris: TextView, terpenuhi: Boolean) {
+        val ikon = ContextCompat.getDrawable(
+            this, if (terpenuhi) R.drawable.ic_svc_check else R.drawable.ic_syarat_belum
+        )?.mutate()
+        if (terpenuhi) ikon?.setTint(ContextCompat.getColor(this, R.color.bk_primary))
+        val ukuran = (18 * resources.displayMetrics.density).toInt()
+        ikon?.setBounds(0, 0, ukuran, ukuran)
+        baris.setCompoundDrawablesRelative(ikon, null, null, null)
+        ViewCompat.setStateDescription(baris, if (terpenuhi) "Terpenuhi" else "Belum terpenuhi")
     }
 
     // ------------------------------------------------------------------
@@ -117,22 +127,22 @@ class ChangePasswordActivity : AppCompatActivity() {
 
         // --- Validasi ---
         if (old.isEmpty()) {
-            binding.etOldPassword.error = "Kata sandi lama wajib diisi"
+            binding.tilOldPassword.error = "Kata sandi lama wajib diisi"
             binding.etOldPassword.requestFocus()
             return
         }
         if (new.length < 6) {
-            binding.etNewPassword.error = "Minimal 6 karakter"
+            binding.tilNewPassword.error = "Minimal 6 karakter"
             binding.etNewPassword.requestFocus()
             return
         }
         if (new == old) {
-            binding.etNewPassword.error = "Kata sandi baru tidak boleh sama dengan yang lama"
+            binding.tilNewPassword.error = "Kata sandi baru tidak boleh sama dengan yang lama"
             binding.etNewPassword.requestFocus()
             return
         }
         if (confirm != new) {
-            binding.etConfirmPassword.error = "Konfirmasi tidak sama"
+            binding.tilConfirmPassword.error = "Konfirmasi tidak sama"
             binding.etConfirmPassword.requestFocus()
             return
         }
@@ -169,7 +179,7 @@ class ChangePasswordActivity : AppCompatActivity() {
                 setLoading(false)
                 when (e) {
                     is FirebaseAuthInvalidCredentialsException -> {
-                        binding.etOldPassword.error = "Kata sandi lama salah"
+                        binding.tilOldPassword.error = "Kata sandi lama salah"
                         binding.etOldPassword.requestFocus()
                     }
                     is FirebaseTooManyRequestsException ->
@@ -184,8 +194,7 @@ class ChangePasswordActivity : AppCompatActivity() {
     /** Matikan tombol saat proses berjalan supaya tidak terklik dua kali. */
     private fun setLoading(loading: Boolean) {
         binding.btnSave.isEnabled = !loading
-        binding.btnSave.alpha = if (loading) 0.6f else 1f
-        binding.btnSave.text = if (loading) "Menyimpan..." else "Simpan Kata Sandi Baru"
+        binding.btnSave.text = if (loading) "Menyimpan..." else "Simpan kata sandi"
     }
 
     private fun toast(msg: String) =

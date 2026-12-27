@@ -3,6 +3,7 @@ package id.ac.stmi.mobileproject
 import android.os.Bundle
 import android.util.Patterns
 import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -44,6 +45,11 @@ class ForgotPasswordActivity : AppCompatActivity() {
 
         // Isi otomatis jika email sudah diketik di halaman login
         intent.getStringExtra(EXTRA_EMAIL)?.let { etEmail.setText(it) }
+
+        // Dibuka dari Ubah Kata Sandi (sudah login): kembalinya bukan ke halaman Masuk
+        if (auth.currentUser != null) {
+            findViewById<TextView>(R.id.tvKembaliLogin).text = "Kembali"
+        }
 
         findViewById<LinearLayout>(R.id.layoutKembali).setOnClickListener { finish() }
         btnRecover.setOnClickListener { kirimTautan() }
