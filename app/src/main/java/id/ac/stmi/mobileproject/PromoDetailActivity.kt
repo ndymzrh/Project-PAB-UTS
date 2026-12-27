@@ -84,7 +84,7 @@ class PromoDetailActivity : AppCompatActivity() {
     override fun finish() {
         super.finish()
         @Suppress("DEPRECATION")
-        overridePendingTransition(0, 0)
+        overridePendingTransition(R.anim.tab_masuk, R.anim.tab_tahan)
     }
 
     // ------------------------------------------------------------------ Tombol kembali
@@ -157,14 +157,9 @@ class PromoDetailActivity : AppCompatActivity() {
 
     // ------------------------------------------------------------------ Bottom nav
 
-    private fun openTab(target: Class<*>) {
-        startActivity(
-            Intent(this, target).addFlags(
-                Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                        Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                        Intent.FLAG_ACTIVITY_NO_ANIMATION
-            )
-        )
+    private fun bukaTab(tab: Int) {
+        startActivity(MainCustomerActivity.intent(this, tab))
+        finish()
     }
 
     private fun setupBottomNav() {
@@ -176,10 +171,10 @@ class PromoDetailActivity : AppCompatActivity() {
 
         binding.bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
-                R.id.nav_home -> { openTab(HomeActivityCustomer::class.java); false }
-                R.id.nav_promo -> { openTab(PromoActivityCustomer::class.java); false }
-                R.id.nav_bengkel -> { openTab(BengkelActivityCustomer::class.java); false }
-                R.id.nav_account -> { openTab(AccountActivity::class.java); false }
+                R.id.nav_home -> { bukaTab(R.id.nav_home); false }
+                R.id.nav_promo -> { bukaTab(R.id.nav_promo); false }
+                R.id.nav_bengkel -> { bukaTab(R.id.nav_bengkel); false }
+                R.id.nav_account -> { bukaTab(R.id.nav_account); false }
                 else -> false
             }
         }

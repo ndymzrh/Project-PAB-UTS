@@ -67,11 +67,11 @@ class VoucherAdapter(
         }
 
         val kode = TextView(ctx).apply {
-            setTextColor(warna(R.color.bk_primary))
+            setTextColor(warna(R.color.bk_primary_text))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
             setTypeface(null, Typeface.BOLD)
         }
-        val salin = tombol("Salin", Color.WHITE, warna(R.color.bk_accent)).apply {
+        val salin = tombol("Salin", warna(R.color.bk_surface), warna(R.color.bk_accent)).apply {
             setPadding(dp(14), dp(6), dp(14), dp(6))
         }
         val barisKode = LinearLayout(ctx).apply {
@@ -79,7 +79,7 @@ class VoucherAdapter(
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(12), dp(10), dp(12), dp(10))
             setBackgroundResource(R.drawable.bg_status_chip)
-            backgroundTintList = ColorStateList.valueOf(Color.parseColor("#F2F5FA"))
+            backgroundTintList = ColorStateList.valueOf(warna(R.color.bk_icon_circle_bg))
             addView(kode, LinearLayout.LayoutParams(0, -2, 1f))
             addView(salin)
         }
@@ -120,8 +120,8 @@ class VoucherAdapter(
             radius = dp(20).toFloat()
             cardElevation = 0f
             strokeWidth = dp(1)
-            strokeColor = Color.parseColor("#E3E8EF")
-            setCardBackgroundColor(Color.WHITE)
+            strokeColor = warna(R.color.bk_stroke_soft)
+            setCardBackgroundColor(warna(R.color.bk_surface))
             addView(isi)
         }
         return VH(kartu, judul, label, kode, berlaku, status, salin, pakai)

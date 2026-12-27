@@ -15,7 +15,7 @@
         android:right="11dp"
         android:bottom="16dp">
         <shape android:shape="oval">
-            <solid android:color="#FFFFFF" />
+            <solid android:color="@color/bk_surface" />
         </shape>
     </item>
 

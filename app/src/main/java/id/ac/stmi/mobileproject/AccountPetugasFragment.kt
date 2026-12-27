@@ -2,19 +2,18 @@ package id.ac.stmi.mobileproject
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
 import androidx.core.content.ContextCompat
-import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
@@ -26,7 +25,7 @@ import java.util.Locale
 /**
  * Halaman akun petugas / pemilik (Firebase Auth + Firestore realtime).
  */
-class AccountPetugasActivity : AppCompatActivity() {
+class AccountPetugasFragment : Fragment() {
 
     companion object {
         private const val TAG = "AccountPetugas"
@@ -39,10 +38,8 @@ class AccountPetugasActivity : AppCompatActivity() {
         private const val FIELD_PETUGAS = "petugasId"
         private val STATUS_SELESAI = listOf("SELESAI", "DISERAHKAN")
 
-        private const val HALAMAN_ANTREAN = "BookingPetugasActivity"
         private const val HALAMAN_LAPORAN_PEMILIK = "LaporanPendapatanActivity"
         private const val HALAMAN_EDIT_PROFIL = "EditProfilPetugasActivity"
-        private const val HALAMAN_HOME = "HomeActivityPetugas"
         private const val HALAMAN_LOGIN = "LoginActivity"
     }
 
@@ -81,19 +78,19 @@ class AccountPetugasActivity : AppCompatActivity() {
     private lateinit var btnEditProfilTop: View
     private lateinit var llMenuContainer: LinearLayout
     private lateinit var menuLogout: View
-    private lateinit var bottomNav: BottomNavigationView
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_account_petugas)
-        applySystemBarInsets(findViewById(android.R.id.content))
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+    ): View = inflater.inflate(R.layout.activity_account_petugas, container, false)
 
-        bindViews()
-        setupTopBar(showNotificationDot = false) // Mengikuti HomeActivityPetugas
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        pasangInsetAtas(view)
+
+        bindViews(view)
+        setupTopBar(showNotificationDot = false) // Mengikuti HomePetugasFragment
         buildMenu()
         setupClicks()
-        setupBottomNav()
     }
 
     override fun onStart() {
@@ -116,35 +113,27 @@ class AccountPetugasActivity : AppCompatActivity() {
         super.onStop()
     }
 
-    override fun onResume() {
-        super.onResume()
-        if (bottomNav.selectedItemId != R.id.nav_account) {
-            bottomNav.selectedItemId = R.id.nav_account
-        }
-    }
-
     // ---------------------------------------------------------------- UI setup
 
-    private fun bindViews() {
-        tvAvatarPetugas = findViewById(R.id.tvAvatarPetugas)
-        tvStaffName = findViewById(R.id.tvStaffName)
-        tvNip = findViewById(R.id.tvNip)
-        tvBranch = findViewById(R.id.tvBranch)
-        tvUid = findViewById(R.id.tvUid)
-        tvStatusAktif = findViewById(R.id.tvStatusAktif)
-        tvRoleChip = findViewById(R.id.tvRoleChip)
-        tvServisCount = findViewById(R.id.tvServisCount)
-        tvTerakhirKonfirmasi = findViewById(R.id.tvTerakhirKonfirmasi)
-        tvTerakhirSelesai = findViewById(R.id.tvTerakhirSelesai)
-        tvTelepon = findViewById(R.id.tvTelepon)
-        tvEmail = findViewById(R.id.tvEmail)
-        tvBergabung = findViewById(R.id.tvBergabung)
-        llStatServis = findViewById(R.id.llStatServis)
+    private fun bindViews(v: View) {
+        tvAvatarPetugas = v.findViewById(R.id.tvAvatarPetugas)
+        tvStaffName = v.findViewById(R.id.tvStaffName)
+        tvNip = v.findViewById(R.id.tvNip)
+        tvBranch = v.findViewById(R.id.tvBranch)
+        tvUid = v.findViewById(R.id.tvUid)
+        tvStatusAktif = v.findViewById(R.id.tvStatusAktif)
+        tvRoleChip = v.findViewById(R.id.tvRoleChip)
+        tvServisCount = v.findViewById(R.id.tvServisCount)
+        tvTerakhirKonfirmasi = v.findViewById(R.id.tvTerakhirKonfirmasi)
+        tvTerakhirSelesai = v.findViewById(R.id.tvTerakhirSelesai)
+        tvTelepon = v.findViewById(R.id.tvTelepon)
+        tvEmail = v.findViewById(R.id.tvEmail)
+        tvBergabung = v.findViewById(R.id.tvBergabung)
+        llStatServis = v.findViewById(R.id.llStatServis)
         llStatServis.visibility = View.GONE // tampil hanya untuk petugas, setelah role terbaca dari Firebase
-        btnEditProfilTop = findViewById(R.id.btnEditProfilTop)
-        llMenuContainer = findViewById(R.id.llMenuContainer)
-        menuLogout = findViewById(R.id.menuLogout)
-        bottomNav = findViewById(R.id.bottomNav)
+        btnEditProfilTop = v.findViewById(R.id.btnEditProfilTop)
+        llMenuContainer = v.findViewById(R.id.llMenuContainer)
+        menuLogout = v.findViewById(R.id.menuLogout)
     }
 
     private fun buildMenu() {
@@ -154,12 +143,15 @@ class AccountPetugasActivity : AppCompatActivity() {
             items += MenuItem(R.drawable.ic_history, "Laporan Pendapatan",
                 "Pilih rentang tanggal, unduh CSV & PDF") { bukaHalaman(HALAMAN_LAPORAN_PEMILIK) }
         }
+        items += MenuItem(R.drawable.ic_theme, "Tampilan", ThemePrefs.labelSaatIni(requireContext())) {
+            ThemePrefs.tampilkanPilihan(requireActivity()) { buildMenu() }
+        }
         items += MenuItem(R.drawable.ic_help_box, "Bantuan Operasional",
             "Hubungi kepala bengkel & laporkan kendala") {
-            bukaWhatsAppCS("Halo, saya petugas Annova AutoCare dan ingin melaporkan kendala operasional.")
+            requireContext().bukaWhatsAppCS("Halo, saya petugas Annova AutoCare dan ingin melaporkan kendala operasional.")
         }
 
-        val inflater = LayoutInflater.from(this)
+        val inflater = LayoutInflater.from(requireContext())
         llMenuContainer.removeAllViews()
         items.forEachIndexed { i, m ->
             val row = inflater.inflate(R.layout.item_menu_petugas, llMenuContainer, false)
@@ -170,11 +162,11 @@ class AccountPetugasActivity : AppCompatActivity() {
             llMenuContainer.addView(row)
 
             if (i < items.lastIndex) {
-                llMenuContainer.addView(View(this).apply {
+                llMenuContainer.addView(View(requireContext()).apply {
                     layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, 1).apply {
                         marginStart = (62 * resources.displayMetrics.density).toInt()
                     }
-                    setBackgroundColor(ContextCompat.getColor(this@AccountPetugasActivity, R.color.bk_stroke_soft))
+                    setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.bk_stroke_soft))
                 })
             }
         }
@@ -185,47 +177,9 @@ class AccountPetugasActivity : AppCompatActivity() {
         menuLogout.setOnClickListener { konfirmasiLogout() }
     }
 
-    private fun setupBottomNav() {
-        bottomNav.selectedItemId = R.id.nav_account
-        bottomNav.setOnItemSelectedListener { item ->
-            if (item.itemId == bottomNav.selectedItemId) {
-                return@setOnItemSelectedListener true
-            }
-
-            when (item.itemId) {
-                R.id.nav_home -> {
-                    val intent = Intent(this, Class.forName("$PACKAGE.$HALAMAN_HOME")).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
-                    }
-                    startActivity(intent)
-                    overridePendingTransition(0, 0)
-                    false
-                }
-                R.id.nav_booking -> {
-                    val intent = Intent(this, Class.forName("$PACKAGE.$HALAMAN_ANTREAN")).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
-                    }
-                    startActivity(intent)
-                    overridePendingTransition(0, 0)
-                    false
-                }
-                R.id.nav_servis -> {
-                    val intent = Intent(this, KelolaServisActivity::class.java).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
-                    }
-                    startActivity(intent)
-                    overridePendingTransition(0, 0)
-                    false
-                }
-                R.id.nav_account -> true
-                else -> false
-            }
-        }
-    }
-
     private fun bukaHalaman(namaClass: String) {
         try {
-            startActivity(Intent(this, Class.forName("$PACKAGE.$namaClass")))
+            startActivity(Intent(requireContext(), Class.forName("$PACKAGE.$namaClass")))
         } catch (e: ClassNotFoundException) {
             Log.e(TAG, "Activity $namaClass tidak ditemukan", e)
             toast("Halaman $namaClass belum tersedia")
@@ -233,15 +187,15 @@ class AccountPetugasActivity : AppCompatActivity() {
     }
 
     private fun keLogin() {
-        val intent = Intent(this, Class.forName("$PACKAGE.$HALAMAN_LOGIN")).apply {
+        val intent = Intent(requireContext(), Class.forName("$PACKAGE.$HALAMAN_LOGIN")).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
         startActivity(intent)
-        finish()
+        requireActivity().finish()
     }
 
     private fun konfirmasiLogout() {
-        AlertDialog.Builder(this)
+        AlertDialog.Builder(requireContext())
             .setTitle("Keluar Akun")
             .setMessage("Apakah Anda yakin ingin keluar dari aplikasi?")
             .setPositiveButton("Ya, Keluar") { _, _ ->
@@ -392,12 +346,12 @@ class AccountPetugasActivity : AppCompatActivity() {
 
         tvStatusAktif.text = if (aktif) "Aktif" else "Nonaktif"
         tvStatusAktif.setTextColor(
-            ContextCompat.getColor(this, if (aktif) R.color.bk_primary else R.color.bk_red_dot)
+            ContextCompat.getColor(requireContext(), if (aktif) R.color.bk_primary else R.color.bk_red_dot)
         )
 
         val inisial = namaTaniya.trim().take(1).uppercase()
         tvAvatarPetugas.text = inisial.ifEmpty { "P" }
     }
 
-    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+    private fun toast(msg: String) = Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
 }

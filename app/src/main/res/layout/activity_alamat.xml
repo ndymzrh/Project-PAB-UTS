@@ -86,7 +86,7 @@
         android:id="@+id/panelSimpan"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/white"
+        android:background="@color/bk_surface"
         android:elevation="2dp"
         android:orientation="vertical"
         android:padding="16dp">

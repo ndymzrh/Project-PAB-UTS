@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Satu Activity untuk empat tab petugas. Bilah bawah tetap di sini, hanya isi di atasnya yang berganti. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bk_bg_screen"
+    android:clipChildren="false"
+    android:orientation="vertical"
+    tools:context=".MainPetugasActivity">
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/fragmentContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Bilah bawah melayang: kapsul dengan jarak dari tepi layar. Padding bawah = inset sistem + jarak. -->
+    <FrameLayout
+        android:id="@+id/navContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:paddingStart="14dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="10dp">
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            app:cardBackgroundColor="@color/bk_surface"
+            app:cardCornerRadius="32dp"
+            app:cardElevation="3dp"
+            app:strokeColor="@color/bk_stroke_soft"
+            app:strokeWidth="1dp">
+
+            <com.google.android.material.bottomnavigation.BottomNavigationView
+                android:id="@+id/bottomNav"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                app:elevation="0dp"
+                app:itemIconTint="@color/bk_nav_item_color"
+                app:itemTextColor="@color/bk_nav_item_color"
+                app:labelVisibilityMode="labeled"
+                app:menu="@menu/menu_bottom_nav_petugas"
+                app:paddingBottomSystemWindowInsets="false" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Gelembung tab terpilih: berpindah mengikuti tab, ikonnya digambar di sini -->
+        <FrameLayout
+            android:id="@+id/bubbleNav"
+            android:layout_width="54dp"
+            android:layout_height="54dp"
+            android:layout_gravity="top|start"
+            android:layout_marginTop="-12dp"
+            android:background="@drawable/bg_nav_bubble"
+            android:elevation="8dp">
+
+            <ImageView
+                android:id="@+id/bubbleIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                app:tint="@android:color/white" />
+        </FrameLayout>
+    </FrameLayout>
+</LinearLayout>

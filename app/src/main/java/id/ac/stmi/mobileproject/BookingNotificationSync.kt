@@ -26,12 +26,16 @@ object BookingNotificationSync {
     // supaya riwayat lama tidak membanjiri halaman notifikasi.
     private const val MAX_AGE_MS = 7L * 24 * 60 * 60 * 1000
 
+    /** Satu pemantau per Activity, walau dipanggil dari beberapa Fragment. */
+    private val sudahMulai = java.util.WeakHashMap<Activity, Boolean>()
+
     fun start(activity: Activity) {
+        if (sudahMulai.put(activity, true) == true) return
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
         val db = FirebaseFirestore.getInstance()
         PushHelper.daftarkan(activity.applicationContext)
 
-        activity.observeWhileStarted {
+        (activity as? androidx.lifecycle.LifecycleOwner)?.observeWhileStarted {
             db.collection(BookingRepository.COLLECTION)
                 .whereEqualTo("customerId", uid)
                 .addSnapshotListener { snap, error ->

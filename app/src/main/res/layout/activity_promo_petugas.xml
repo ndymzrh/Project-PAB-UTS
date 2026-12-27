@@ -77,7 +77,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="22dp"
                 android:text="Daftar Promo"
-                android:textColor="@color/bk_primary"
+                android:textColor="@color/bk_primary_text"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -110,7 +110,7 @@
                         app:checkedIconVisible="false"
                         app:chipBackgroundColor="@color/bk_primary"
                         app:chipMinTouchTargetSize="0dp"
-                        app:chipStrokeColor="@color/bk_primary"
+                        app:chipStrokeColor="@color/bk_primary_text"
                         app:chipStrokeWidth="1dp" />
 
                     <com.google.android.material.chip.Chip
@@ -119,12 +119,12 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/servis"
-                        android:textColor="@color/bk_primary"
+                        android:textColor="@color/bk_primary_text"
                         android:textStyle="bold"
                         app:checkedIconVisible="false"
-                        app:chipBackgroundColor="@android:color/white"
+                        app:chipBackgroundColor="@color/bk_surface"
                         app:chipMinTouchTargetSize="0dp"
-                        app:chipStrokeColor="@color/bk_primary"
+                        app:chipStrokeColor="@color/bk_primary_text"
                         app:chipStrokeWidth="1dp" />
 
                     <com.google.android.material.chip.Chip
@@ -133,12 +133,12 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/sparepart"
-                        android:textColor="@color/bk_primary"
+                        android:textColor="@color/bk_primary_text"
                         android:textStyle="bold"
                         app:checkedIconVisible="false"
-                        app:chipBackgroundColor="@android:color/white"
+                        app:chipBackgroundColor="@color/bk_surface"
                         app:chipMinTouchTargetSize="0dp"
-                        app:chipStrokeColor="@color/bk_primary"
+                        app:chipStrokeColor="@color/bk_primary_text"
                         app:chipStrokeWidth="1dp" />
 
                     <com.google.android.material.chip.Chip
@@ -147,12 +147,12 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Poin"
-                        android:textColor="@color/bk_primary"
+                        android:textColor="@color/bk_primary_text"
                         android:textStyle="bold"
                         app:checkedIconVisible="false"
-                        app:chipBackgroundColor="@android:color/white"
+                        app:chipBackgroundColor="@color/bk_surface"
                         app:chipMinTouchTargetSize="0dp"
-                        app:chipStrokeColor="@color/bk_primary"
+                        app:chipStrokeColor="@color/bk_primary_text"
                         app:chipStrokeWidth="1dp" />
                 </com.google.android.material.chip.ChipGroup>
             </HorizontalScrollView>

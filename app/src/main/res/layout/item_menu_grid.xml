@@ -7,7 +7,7 @@
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
-    app:cardBackgroundColor="@android:color/white"
+    app:cardBackgroundColor="@color/bk_surface"
     app:cardCornerRadius="20dp"
     app:strokeColor="@color/bk_stroke_soft"
     app:strokeWidth="1dp">
@@ -31,7 +31,7 @@
                 android:layout_height="30dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
-                app:tint="@color/bk_primary" />
+                app:tint="@color/bk_primary_text" />
         </FrameLayout>
 
         <TextView

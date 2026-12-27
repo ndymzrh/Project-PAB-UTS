@@ -8,7 +8,7 @@
     android:layout_marginBottom="12dp"
     android:clickable="true"
     android:focusable="true"
-    app:cardBackgroundColor="@android:color/white"
+    app:cardBackgroundColor="@color/bk_surface"
     app:cardCornerRadius="20dp"
     app:strokeColor="@color/bk_stroke_soft"
     app:strokeWidth="1dp">
@@ -37,7 +37,7 @@
                     android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_car"
-                    app:tint="@color/bk_primary" />
+                    app:tint="@color/bk_primary_text" />
             </FrameLayout>
 
             <LinearLayout
@@ -54,7 +54,7 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="Toyota Avanza 2019"
-                    android:textColor="@color/bk_primary"
+                    android:textColor="@color/bk_primary_text"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
@@ -97,7 +97,7 @@
                 android:paddingEnd="14dp"
                 android:paddingBottom="5dp"
                 android:text="B 1234 XYZ"
-                android:textColor="@color/bk_text_primary"
+                android:textColor="@color/bk_plate_text"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 

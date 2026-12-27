@@ -93,7 +93,7 @@ class BengkelFormActivityPetugas : AppCompatActivity() {
         binding.map.mapboxMap.setCamera(
             CameraOptions.Builder().center(Point.fromLngLat(106.8456, -6.2088)).zoom(10.0).build() // awal: Jakarta
         )
-        binding.map.mapboxMap.loadStyle(Style.MAPBOX_STREETS)
+        binding.map.mapboxMap.loadStyle(if (modeGelap()) Style.DARK else Style.MAPBOX_STREETS)
         binding.map.scalebar.enabled = false
         binding.map.compass.enabled = false
 

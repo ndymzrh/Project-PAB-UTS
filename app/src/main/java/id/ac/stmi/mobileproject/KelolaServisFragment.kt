@@ -4,12 +4,13 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.fragment.app.Fragment
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
@@ -26,9 +27,10 @@ import java.util.Locale
  * Kelola servis: mobil yang sedang ditangani bengkel (antre, dikerjakan, selesai hari ini).
  * Petugas bisa memajukan statusnya; pemilik hanya melihat.
  */
-class KelolaServisActivity : AppCompatActivity() {
+class KelolaServisFragment : Fragment() {
 
-    private lateinit var binding: ActivityKelolaServisBinding
+    private var _binding: ActivityKelolaServisBinding? = null
+    private val binding get() = _binding!!
     private val auth by lazy { FirebaseAuth.getInstance() }
     private var listener: ListenerRegistration? = null
     private var teknisiListener: ListenerRegistration? = null
@@ -51,47 +53,46 @@ class KelolaServisActivity : AppCompatActivity() {
         SELESAI("Selesai hari ini", "Belum ada mobil yang selesai hari ini")
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        binding = ActivityKelolaServisBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+    ): View {
+        _binding = ActivityKelolaServisBinding.inflate(inflater, container, false)
+        return binding.root
+    }
 
-        // Header biru tua -> ikon status bar terang
-        WindowCompat.getInsetsController(window, window.decorView)
-            .isAppearanceLightStatusBars = false
-
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
         val headerTop = binding.header.paddingTop
-        val listBottom = binding.rvServis.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             binding.header.updatePadding(top = headerTop + bars.top)
-            binding.rvServis.updatePadding(bottom = listBottom + bars.bottom)
             insets
         }
+        ViewCompat.requestApplyInsets(binding.main)
 
-        binding.btnBack.setOnClickListener { finish() }
-        binding.rvServis.layoutManager = LinearLayoutManager(this)
+        binding.btnBack.setOnClickListener {
+            (activity as? MainPetugasActivity)?.pilihTab(R.id.nav_home)
+        }
+        binding.rvServis.layoutManager = LinearLayoutManager(requireContext())
         binding.rvServis.adapter = adapter
 
         binding.chipAntre.setOnClickListener { pilihFilter(Filter.ANTRE) }
         binding.chipDikerjakan.setOnClickListener { pilihFilter(Filter.DIKERJAKAN) }
         binding.chipSelesai.setOnClickListener { pilihFilter(Filter.SELESAI) }
-
-        setupBottomNav()
     }
 
     override fun onStart() {
         super.onStart()
         val uid = auth.currentUser?.uid
         if (uid == null) {
-            startActivity(Intent(this, LoginActivity::class.java))
-            finish()
+            startActivity(Intent(requireContext(), LoginActivity::class.java))
+            requireActivity().finish()
             return
         }
 
         FirebaseFirestore.getInstance().collection("users").document(uid).get()
             .addOnSuccessListener { doc ->
+                if (_binding == null) return@addOnSuccessListener
                 adapter.bolehAksi = doc.getString("role") == "petugas"
                 adapter.notifyDataSetChanged()
             }
@@ -110,9 +111,10 @@ class KelolaServisActivity : AppCompatActivity() {
         super.onStop()
     }
 
-    override fun onDestroy() {
+    override fun onDestroyView() {
         dialog?.dismiss()
-        super.onDestroy()
+        _binding = null
+        super.onDestroyView()
     }
 
     private fun listenBookings() {
@@ -120,6 +122,7 @@ class KelolaServisActivity : AppCompatActivity() {
         listener?.remove()
         listener = BookingRepository.listenAllBookings(
             onResult = { bookings ->
+                if (_binding == null) return@listenAllBookings
                 semua = bookings
                 dataDimuat = true
                 gagalMemuat = false
@@ -127,6 +130,7 @@ class KelolaServisActivity : AppCompatActivity() {
                 tampilkan()
             },
             onError = {
+                if (_binding == null) return@listenAllBookings
                 gagalMemuat = true
                 binding.progress.isVisible = false
                 tampilkan()
@@ -188,7 +192,7 @@ class KelolaServisActivity : AppCompatActivity() {
     private fun aturChip(chip: TextView, aktif: Boolean) {
         chip.setBackgroundResource(if (aktif) R.drawable.bg_filter_chip_on else R.drawable.bg_filter_chip_off)
         chip.setTextColor(
-            ContextCompat.getColor(this, if (aktif) android.R.color.white else R.color.bk_text_secondary)
+            ContextCompat.getColor(requireContext(), if (aktif) android.R.color.white else R.color.bk_text_secondary)
         )
     }
 
@@ -205,18 +209,18 @@ class KelolaServisActivity : AppCompatActivity() {
         if (dialog?.isShowing == true) return
         val pilihan = TeknisiRepository.tersediaUntuk(booking, teknisi, semua)
         if (pilihan.isEmpty()) {
-            dialog = AlertDialog.Builder(this)
+            dialog = AlertDialog.Builder(requireContext())
                 .setTitle("Tidak ada teknisi tersedia")
                 .setMessage("Semua teknisi di ${booking.workshopName} sedang bertugas atau belum didaftarkan.")
                 .setPositiveButton("Kelola Teknisi") { _, _ ->
-                    startActivity(Intent(this, KelolaTeknisiActivity::class.java))
+                    startActivity(Intent(requireContext(), KelolaTeknisiActivity::class.java))
                 }
                 .setNegativeButton("Tutup", null)
                 .show()
             return
         }
         var posisi = pilihan.indexOfFirst { it.id == booking.technicianId }.coerceAtLeast(0)
-        dialog = AlertDialog.Builder(this)
+        dialog = AlertDialog.Builder(requireContext())
             .setTitle("Pilih teknisi")
             .setSingleChoiceItems(pilihan.map { it.nama }.toTypedArray(), posisi) { _, i -> posisi = i }
             .setPositiveButton("Mulai Servis") { _, _ ->
@@ -230,7 +234,7 @@ class KelolaServisActivity : AppCompatActivity() {
     private fun mintaSelesaikan(booking: BookingRecord) {
         if (dialog?.isShowing == true) return
         val nama = booking.customerName.ifBlank { "customer" }
-        dialog = AlertDialog.Builder(this)
+        dialog = AlertDialog.Builder(requireContext())
             .setTitle("Selesaikan servis?")
             .setMessage(
                 "Points ${booking.estimatedPointsText} akan langsung ditambahkan ke $nama " +
@@ -266,27 +270,11 @@ class KelolaServisActivity : AppCompatActivity() {
 
     private fun selesaiDiproses(bookingId: String) {
         updatingIds.remove(bookingId)
+        if (_binding == null) return
         binding.progress.isVisible = updatingIds.isNotEmpty()
         adapter.notifyDataSetChanged()
     }
 
-    private fun setupBottomNav() {
-        binding.bottomNav.selectedItemId = R.id.nav_servis
-        binding.bottomNav.setOnItemSelectedListener { item ->
-            val tujuan = when (item.itemId) {
-                R.id.nav_home -> HomeActivityPetugas::class.java
-                R.id.nav_booking -> BookingPetugasActivity::class.java
-                R.id.nav_account -> AccountPetugasActivity::class.java
-                else -> return@setOnItemSelectedListener item.itemId == R.id.nav_servis
-            }
-            startActivity(Intent(this, tujuan).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION))
-            @Suppress("DEPRECATION")
-            overridePendingTransition(0, 0)
-            finish()
-            true
-        }
-    }
-
     private fun toast(message: String, panjang: Boolean = false) =
-        Toast.makeText(this, message, if (panjang) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
+        Toast.makeText(requireContext(), message, if (panjang) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
 }

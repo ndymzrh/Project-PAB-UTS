@@ -99,7 +99,7 @@
                     android:paddingTop="5dp"
                     android:paddingEnd="14dp"
                     android:paddingBottom="5dp"
-                    android:textColor="@color/bk_text_primary"
+                    android:textColor="@color/bk_plate_text"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     tools:text="B 2212 NAD" />
@@ -153,7 +153,7 @@
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:cardBackgroundColor="@android:color/white"
+                    app:cardBackgroundColor="@color/bk_surface"
                     app:cardCornerRadius="20dp"
                     app:strokeColor="@color/bk_stroke_soft"
                     app:strokeWidth="1dp">
@@ -176,7 +176,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:textColor="@color/bk_primary"
+                            android:textColor="@color/bk_primary_text"
                             android:textSize="32sp"
                             android:textStyle="bold"
                             tools:text="52.000 km" />
@@ -188,7 +188,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    app:cardBackgroundColor="@android:color/white"
+                    app:cardBackgroundColor="@color/bk_surface"
                     app:cardCornerRadius="20dp"
                     app:strokeColor="@color/bk_stroke_soft"
                     app:strokeWidth="1dp">
@@ -208,7 +208,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_centerVertical="true"
                                 android:text="@string/jadwal_servis"
-                                android:textColor="@color/bk_primary"
+                                android:textColor="@color/bk_primary_text"
                                 android:textSize="18sp"
                                 android:textStyle="bold" />
 
@@ -370,7 +370,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/white"
+        android:background="@color/bk_surface"
         android:elevation="2dp"
         android:orientation="vertical"
         android:padding="16dp">

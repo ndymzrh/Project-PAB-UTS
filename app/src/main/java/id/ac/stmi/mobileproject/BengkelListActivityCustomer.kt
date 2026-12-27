@@ -59,7 +59,7 @@ class BengkelListActivityCustomer : AppCompatActivity() {
 
         // Header putih -> ikon status bar gelap
         WindowCompat.getInsetsController(window, window.decorView)
-            .isAppearanceLightStatusBars = true
+            .isAppearanceLightStatusBars = !modeGelap()
 
         val atasAwal = binding.header.paddingTop
         val bawahAwal = binding.rvBengkel.paddingBottom

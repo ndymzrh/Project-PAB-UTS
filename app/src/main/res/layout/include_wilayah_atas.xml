@@ -27,7 +27,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Lokasi terpilih"
-                    android:textColor="@color/bk_primary"
+                    android:textColor="@color/bk_primary_text"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 

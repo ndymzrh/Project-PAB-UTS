@@ -25,13 +25,16 @@ class PushService : FirebaseMessagingService() {
 
         PushHelper.siapkanChannel(this)
         val halaman = when (message.data["tujuan"]) {
-            "booking_staf" -> BookingPetugasActivity::class.java
-            "promo" -> PromoActivityCustomer::class.java
+            "booking_staf" -> MainPetugasActivity::class.java
+            "promo" -> MainCustomerActivity::class.java
             else -> NotificationActivity::class.java
         }
         val buka = PendingIntent.getActivity(
             this, halaman.name.hashCode(),
-            Intent(this, halaman),
+            Intent(this, halaman).apply {
+                if (halaman == MainCustomerActivity::class.java) putExtra(MainCustomerActivity.EXTRA_TAB, R.id.nav_promo)
+                if (halaman == MainPetugasActivity::class.java) putExtra(MainPetugasActivity.EXTRA_TAB, R.id.nav_booking)
+            },
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val notifikasi = NotificationCompat.Builder(this, PushHelper.CHANNEL_ID)

@@ -63,7 +63,7 @@ class LayananAdapter(
             if (l.aktif) R.drawable.ic_layanan_nonaktifkan else R.drawable.ic_layanan_aktifkan
         )
         holder.b.btnHapus.imageTintList = ColorStateList.valueOf(
-            ContextCompat.getColor(ctx, if (l.aktif) R.color.bk_text_secondary else R.color.bk_primary)
+            ContextCompat.getColor(ctx, if (l.aktif) R.color.bk_text_secondary else R.color.bk_primary_text)
         )
         holder.b.btnHapus.contentDescription =
             if (l.aktif) "Nonaktifkan layanan" else "Aktifkan layanan"

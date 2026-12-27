@@ -4,12 +4,13 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.fragment.app.Fragment
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
@@ -19,17 +20,17 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import id.ac.stmi.mobileproject.databinding.ActivityBookingPetugasBinding
-import kotlin.jvm.java
 
 /**
  * Kelola booking (petugas): daftar realtime semua booking, pencarian, dan perubahan status.
  * Saat status menjadi SELESAI, points customer otomatis ditambahkan (BookingRepository.updateStatus).
  */
-class BookingPetugasActivity : AppCompatActivity() {
+class BookingPetugasFragment : Fragment() {
 
     private val listEntrance by lazy { ListEntrance(binding.rvBookings) }
 
-    private lateinit var binding: ActivityBookingPetugasBinding
+    private var _binding: ActivityBookingPetugasBinding? = null
+    private val binding get() = _binding!!
     private val auth by lazy { FirebaseAuth.getInstance() }
     private var listener: ListenerRegistration? = null
     private var teknisiListener: ListenerRegistration? = null
@@ -40,38 +41,45 @@ class BookingPetugasActivity : AppCompatActivity() {
 
     private enum class Filter { AKTIF, RIWAYAT, SEMUA }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        binding = ActivityBookingPetugasBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+    ): View {
+        _binding = ActivityBookingPetugasBinding.inflate(inflater, container, false)
+        return binding.root
+    }
 
-        // Header biru tua -> ikon status bar terang
-        WindowCompat.getInsetsController(window, window.decorView)
-            .isAppearanceLightStatusBars = false
-
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        // Ikon status bar diatur oleh MainPetugasActivity. Bilah bawah ada di luar fragment,
+        // jadi hanya inset atas yang dipakai.
         val headerTop = binding.header.paddingTop
-        val listBottom = binding.rvBookings.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             binding.header.updatePadding(top = headerTop + bars.top)
-            binding.rvBookings.updatePadding(bottom = listBottom + bars.bottom)
             insets
         }
+        ViewCompat.requestApplyInsets(binding.main)
 
-        binding.btnBack.setOnClickListener { finish() }
+        binding.btnBack.setOnClickListener {
+            (activity as? MainPetugasActivity)?.pilihTab(R.id.nav_home)
+        }
 
         adapter = BookingPetugasAdapter(
             allowStatusUpdate = true,
             onUpdateStatus = { booking, status, teknisi -> mintaUbahStatus(booking, status, teknisi) }
         )
-        binding.rvBookings.layoutManager = LinearLayoutManager(this)
+        binding.rvBookings.layoutManager = LinearLayoutManager(requireContext())
         binding.rvBookings.adapter = adapter
         binding.etCari.doAfterTextChanged { tampilkan() }
 
         binding.chipAktif.setOnClickListener { pilihFilter(Filter.AKTIF) }
         binding.chipRiwayat.setOnClickListener { pilihFilter(Filter.RIWAYAT) }
         binding.chipSemua.setOnClickListener { pilihFilter(Filter.SEMUA) }
+    }
+
+    override fun onDestroyView() {
+        _binding = null
+        super.onDestroyView()
     }
 
     private fun pilihFilter(baru: Filter) {
@@ -86,14 +94,15 @@ class BookingPetugasActivity : AppCompatActivity() {
         super.onStart()
         val uid = auth.currentUser?.uid
         if (uid == null) {
-            startActivity(Intent(this, LoginActivity::class.java))
-            finish()
+            startActivity(Intent(requireContext(), LoginActivity::class.java))
+            requireActivity().finish()
             return
         }
 
         // cek user, hanya petugas yg bisa update
         FirebaseFirestore.getInstance().collection("users").document(uid).get()
             .addOnSuccessListener { doc ->
+                if (_binding == null) return@addOnSuccessListener
                 val role = doc.getString("role")
                 // Hanya petugas yang diizinkan melihat tombol update
                 adapter.allowStatusUpdate = (role == "petugas")
@@ -102,6 +111,7 @@ class BookingPetugasActivity : AppCompatActivity() {
         listenBookings()
         teknisiListener = TeknisiRepository.listen(
             onResult = {
+                if (_binding == null) return@listen
                 adapter.teknisi = it
                 adapter.notifyDataSetChanged()
             },
@@ -122,6 +132,7 @@ class BookingPetugasActivity : AppCompatActivity() {
         listener?.remove()
         listener = BookingRepository.listenAllBookings(
             onResult = { bookings ->
+                if (_binding == null) return@listenAllBookings
                 semua = bookings
                 adapter.semuaBooking = bookings
                 adapter.notifyDataSetChanged() // pilihan teknisi ikut berubah
@@ -147,47 +158,6 @@ class BookingPetugasActivity : AppCompatActivity() {
         aturChip(binding.chipAktif, filter == Filter.AKTIF)
         aturChip(binding.chipRiwayat, filter == Filter.RIWAYAT)
         aturChip(binding.chipSemua, filter == Filter.SEMUA)
-
-        binding.bottomNav.selectedItemId = R.id.nav_booking
-
-        // 2. Atur navigasi
-        binding.bottomNav.setOnItemSelectedListener { item ->
-            if (item.itemId == binding.bottomNav.selectedItemId) {
-                return@setOnItemSelectedListener true
-            }
-
-            when (item.itemId) {
-                R.id.nav_home -> {
-                    val intent = Intent(this, HomeActivityPetugas::class.java).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
-                    }
-                    startActivity(intent)
-                    overridePendingTransition(0, 0)
-                    finish()
-                    true
-                }
-                R.id.nav_booking -> true
-                R.id.nav_servis -> {
-                    val intent = Intent(this, KelolaServisActivity::class.java).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
-                    }
-                    startActivity(intent)
-                    overridePendingTransition(0, 0)
-                    finish()
-                    true
-                }
-                R.id.nav_account -> {
-                    val intent = Intent(this, AccountPetugasActivity::class.java).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
-                    }
-                    startActivity(intent)
-                    overridePendingTransition(0, 0)
-                    finish()
-                    true
-                }
-                else -> false
-            }
-        }
 
         val kata = binding.etCari.text?.toString()?.trim()?.lowercase().orEmpty()
         val sesuaiFilter = when (filter) {
@@ -225,7 +195,7 @@ class BookingPetugasActivity : AppCompatActivity() {
     private fun aturChip(chip: TextView, aktif: Boolean) {
         chip.setBackgroundResource(if (aktif) R.drawable.bg_filter_chip_on else R.drawable.bg_filter_chip_off)
         chip.setTextColor(
-            ContextCompat.getColor(this, if (aktif) android.R.color.white else R.color.bk_text_secondary)
+            ContextCompat.getColor(requireContext(), if (aktif) android.R.color.white else R.color.bk_text_secondary)
         )
     }
 
@@ -259,7 +229,7 @@ class BookingPetugasActivity : AppCompatActivity() {
         if (konfirmasi == null) {
             ubahStatus(booking, status, ditugaskan)
         } else {
-            AlertDialog.Builder(this)
+            AlertDialog.Builder(requireContext())
                 .setTitle(konfirmasi.first)
                 .setMessage(konfirmasi.second)
                 .setPositiveButton("Ya") { _, _ -> ubahStatus(booking, status, ditugaskan) }
@@ -296,5 +266,5 @@ class BookingPetugasActivity : AppCompatActivity() {
 
 
     private fun toast(message: String, panjang: Boolean = false) =
-        Toast.makeText(this, message, if (panjang) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
+        Toast.makeText(requireContext(), message, if (panjang) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
 }

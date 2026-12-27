@@ -7,7 +7,7 @@
     android:layout_marginBottom="12dp"
     android:clickable="true"
     android:focusable="true"
-    app:cardBackgroundColor="@android:color/white"
+    app:cardBackgroundColor="@color/bk_surface"
     app:cardCornerRadius="18dp"
     app:strokeColor="@color/bk_stroke_soft"
     app:strokeWidth="1dp">
@@ -22,7 +22,7 @@
             android:id="@+id/viewAccent"
             android:layout_width="4dp"
             android:layout_height="match_parent"
-            android:background="@color/bk_primary" />
+            android:background="@color/bk_primary_text" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -39,7 +39,7 @@
                 android:importantForAccessibility="no"
                 android:padding="11dp"
                 android:src="@drawable/ic_notification"
-                app:tint="@color/bk_primary" />
+                app:tint="@color/bk_primary_text" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -65,7 +65,7 @@
                         android:paddingEnd="8dp"
                         android:paddingBottom="2dp"
                         android:text="Status Servis"
-                        android:textColor="@color/bk_text_primary"
+                        android:textColor="@color/bk_primary"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -121,7 +121,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="Lihat Detail →"
-                        android:textColor="@color/bk_primary"
+                        android:textColor="@color/bk_primary_text"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 

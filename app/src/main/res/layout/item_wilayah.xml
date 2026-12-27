@@ -2,7 +2,7 @@
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@android:color/white"
+    android:background="@color/bk_surface"
     android:gravity="center_vertical"
     android:minHeight="56dp"
     android:paddingStart="20dp"

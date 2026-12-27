@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
-    app:cardBackgroundColor="@android:color/white"
+    app:cardBackgroundColor="@color/bk_surface"
     app:cardCornerRadius="20dp"
     app:strokeColor="@color/bk_stroke_soft"
     app:strokeWidth="1dp">
@@ -74,7 +74,7 @@
             android:contentDescription="Edit layanan"
             android:padding="10dp"
             android:src="@drawable/ic_edit"
-            app:tint="@color/bk_primary" />
+            app:tint="@color/bk_primary_text" />
 
         <ImageView
             android:id="@+id/btnHapus"

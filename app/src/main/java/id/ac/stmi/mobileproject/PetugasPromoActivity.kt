@@ -112,8 +112,8 @@ class PetugasPromoActivity : AppCompatActivity() {
         val navy = ContextCompat.getColor(this, R.color.bk_primary)
         for (i in 0 until group.childCount) {
             val c = group.getChildAt(i) as Chip
-            c.chipBackgroundColor = ColorStateList.valueOf(if (c.isChecked) navy else Color.WHITE)
-            c.setTextColor(if (c.isChecked) Color.WHITE else navy)
+            c.chipBackgroundColor = ColorStateList.valueOf(if (c.isChecked) navy else ContextCompat.getColor(this, R.color.bk_surface))
+            c.setTextColor(if (c.isChecked) Color.WHITE else ContextCompat.getColor(this, R.color.bk_primary_text))
         }
     }
 

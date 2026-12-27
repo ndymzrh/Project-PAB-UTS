@@ -31,7 +31,7 @@
             android:layout_height="22dp"
             android:layout_gravity="center"
             android:importantForAccessibility="no"
-            app:tint="@color/bk_primary" />
+            app:tint="@color/bk_primary_text" />
     </FrameLayout>
 
     <!-- Judul + subjudul (weight 1 supaya mengisi sisa lebar) -->

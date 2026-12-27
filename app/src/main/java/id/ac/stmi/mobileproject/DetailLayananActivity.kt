@@ -72,7 +72,7 @@ class DetailLayananActivity : AppCompatActivity() {
      */
     private fun setupInsets() {
         WindowCompat.getInsetsController(window, window.decorView)
-            .isAppearanceLightStatusBars = true // ikon status bar gelap (latar putih)
+            .isAppearanceLightStatusBars = !modeGelap() // ikon status bar gelap (latar putih)
 
         // Simpan padding awal supaya tidak menumpuk saat listener dipanggil berulang
         val headerTop = binding.headerBar.paddingTop

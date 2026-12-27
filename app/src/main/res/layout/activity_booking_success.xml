@@ -29,7 +29,7 @@
             android:layout_marginTop="16dp"
             android:gravity="center"
             android:text="Booking berhasil dibuat"
-            android:textColor="@color/bk_primary"
+            android:textColor="@color/bk_primary_text"
             android:textSize="22sp"
             android:textStyle="bold" />
 
@@ -53,7 +53,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            app:cardBackgroundColor="@android:color/white"
+            app:cardBackgroundColor="@color/bk_surface"
             app:cardCornerRadius="20dp"
             app:strokeColor="@color/bk_stroke_soft"
             app:strokeWidth="1dp">
@@ -76,7 +76,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
-                    android:textColor="@color/bk_primary"
+                    android:textColor="@color/bk_primary_text"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
@@ -121,7 +121,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:textColor="@color/bk_primary"
+                    android:textColor="@color/bk_primary_text"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
@@ -167,11 +167,11 @@
             android:layout_marginTop="18dp"
             android:text="Lihat riwayat points"
             android:textAllCaps="false"
-            android:textColor="@color/bk_primary"
+            android:textColor="@color/bk_primary_text"
             android:textStyle="bold"
-            app:backgroundTint="@android:color/white"
+            app:backgroundTint="@color/bk_surface"
             app:cornerRadius="16dp"
-            app:strokeColor="@color/bk_primary"
+            app:strokeColor="@color/bk_primary_text"
             app:strokeWidth="1dp" />
 
         <com.google.android.material.button.MaterialButton

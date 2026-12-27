@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="@color/bk_bg_screen"
     android:orientation="vertical"
-    tools:context=".PromoActivityCustomer">
+    tools:context=".PromoFragment">
 
     <!-- TOP BAR -->
     <include
@@ -107,7 +107,7 @@
                     android:layout_weight="1"
                     android:clickable="true"
                     android:focusable="true"
-                    app:cardBackgroundColor="@android:color/white"
+                    app:cardBackgroundColor="@color/bk_surface"
                     app:cardCornerRadius="20dp"
                     app:strokeColor="@color/bk_stroke_soft"
                     app:strokeWidth="1dp">
@@ -133,7 +133,7 @@
                             android:layout_marginTop="4dp"
                             android:maxLines="1"
                             android:text="0"
-                            android:textColor="@color/bk_primary"
+                            android:textColor="@color/bk_primary_text"
                             android:textSize="28sp"
                             android:textStyle="bold" />
 
@@ -168,7 +168,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="22dp"
                 android:text="@string/promo_untuk_anda"
-                android:textColor="@color/bk_primary"
+                android:textColor="@color/bk_primary_text"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -203,7 +203,7 @@
                         app:checkedIconVisible="false"
                         app:chipBackgroundColor="@color/bk_primary"
                         app:chipMinTouchTargetSize="0dp"
-                        app:chipStrokeColor="@color/bk_primary"
+                        app:chipStrokeColor="@color/bk_primary_text"
                         app:chipStrokeWidth="1dp" />
 
                     <com.google.android.material.chip.Chip
@@ -212,12 +212,12 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/servis"
-                        android:textColor="@color/bk_primary"
+                        android:textColor="@color/bk_primary_text"
                         android:textStyle="bold"
-                        app:checkedIconTint="@color/bk_primary"
-                        app:chipBackgroundColor="@android:color/white"
+                        app:checkedIconTint="@color/bk_primary_text"
+                        app:chipBackgroundColor="@color/bk_surface"
                         app:chipMinTouchTargetSize="0dp"
-                        app:chipStrokeColor="@color/bk_primary"
+                        app:chipStrokeColor="@color/bk_primary_text"
                         app:chipStrokeWidth="1dp" />
 
                     <com.google.android.material.chip.Chip
@@ -226,12 +226,12 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/sparepart"
-                        android:textColor="@color/bk_primary"
+                        android:textColor="@color/bk_primary_text"
                         android:textStyle="bold"
-                        app:checkedIconTint="@color/bk_primary"
-                        app:chipBackgroundColor="@android:color/white"
+                        app:checkedIconTint="@color/bk_primary_text"
+                        app:chipBackgroundColor="@color/bk_surface"
                         app:chipMinTouchTargetSize="0dp"
-                        app:chipStrokeColor="@color/bk_primary"
+                        app:chipStrokeColor="@color/bk_primary_text"
                         app:chipStrokeWidth="1dp" />
 
                     <com.google.android.material.chip.Chip
@@ -240,12 +240,12 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Poin"
-                        android:textColor="@color/bk_primary"
+                        android:textColor="@color/bk_primary_text"
                         android:textStyle="bold"
-                        app:checkedIconTint="@color/bk_primary"
-                        app:chipBackgroundColor="@android:color/white"
+                        app:checkedIconTint="@color/bk_primary_text"
+                        app:chipBackgroundColor="@color/bk_surface"
                         app:chipMinTouchTargetSize="0dp"
-                        app:chipStrokeColor="@color/bk_primary"
+                        app:chipStrokeColor="@color/bk_primary_text"
                         app:chipStrokeWidth="1dp" />
 
                 </com.google.android.material.chip.ChipGroup>
@@ -279,41 +279,5 @@
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
-    <!-- BOTTOM NAVIGATION -->
-    <FrameLayout
-        android:id="@+id/navContainer"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:clipChildren="false"
-        android:clipToPadding="false">
-
-        <com.google.android.material.bottomnavigation.BottomNavigationView
-            android:id="@+id/bottomNav"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:background="@android:color/white"
-            app:elevation="0dp"
-            app:itemIconTint="@color/bk_nav_item_color"
-            app:itemTextColor="@color/bk_nav_item_color"
-            app:labelVisibilityMode="labeled"
-            app:menu="@menu/menu_bottom_nav" />
-
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/fabBooking"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="top|center_horizontal"
-            android:layout_marginTop="4dp"
-            android:contentDescription="@string/booking"
-            android:src="@drawable/ic_calendar"
-            android:translationZ="12dp"
-            app:backgroundTint="@color/bk_accent"
-            app:elevation="12dp"
-            app:tint="@android:color/white" />
-
-    </FrameLayout>
 
 </LinearLayout>

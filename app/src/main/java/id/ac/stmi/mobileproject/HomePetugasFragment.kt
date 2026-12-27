@@ -4,8 +4,9 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.fragment.app.Fragment
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.firebase.auth.FirebaseAuth
@@ -16,11 +17,12 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-class HomeActivityPetugas : AppCompatActivity() {
+class HomePetugasFragment : Fragment() {
 
     private val listEntrance by lazy { ListEntrance(binding.rvBooking) }
 
-    private lateinit var binding: ActivityHomePetugasBinding
+    private var _binding: ActivityHomePetugasBinding? = null
+    private val binding get() = _binding!!
     private val auth by lazy { FirebaseAuth.getInstance() }
     private val db by lazy { FirebaseFirestore.getInstance() }
     private var bookingListener: ListenerRegistration? = null
@@ -29,30 +31,29 @@ class HomeActivityPetugas : AppCompatActivity() {
     }
     private val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        binding = ActivityHomePetugasBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+    ): View {
+        _binding = ActivityHomePetugasBinding.inflate(inflater, container, false)
+        return binding.root
+    }
 
-        applySystemBarInsets(binding.main)
-        binding.rvBooking.layoutManager = LinearLayoutManager(this)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        pasangInsetAtas(binding.main)
+        binding.rvBooking.layoutManager = LinearLayoutManager(requireContext())
         binding.rvBooking.adapter = bookingAdapter
 
-        val uid = auth.currentUser?.uid
-        if (uid == null) {
-            startActivity(
-                Intent(this, LoginActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-            )
-            finish()
-            return
-        }
+        val uid = auth.currentUser?.uid ?: return
 
-        PushHelper.mintaIzin(this)
         setupTopBar(showNotificationDot = false)
         setupClicks()
         loadStaff(uid)
+    }
+
+    override fun onDestroyView() {
+        _binding = null
+        super.onDestroyView()
     }
 
     override fun onStart() {
@@ -66,18 +67,10 @@ class HomeActivityPetugas : AppCompatActivity() {
         super.onStop()
     }
 
-    // Pastikan item yang benar terpilih setiap kali activity kembali aktif (misal setelah tekan tombol Kembali)
-    override fun onResume() {
-        super.onResume()
-        if (binding.bottomNav.selectedItemId != R.id.nav_home) {
-            binding.bottomNav.selectedItemId = R.id.nav_home
-        }
-    }
-
     private fun listenBookings() {
         bookingListener?.remove()
         bookingListener = BookingRepository.listenAllBookings(
-            onResult = { bookings -> renderBookings(bookings) },
+            onResult = { bookings -> if (_binding != null) renderBookings(bookings) },
             onError = { toast("Gagal memuat booking") }
         )
     }
@@ -126,6 +119,7 @@ class HomeActivityPetugas : AppCompatActivity() {
 
     private fun loadStaff(uid: String) {
         db.collection("users").document(uid).get().addOnSuccessListener { doc ->
+            if (_binding == null) return@addOnSuccessListener
             val isPemilik = doc.getString("role") == "pemilik"
             binding.tvStaffName.text = doc.getString("nama") ?: "Petugas"
             binding.tvStaffRole.text = if (isPemilik) "Pemilik" else "Petugas"
@@ -134,66 +128,31 @@ class HomeActivityPetugas : AppCompatActivity() {
     }
 
     private fun setupClicks() {
+        val host = activity as? MainPetugasActivity
+        val ctx = requireContext()
         // Menu cepat
-        binding.menuBooking.setOnClickListener { startActivity(Intent(this, BookingPetugasActivity::class.java)) }
-        binding.menuServis.setOnClickListener { startActivity(Intent(this, KelolaServisActivity::class.java)) }
+        binding.menuBooking.setOnClickListener { host?.pilihTab(R.id.nav_booking) }
+        binding.menuServis.setOnClickListener { host?.pilihTab(R.id.nav_servis) }
         binding.menuTeknisi.setOnClickListener {
-            startActivity(Intent(this, KelolaTeknisiActivity::class.java))
+            startActivity(Intent(ctx, KelolaTeknisiActivity::class.java))
         }
         binding.menuPelanggan.setOnClickListener {
-            startActivity(Intent(this, PetugasPelangganActivity::class.java))
+            startActivity(Intent(ctx, PetugasPelangganActivity::class.java))
         }
 
         // Kartu Laporan Pendapatan diarahkan ke LaporanPendapatanActivity
         binding.cardLaporan.setOnClickListener {
-            startActivity(Intent(this, LaporanPendapatanActivity::class.java))
+            startActivity(Intent(ctx, LaporanPendapatanActivity::class.java))
         }
 
         // "Lihat semua" di samping judul Menu Cepat -> halaman semua menu
         binding.btnSemuaMenu.setOnClickListener {
-            startActivity(Intent(this, SemuaMenuActivityPetugas::class.java))
+            startActivity(Intent(ctx, SemuaMenuActivityPetugas::class.java))
         }
         // "Lihat semua" di samping judul Booking Masuk
-        binding.btnLihatSemua.setOnClickListener { startActivity(Intent(this, BookingPetugasActivity::class.java)) }
-
-        binding.bottomNav.selectedItemId = R.id.nav_home
-        binding.bottomNav.setOnItemSelectedListener { item ->
-            // Cegah pemicu berulang jika tab yang sama sedang aktif
-            if (item.itemId == binding.bottomNav.selectedItemId) {
-                return@setOnItemSelectedListener true
-            }
-
-            when (item.itemId) {
-                R.id.nav_home -> true
-                R.id.nav_booking -> {
-                    val intent = Intent(this, BookingPetugasActivity::class.java).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
-                    }
-                    startActivity(intent)
-                    overridePendingTransition(0, 0)
-                    false
-                }
-                R.id.nav_servis -> {
-                    val intent = Intent(this, KelolaServisActivity::class.java).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
-                    }
-                    startActivity(intent)
-                    overridePendingTransition(0, 0)
-                    false
-                }
-                R.id.nav_account -> {
-                    val intent = Intent(this, AccountPetugasActivity::class.java).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
-                    }
-                    startActivity(intent)
-                    overridePendingTransition(0, 0)
-                    true
-                }
-                else -> false
-            }
-        }
+        binding.btnLihatSemua.setOnClickListener { host?.pilihTab(R.id.nav_booking) }
     }
 
     private fun toast(msg: String) =
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+        Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
 }

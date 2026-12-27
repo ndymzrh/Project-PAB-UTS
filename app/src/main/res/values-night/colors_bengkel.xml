@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bk_bg_screen">#10151C</color>
+    <color name="bk_surface">#19202A</color>
+    <color name="bk_stroke_soft">#242D39</color>
+    <color name="bk_track_grey">#3A4454</color>
+    <color name="bk_text_primary">#DDE3EB</color>
+    <color name="bk_text_secondary">#95A0AF</color>
+    <color name="bk_icon_circle_bg">#222E3F</color>
+    <color name="bk_primary_text">#A9C1E6</color>
+    <color name="bk_navy">#A9C1E6</color>
+    <color name="bk_bg_welcome">#10151C</color>
+    <color name="bk_chip_neutral">#263040</color>
+    <color name="bk_input_bg">#161C25</color>
+    <color name="bk_track_bg">#1F2733</color>
+    <color name="bk_warm_bg">#3A2A1C</color>
+    <color name="bk_danger_bg">#3A1F1F</color>
+    <color name="bk_plate_bg">#243246</color>
+    <color name="svc_note_bg">#243246</color>
+    <color name="bk_primary_dark">#16253B</color>
+</resources>

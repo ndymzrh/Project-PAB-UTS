@@ -113,7 +113,7 @@
                         android:layout_gravity="center"
                         android:contentDescription="@string/daftar_mobil"
                         android:src="@drawable/ic_car"
-                        app:tint="@color/bk_primary" />
+                        app:tint="@color/bk_primary_text" />
                 </FrameLayout>
 
                 <TextView
@@ -121,7 +121,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
                     android:text="@string/belum_ada_mobil"
-                    android:textColor="@color/bk_primary"
+                    android:textColor="@color/bk_primary_text"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 

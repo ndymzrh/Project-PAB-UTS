@@ -8,7 +8,7 @@
     android:background="@color/bk_bg_screen"
     android:clipChildren="false"
     android:orientation="vertical"
-    tools:context=".AccountPetugasActivity">
+    tools:context=".AccountPetugasFragment">
 
     <!-- Top Bar Annova standar -->
     <include layout="@layout/include_top_bar" />
@@ -33,7 +33,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="16dp"
                 android:layout_marginEnd="16dp"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -75,7 +75,7 @@
                                 android:importantForAccessibility="no"
                                 android:padding="2dp"
                                 android:src="@drawable/ic_verified"
-                                app:tint="@color/bk_primary" />
+                                app:tint="@color/bk_primary_text" />
                         </FrameLayout>
 
                         <!-- Informasi Nama & Role -->
@@ -156,7 +156,7 @@
                                     android:layout_gravity="center"
                                     android:contentDescription="Edit Profil"
                                     android:src="@drawable/ic_edit"
-                                    app:tint="@color/bk_primary" />
+                                    app:tint="@color/bk_primary_text" />
                             </FrameLayout>
                         </FrameLayout>
                     </LinearLayout>
@@ -190,7 +190,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="0"
-                                    android:textColor="@color/bk_primary"
+                                    android:textColor="@color/bk_primary_text"
                                     android:textSize="20sp"
                                     android:textStyle="bold" />
 
@@ -231,7 +231,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="-"
-                                    android:textColor="@color/bk_primary"
+                                    android:textColor="@color/bk_primary_text"
                                     android:textSize="13sp"
                                     android:textStyle="bold" />
 
@@ -263,7 +263,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="-"
-                                    android:textColor="@color/bk_primary"
+                                    android:textColor="@color/bk_primary_text"
                                     android:textSize="13sp"
                                     android:textStyle="bold" />
 
@@ -302,7 +302,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="8dp"
                 android:layout_marginEnd="16dp"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -511,7 +511,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="8dp"
                 android:layout_marginEnd="16dp"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -534,7 +534,7 @@
                 android:layout_marginEnd="16dp"
                 android:clickable="true"
                 android:focusable="true"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/bk_red_dot"
@@ -565,15 +565,5 @@
         </LinearLayout>
     </ScrollView>
 
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNav"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@android:color/white"
-        app:elevation="12dp"
-        app:itemIconTint="@color/bk_nav_item_color"
-        app:itemTextColor="@color/bk_nav_item_color"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/menu_bottom_nav_petugas" />
 
 </LinearLayout>

@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="@color/bk_bg_screen"
     android:orientation="vertical"
-    tools:context=".BookingPetugasActivity">
+    tools:context=".BookingPetugasFragment">
 
     <!-- Header gradien: sama persis dengan halaman Kelola Layanan petugas -->
     <LinearLayout
@@ -65,7 +65,7 @@
         android:layout_marginStart="16dp"
         android:layout_marginTop="14dp"
         android:layout_marginEnd="16dp"
-        app:cardBackgroundColor="@android:color/white"
+        app:cardBackgroundColor="@color/bk_surface"
         app:cardCornerRadius="16dp"
         app:strokeColor="@color/bk_stroke_soft"
         app:strokeWidth="1dp">
@@ -186,17 +186,4 @@
             android:visibility="gone" />
     </FrameLayout>
 
-    <!-- ============ BOTTOM NAVIGATION ============ -->
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNav"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@android:color/white"
-        app:elevation="12dp"
-        app:itemIconTint="@color/bk_nav_item_color"
-        app:itemTextColor="@color/bk_nav_item_color"
-        app:labelVisibilityMode="labeled"
-        app:layout_anchor="@+id/nestedScrollView"
-        app:layout_anchorGravity="bottom|center"
-        app:menu="@menu/menu_bottom_nav_petugas" />
 </LinearLayout>

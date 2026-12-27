@@ -85,8 +85,8 @@ class PetugasPromoAdapter (private val onClick: (PromoItem) -> Unit) :
             radius = dp(20).toFloat()
             cardElevation = 0f
             strokeWidth = dp(1)
-            strokeColor = Color.parseColor("#E3E8EF")
-            setCardBackgroundColor(Color.WHITE)
+            strokeColor = warna(R.color.bk_stroke_soft)
+            setCardBackgroundColor(warna(R.color.bk_surface))
             isClickable = true
             isFocusable = true
             addView(kolom)

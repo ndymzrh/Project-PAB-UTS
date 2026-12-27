@@ -273,9 +273,9 @@ class BookingActivityCustomer : AppCompatActivity() {
             intArrayOf(android.R.attr.state_checked),
             intArrayOf()
         )
-        val warnaLatar = ColorStateList(states, intArrayOf(Color.parseColor("#F1F3F6"), primary, Color.WHITE))
+        val warnaLatar = ColorStateList(states, intArrayOf(ContextCompat.getColor(this, R.color.bk_track_bg), primary, ContextCompat.getColor(this, R.color.bk_surface)))
         val warnaGaris = ColorStateList(states, intArrayOf(Color.parseColor("#D5DAE1"), primary, primary))
-        val warnaTeks = ColorStateList(states, intArrayOf(abu, Color.WHITE, primary))
+        val warnaTeks = ColorStateList(states, intArrayOf(abu, Color.WHITE, ContextCompat.getColor(this, R.color.bk_primary_text)))
 
         JAM_TERSEDIA.forEach { jam ->
             val chip = Chip(this).apply {

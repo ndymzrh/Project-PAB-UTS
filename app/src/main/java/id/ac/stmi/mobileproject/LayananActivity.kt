@@ -190,8 +190,8 @@ class LayananActivity : AppCompatActivity() {
         val primary = ContextCompat.getColor(this, R.color.bk_primary)
         semuaChip().forEach { chip ->
             val aktif = chip.id == idTerpilih
-            chip.chipBackgroundColor = ColorStateList.valueOf(if (aktif) primary else Color.WHITE)
-            chip.setTextColor(if (aktif) Color.WHITE else primary)
+            chip.chipBackgroundColor = ColorStateList.valueOf(if (aktif) primary else ContextCompat.getColor(this, R.color.bk_surface))
+            chip.setTextColor(if (aktif) Color.WHITE else ContextCompat.getColor(this, R.color.bk_primary_text))
         }
     }
 

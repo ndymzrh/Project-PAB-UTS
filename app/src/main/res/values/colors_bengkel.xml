@@ -13,4 +13,15 @@
     <color name="bk_chip_bg">#FFE9D6</color>
     <color name="bk_red_dot">#D32F2F</color>
     <color name="bk_nav_inactive">#8A929E</color>
+
+    <!-- Warna yang berganti pada mode gelap (lihat values-night/colors_bengkel.xml) -->
+    <color name="bk_surface">#FFFFFF</color>
+    <color name="bk_primary_text">#1F3A5F</color>
+    <color name="bk_navy">#022C50</color>
+    <color name="bk_bg_welcome">#F8F9FF</color>
+    <color name="bk_chip_neutral">#EEF2F7</color>
+    <color name="bk_input_bg">#F8FAFC</color>
+    <color name="bk_track_bg">#F1F3F6</color>
+    <color name="bk_warm_bg">#FFF1E6</color>
+    <color name="bk_plate_text">#2B2F36</color>
 </resources>

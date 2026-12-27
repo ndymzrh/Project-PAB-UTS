@@ -340,7 +340,7 @@ class LaporanPendapatanActivity : AppCompatActivity() {
                 ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
                     max = 100
                     progress = ((total * 100) / maks).toInt().coerceAtLeast(if (total > 0) 3 else 0)
-                    progressTintList = ColorStateList.valueOf(warna(R.color.bk_primary))
+                    progressTintList = ColorStateList.valueOf(warna(R.color.bk_primary_text))
                     layoutParams = LinearLayout.LayoutParams(0, dp(8), 1f)
                         .apply { marginStart = dp(4); marginEnd = dp(8) }
                 }
@@ -395,7 +395,7 @@ class LaporanPendapatanActivity : AppCompatActivity() {
                 text = PendapatanRepo.rupiah(r.total)
                 textSize = 13f
                 setTypeface(typeface, Typeface.BOLD)
-                setTextColor(warna(R.color.bk_primary))
+                setTextColor(warna(R.color.bk_primary_text))
                 setPadding(dp(10), dp(6), dp(10), dp(6))
                 background = GradientDrawable().apply {
                     cornerRadius = dp(10).toFloat()

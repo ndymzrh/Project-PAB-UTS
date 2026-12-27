@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gelembung tab terpilih: bulatan biru tua dengan cincin warna kapsul, kesan "tercukil" dari bilah -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/bk_primary" />
+    <stroke android:width="4dp" android:color="@color/bk_surface" />
+</shape>

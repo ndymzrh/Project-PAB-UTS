@@ -29,7 +29,7 @@
         android:id="@+id/headerBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/white"
+        android:background="@color/bk_surface"
         android:elevation="0dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -149,7 +149,7 @@
                     android:paddingEnd="14dp"
                     android:paddingBottom="6dp"
                     android:text="@string/svc_layanan_unggulan"
-                    android:textColor="@color/bk_primary"
+                    android:textColor="@color/bk_primary_text"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </FrameLayout>
@@ -193,7 +193,7 @@
                         android:background="@drawable/bg_svc_chip_soft"
                         android:drawablePadding="6dp"
                         android:drawableStart="@drawable/ic_shield"
-                        android:drawableTint="@color/bk_primary"
+                        android:drawableTint="@color/bk_primary_text"
                         android:gravity="center_vertical"
                         android:paddingStart="10dp"
                         android:paddingTop="6dp"
@@ -211,7 +211,7 @@
                         android:background="@drawable/bg_svc_chip_soft"
                         android:drawablePadding="6dp"
                         android:drawableStart="@drawable/ic_verified"
-                        android:drawableTint="@color/bk_primary"
+                        android:drawableTint="@color/bk_primary_text"
                         android:gravity="center_vertical"
                         android:paddingStart="10dp"
                         android:paddingTop="6dp"
@@ -230,7 +230,7 @@
                     android:background="@drawable/bg_svc_chip_soft"
                     android:drawablePadding="6dp"
                     android:drawableStart="@drawable/ic_svc_schedule"
-                    android:drawableTint="@color/bk_primary"
+                    android:drawableTint="@color/bk_primary_text"
                     android:gravity="center_vertical"
                     android:paddingStart="10dp"
                     android:paddingTop="6dp"
@@ -247,7 +247,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:layout_marginEnd="16dp"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -309,7 +309,7 @@
                                 android:layout_gravity="center"
                                 android:importantForAccessibility="no"
                                 android:src="@drawable/ic_car"
-                                app:tint="@color/bk_primary" />
+                                app:tint="@color/bk_primary_text" />
                         </FrameLayout>
 
                         <LinearLayout
@@ -358,10 +358,10 @@
                                     android:layout_marginStart="8dp"
                                     android:drawablePadding="4dp"
                                     android:drawableStart="@drawable/ic_svc_check_circle"
-                                    android:drawableTint="@color/bk_primary"
+                                    android:drawableTint="@color/bk_primary_text"
                                     android:gravity="center_vertical"
                                     android:text="@string/svc_sesuai_mesin"
-                                    android:textColor="@color/bk_primary"
+                                    android:textColor="@color/bk_primary_text"
                                     android:textSize="11sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
@@ -390,7 +390,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/svc_rincian"
-                        android:textColor="@color/bk_primary"
+                        android:textColor="@color/bk_primary_text"
                         android:textSize="17sp"
                         android:textStyle="bold" />
 
@@ -411,7 +411,7 @@
                     android:paddingTop="5dp"
                     android:paddingEnd="12dp"
                     android:paddingBottom="5dp"
-                    android:textColor="@color/bk_primary"
+                    android:textColor="@color/bk_primary_text"
                     android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -422,7 +422,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="10dp"
                 android:layout_marginEnd="16dp"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -452,7 +452,7 @@
                     android:layout_height="wrap_content"
                     android:drawablePadding="8dp"
                     android:drawableStart="@drawable/ic_svc_info"
-                    android:drawableTint="@color/bk_primary"
+                    android:drawableTint="@color/bk_primary_text"
                     android:gravity="center_vertical"
                     android:text="@string/svc_catatan_judul"
                     android:textColor="@color/bk_text_primary"
@@ -476,7 +476,7 @@
                 android:layout_marginTop="16dp"
                 android:layout_marginEnd="16dp"
                 android:layout_marginBottom="20dp"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -499,7 +499,7 @@
                             android:layout_gravity="center"
                             android:importantForAccessibility="no"
                             android:src="@drawable/ic_shield"
-                            app:tint="@color/bk_primary" />
+                            app:tint="@color/bk_primary_text" />
                     </FrameLayout>
 
                     <LinearLayout
@@ -535,7 +535,7 @@
         android:id="@+id/bottomBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/white"
+        android:background="@color/bk_surface"
         android:elevation="2dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -558,7 +558,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Rp 0"
-                android:textColor="@color/bk_primary"
+                android:textColor="@color/bk_primary_text"
                 android:textSize="20sp"
                 android:textStyle="bold" />
         </LinearLayout>

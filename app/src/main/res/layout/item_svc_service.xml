@@ -9,7 +9,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="12dp"
-    app:cardBackgroundColor="@android:color/white"
+    app:cardBackgroundColor="@color/bk_surface"
     app:cardCornerRadius="20dp"
     app:strokeColor="@color/bk_stroke_soft"
     app:strokeWidth="1dp">
@@ -36,7 +36,7 @@
                 android:paddingTop="3dp"
                 android:paddingEnd="8dp"
                 android:paddingBottom="3dp"
-                android:textColor="@color/bk_primary"
+                android:textColor="@color/bk_primary_text"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -50,7 +50,7 @@
                 android:paddingTop="3dp"
                 android:paddingEnd="8dp"
                 android:paddingBottom="3dp"
-                android:textColor="@color/bk_primary"
+                android:textColor="@color/bk_primary_text"
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
@@ -67,9 +67,9 @@
                 android:layout_height="wrap_content"
                 android:drawablePadding="4dp"
                 android:drawableStart="@drawable/ic_svc_schedule"
-                android:drawableTint="@color/bk_primary"
+                android:drawableTint="@color/bk_primary_text"
                 android:gravity="center_vertical"
-                android:textColor="@color/bk_primary"
+                android:textColor="@color/bk_primary_text"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -81,9 +81,9 @@
             android:layout_marginTop="6dp"
             android:drawablePadding="4dp"
             android:drawableStart="@drawable/ic_svc_schedule"
-            android:drawableTint="@color/bk_primary"
+            android:drawableTint="@color/bk_primary_text"
             android:gravity="center_vertical"
-            android:textColor="@color/bk_primary"
+            android:textColor="@color/bk_primary_text"
             android:textSize="12sp"
             android:visibility="gone" />
 
@@ -129,7 +129,7 @@
                     android:layout_height="32dp"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
-                    app:tint="@color/bk_primary" />
+                    app:tint="@color/bk_primary_text" />
             </FrameLayout>
         </LinearLayout>
 
@@ -195,7 +195,7 @@
                     android:id="@+id/tvPrice"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/bk_primary"
+                    android:textColor="@color/bk_primary_text"
                     android:textSize="19sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -209,7 +209,7 @@
                 android:minWidth="0dp"
                 android:text="@string/svc_detail"
                 android:textAllCaps="false"
-                android:textColor="@color/bk_primary"
+                android:textColor="@color/bk_primary_text"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 app:backgroundTint="@color/bk_icon_circle_bg"

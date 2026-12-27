@@ -44,7 +44,7 @@ class BookingSuccessActivity : AppCompatActivity() {
 
         binding.btnBackHome.setOnClickListener {
             startActivity(
-                Intent(this, HomeActivityCustomer::class.java)
+                Intent(this, MainCustomerActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             )
             finish()
@@ -112,7 +112,7 @@ class BookingSuccessActivity : AppCompatActivity() {
             PointsStatus.NOT_ELIGIBLE -> "Tidak memenuhi syarat"
         }
         tvPointsStatus.setTextColor(
-            getColor(if (booking.pointsStatus == PointsStatus.AWARDED) R.color.bk_primary else R.color.bk_text_secondary)
+            getColor(if (booking.pointsStatus == PointsStatus.AWARDED) R.color.bk_primary_text else R.color.bk_text_secondary)
         )
 
         // Invoice hanya setelah servis selesai
@@ -150,7 +150,7 @@ class BookingSuccessActivity : AppCompatActivity() {
             ivStatusIcon.setImageResource(R.drawable.ic_svc_check_circle)
             ImageViewCompat.setImageTintList(
                 ivStatusIcon,
-                ColorStateList.valueOf(getColor(R.color.bk_primary))
+                ColorStateList.valueOf(getColor(R.color.bk_primary_text))
             )
         }
     }

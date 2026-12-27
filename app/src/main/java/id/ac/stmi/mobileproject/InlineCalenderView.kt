@@ -42,7 +42,7 @@ class InlineCalendarView @JvmOverloads constructor(
     private val month = bulanIni.clone() as Calendar   // bulan yang sedang ditampilkan
     private var selected: String? = null
 
-    private val cPrimary = ContextCompat.getColor(context, R.color.bk_primary)
+    private val cPrimary = ContextCompat.getColor(context, R.color.bk_primary_text)
     private val cAccent = ContextCompat.getColor(context, R.color.bk_accent)
     private val cText = ContextCompat.getColor(context, R.color.bk_text_primary)
     private val cMuted = ContextCompat.getColor(context, R.color.bk_text_secondary)

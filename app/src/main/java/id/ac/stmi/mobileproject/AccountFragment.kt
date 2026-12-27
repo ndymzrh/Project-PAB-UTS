@@ -2,12 +2,11 @@ package id.ac.stmi.mobileproject
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.Fragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -22,9 +21,10 @@ import java.util.Locale
  * Layout : res/layout/activity_account.xml (ViewBinding -> ActivityAccountBinding)
  * Data   : Firestore users/{uid} dan users/{uid}/vehicles
  */
-class AccountActivity : AppCompatActivity() {
+class AccountFragment : Fragment() {
 
-    private lateinit var binding: ActivityAccountBinding
+    private var _binding: ActivityAccountBinding? = null
+    private val binding get() = _binding!!
 
     private val auth by lazy { FirebaseAuth.getInstance() }
     private val db by lazy { FirebaseFirestore.getInstance() }
@@ -34,26 +34,25 @@ class AccountActivity : AppCompatActivity() {
 
     private var currentVehicle: Vehicle? = null
     private var bookingListener: ListenerRegistration? = null
+    private var userReg: ListenerRegistration? = null
+    private var vehiclesReg: ListenerRegistration? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        binding = ActivityAccountBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+    ): View {
+        _binding = ActivityAccountBinding.inflate(inflater, container, false)
+        return binding.root
+    }
 
-        applySystemBarInsets(binding.main)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        pasangInsetAtas(binding.main)
 
-        // Belum login -> kembali ke halaman login
-        val uid = auth.currentUser?.uid
-        if (uid == null) {
-            goToLogin()
-            return
-        }
+        val uid = auth.currentUser?.uid ?: return
 
         setupTopBar(showNotificationDot = true)
         setupMenus()
         setupClicks()
-        setupBottomNav()
 
         listenUser(uid)
         listenVehicles(uid)
@@ -71,25 +70,21 @@ class AccountActivity : AppCompatActivity() {
         super.onStop()
     }
 
-    override fun onResume() {
-        super.onResume()
-        // Memastikan ikon tab Akun tetap terpilih saat kembali ke halaman ini
-        binding.bottomNav.menu.findItem(R.id.nav_account)?.isChecked = true
-    }
-
-    // Hilangkan animasi bawaan saat activity ditutup agar perpindahan tab mulus
-    override fun finish() {
-        super.finish()
-        @Suppress("DEPRECATION")
-        overridePendingTransition(0, 0)
+    override fun onDestroyView() {
+        super.onDestroyView()
+        userReg?.remove()
+        vehiclesReg?.remove()
+        userReg = null
+        vehiclesReg = null
+        _binding = null
     }
 
     // ------------------------------------------------------------------
     // 1. DATA PROFIL
     // ------------------------------------------------------------------
     private fun listenUser(uid: String) {
-        db.collection("users").document(uid)
-            .addSnapshotListener(this) { snap, error ->
+        userReg = db.collection("users").document(uid)
+            .addSnapshotListener { snap, error ->
                 if (error != null) {
                     toast("Gagal memuat profil")
                     return@addSnapshotListener
@@ -120,8 +115,8 @@ class AccountActivity : AppCompatActivity() {
     // 2. DATA KENDARAAN
     // ------------------------------------------------------------------
     private fun listenVehicles(uid: String) {
-        db.collection("users").document(uid).collection("vehicles")
-            .addSnapshotListener(this) { snap, error ->
+        vehiclesReg = db.collection("users").document(uid).collection("vehicles")
+            .addSnapshotListener { snap, error ->
                 if (error != null) {
                     toast("Gagal memuat kendaraan")
                     return@addSnapshotListener
@@ -183,11 +178,11 @@ class AccountActivity : AppCompatActivity() {
     private fun setupMenus() {
         bindMenu(binding.menuHistory, R.drawable.ic_receipt,
             R.string.menu_riwayat_title, R.string.menu_riwayat_sub) {
-            startActivity(Intent(this, RiwayatBookingActivityCustomer::class.java))
+            startActivity(Intent(requireContext(), RiwayatBookingActivityCustomer::class.java))
         }
         bindMenu(binding.menuAddress, R.drawable.ic_location,
             R.string.menu_alamat_title, R.string.menu_alamat_sub) {
-            startActivity(Intent(this, AlamatActivity::class.java))
+            startActivity(Intent(requireContext(), AlamatActivity::class.java))
         }
         bindMenu(binding.menuPayment, R.drawable.ic_wallet,
             R.string.menu_bayar_title, R.string.menu_bayar_sub) {
@@ -198,13 +193,19 @@ class AccountActivity : AppCompatActivity() {
             toast("Pengaturan & notifikasi")
         }
 
+        bindMenu(binding.menuTema, R.drawable.ic_theme,
+            R.string.menu_tema_title, 0) {
+            ThemePrefs.tampilkanPilihan(requireActivity()) { _binding?.menuTema?.tvSubtitle?.text = ThemePrefs.labelSaatIni(requireContext()) }
+        }
+        binding.menuTema.tvSubtitle.text = ThemePrefs.labelSaatIni(requireContext())
+
         bindMenu(binding.menuCare, R.drawable.ic_headset,
             R.string.menu_cs_title, R.string.menu_cs_sub) {
-            bukaWhatsAppCS("Halo Annova AutoCare, saya ingin konsultasi teknis mengenai kendaraan saya.")
+            requireContext().bukaWhatsAppCS("Halo Annova AutoCare, saya ingin konsultasi teknis mengenai kendaraan saya.")
         }
         bindMenu(binding.menuFaq, R.drawable.ic_help_box,
             R.string.menu_faq_title, R.string.menu_faq_sub) {
-            bukaWhatsAppCS("Halo Annova AutoCare, saya butuh bantuan terkait estimasi waktu pengerjaan & suku cadang.")
+            requireContext().bukaWhatsAppCS("Halo Annova AutoCare, saya butuh bantuan terkait estimasi waktu pengerjaan & suku cadang.")
         }
         bindMenu(binding.menuPolicy, R.drawable.ic_verified,
             R.string.menu_garansi_title, R.string.menu_garansi_sub) {
@@ -221,7 +222,7 @@ class AccountActivity : AppCompatActivity() {
     ) {
         row.ivIcon.setImageResource(iconRes)
         row.tvTitle.setText(titleRes)
-        row.tvSubtitle.setText(subtitleRes)
+        if (subtitleRes != 0) row.tvSubtitle.setText(subtitleRes)
         row.root.setOnClickListener { onClick() }
     }
 
@@ -230,71 +231,28 @@ class AccountActivity : AppCompatActivity() {
     // ------------------------------------------------------------------
     private fun setupClicks() {
         binding.btnEditProfile.setOnClickListener {
-            startActivity(Intent(this, EditProfileActivity::class.java))
+            startActivity(Intent(requireContext(), EditProfileActivity::class.java))
         }
         binding.btnTrackService.setOnClickListener {
-            startActivity(Intent(this, BookingListActivityCustomer::class.java))
+            startActivity(Intent(requireContext(), BookingListActivityCustomer::class.java))
         }
         binding.btnAddCar.setOnClickListener {
-            startActivity(Intent(this, AddVehicleActivityCustomer::class.java))
+            startActivity(Intent(requireContext(), AddVehicleActivityCustomer::class.java))
         }
         binding.btnManageCar.setOnClickListener {
-            startActivity(Intent(this, MyVehiclesActivityCustomer::class.java))
+            startActivity(Intent(requireContext(), MyVehiclesActivityCustomer::class.java))
         }
         binding.btnBookService.setOnClickListener {
-            startActivity(Intent(this, LayananActivity::class.java))
-        }
-        binding.fabBooking.setOnClickListener {
-            startActivity(Intent(this, LayananActivity::class.java))
+            startActivity(Intent(requireContext(), LayananActivity::class.java))
         }
         binding.btnLogout.setOnClickListener { confirmLogout() }
-    }
-
-    // ------------------------------------------------------------------
-    // 6. BOTTOM NAVIGATION (Dioptimalkan agar smooth)
-    // ------------------------------------------------------------------
-    private fun setupBottomNav() {
-        binding.bottomNav.selectedItemId = R.id.nav_account
-
-        binding.bottomNav.setOnItemSelectedListener { item ->
-            when (item.itemId) {
-                R.id.nav_account -> true
-                R.id.nav_home -> {
-                    openTab(HomeActivityCustomer::class.java)
-                    false
-                }
-                R.id.nav_promo -> {
-                    openTab(PromoActivityCustomer::class.java)
-                    false
-                }
-                R.id.nav_bengkel -> {
-                    openTab(BengkelActivityCustomer::class.java)
-                    false
-                }
-                else -> false
-            }
-        }
-        // Mencegah reload ketika tab yang sedang aktif ditekan kembali
-        binding.bottomNav.setOnItemReselectedListener { }
-    }
-
-    /** Fungsi pembantu untuk pindah tab secara instan tanpa animasi kedip */
-    private fun openTab(target: Class<*>) {
-        startActivity(
-            Intent(this, target).addFlags(
-                Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                        Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                        Intent.FLAG_ACTIVITY_NO_ANIMATION
-            )
-        )
-        finish()
     }
 
     // ------------------------------------------------------------------
     // 7. LOGOUT
     // ------------------------------------------------------------------
     private fun confirmLogout() {
-        MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.konfirmasi_keluar_title)
             .setMessage(R.string.konfirmasi_keluar_msg)
             .setNegativeButton(R.string.batal, null)
@@ -308,12 +266,12 @@ class AccountActivity : AppCompatActivity() {
 
     private fun goToLogin() {
         startActivity(
-            Intent(this, LoginActivity::class.java)
+            Intent(requireContext(), LoginActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         )
-        finish()
+        requireActivity().finish()
     }
 
     private fun toast(msg: String) =
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+        Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
 }

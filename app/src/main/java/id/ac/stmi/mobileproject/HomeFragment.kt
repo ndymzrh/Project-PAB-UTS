@@ -5,16 +5,16 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
 import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.ViewGroup
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.card.MaterialCardView
 import com.google.firebase.auth.FirebaseAuth
@@ -24,9 +24,10 @@ import id.ac.stmi.mobileproject.databinding.ActivityHomeCustomerBinding
 import java.text.NumberFormat
 import java.util.Locale
 
-class HomeActivityCustomer : AppCompatActivity() {
+class HomeFragment : Fragment() {
 
-    private lateinit var binding: ActivityHomeCustomerBinding
+    private var _binding: ActivityHomeCustomerBinding? = null
+    private val binding get() = _binding!!
     private val auth by lazy { FirebaseAuth.getInstance() }
     private val db by lazy { FirebaseFirestore.getInstance() }
 
@@ -38,26 +39,25 @@ class HomeActivityCustomer : AppCompatActivity() {
     private var activeBookingId: String? = null
     private val idFormat = NumberFormat.getIntegerInstance(Locale("id", "ID"))
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        binding = ActivityHomeCustomerBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+    ): View {
+        _binding = ActivityHomeCustomerBinding.inflate(inflater, container, false)
+        return binding.root
+    }
 
-        // Ikon status bar gelap karena latar top bar putih
-        WindowCompat.getInsetsController(window, window.decorView)
-            .isAppearanceLightStatusBars = true
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
-        // Padding atas = tinggi status bar, area itu ikut berwarna putih
+        // Padding atas = tinggi status bar, area itu ikut berwarna sama dengan top bar
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             binding.topBarContainer.root.setPadding(0, bars.top, 0, 0)
             insets
         }
+        ViewCompat.requestApplyInsets(binding.main)
 
-        PushHelper.mintaIzin(this)
-
-        val notifBadge = setupTopBar(
+        setupTopBar(
             showNotificationDot = true,
             onLogout = {
                 userReg?.remove()
@@ -66,19 +66,13 @@ class HomeActivityCustomer : AppCompatActivity() {
                 userReg = null
                 vehiclesReg = null
                 bookingsReg = null
-                confirmLogout()
+                requireActivity().confirmLogout()
             }
         )
         showActiveBooking(null)
 
         // Isi promo contoh sekali saja bila belum ada
-        PromoStore.seedSekali(this)
-
-        val uid = auth.currentUser?.uid
-        if (uid == null) {
-            goToLogin()
-            return
-        }
+        PromoStore.seedSekali(requireContext())
 
         setupClicks()
     }
@@ -90,7 +84,7 @@ class HomeActivityCustomer : AppCompatActivity() {
 
         // Promo dipasang sebelum cek uid supaya tetap tampil
         promoListener = PromoStore.listen(
-            this,
+            requireContext(),
             onChange = { tampilPromo(it) },
             onError = { toast("Gagal memuat promo") }
         )
@@ -99,12 +93,6 @@ class HomeActivityCustomer : AppCompatActivity() {
         userReg = listenUser(uid)
         vehiclesReg = listenVehicles(uid)
         bookingsReg = listenBookings(uid)
-    }
-
-    override fun onResume() {
-        super.onResume()
-        // Tab Beranda tetap terpilih setelah kembali dari tab lain
-        binding.bottomNav.menu.findItem(R.id.nav_home)?.isChecked = true
     }
 
     override fun onStop() {
@@ -119,11 +107,9 @@ class HomeActivityCustomer : AppCompatActivity() {
         bookingsReg = null
     }
 
-    // Hilangkan animasi saat activity ditutup (back) supaya perpindahan tab mulus
-    override fun finish() {
-        super.finish()
-        @Suppress("DEPRECATION")
-        overridePendingTransition(0, 0)
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     /** Promo dari PromoStore (data yang sama dengan yang dibuat petugas) */
@@ -136,7 +122,7 @@ class HomeActivityCustomer : AppCompatActivity() {
         binding.tvPromoHeader.visibility = if (aktif.isEmpty()) View.GONE else View.VISIBLE
 
         fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
-        fun teks(t: String, ukuran: Float) = TextView(this).apply {
+        fun teks(t: String, ukuran: Float) = TextView(requireContext()).apply {
             text = t
             textSize = ukuran
             setTextColor(Color.WHITE)
@@ -144,11 +130,11 @@ class HomeActivityCustomer : AppCompatActivity() {
         }
 
         aktif.forEach { p ->
-            val gambar = ImageView(this).apply {
+            val gambar = ImageView(requireContext()).apply {
                 scaleType = ImageView.ScaleType.CENTER_CROP
-                setImageResource(drawableId(p.gambar))
+                setImageResource(requireContext().drawableId(p.gambar))
             }
-            val info = LinearLayout(this).apply {
+            val info = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.VERTICAL
                 setBackgroundColor(Color.parseColor("#99000000"))
                 setPadding(dp(14), dp(8), dp(14), dp(10))
@@ -161,19 +147,17 @@ class HomeActivityCustomer : AppCompatActivity() {
                 addView(teks(p.judul, 15f))
                 addView(teks("Kode: ${p.kode} • s/d ${p.berakhir.toTanggal()}", 12f))
             }
-            val kartu = MaterialCardView(this).apply {
+            val kartu = MaterialCardView(requireContext()).apply {
                 layoutParams = LinearLayout.LayoutParams(dp(320), dp(170))
                     .apply { marginEnd = dp(12) }
                 radius = dp(20).toFloat()
                 cardElevation = 0f
                 strokeWidth = dp(1)
-                strokeColor = Color.parseColor("#E3E8EF")
+                strokeColor = requireContext().getColor(R.color.bk_stroke_soft)
                 isClickable = true
                 isFocusable = true
                 setOnClickListener {
-                    startActivity(
-                        Intent(this@HomeActivityCustomer, PromoActivityCustomer::class.java)
-                    )
+                    (activity as? MainCustomerActivity)?.pilihTab(R.id.nav_promo)
                 }
                 addView(gambar, FrameLayout.LayoutParams(-1, -1))
                 addView(info, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
@@ -269,64 +253,37 @@ class HomeActivityCustomer : AppCompatActivity() {
 
     private fun setupClicks() {
         binding.cardVehicle.setOnClickListener {
-            startActivity(Intent(this, MyVehiclesActivityCustomer::class.java))
+            startActivity(Intent(requireContext(), MyVehiclesActivityCustomer::class.java))
         }
 
         binding.menuBooking.setOnClickListener {
-            startActivity(Intent(this, BookingListActivityCustomer::class.java))
+            startActivity(Intent(requireContext(), BookingListActivityCustomer::class.java))
         }
         binding.menuLayanan.setOnClickListener {
-            startActivity(Intent(this, LayananActivity::class.java))
+            startActivity(Intent(requireContext(), LayananActivity::class.java))
         }
         binding.menuBengkel.setOnClickListener {
-            startActivity(Intent(this, BengkelListActivityCustomer::class.java))
+            startActivity(Intent(requireContext(), BengkelListActivityCustomer::class.java))
         }
         binding.menuRiwayat.setOnClickListener {
-            startActivity(Intent(this, RiwayatBookingActivityCustomer::class.java))
+            startActivity(Intent(requireContext(), RiwayatBookingActivityCustomer::class.java))
         }
         binding.cardActiveBooking.setOnClickListener {
             activeBookingId?.let { bookingId ->
                 startActivity(
-                    Intent(this, BookingSuccessActivity::class.java)
+                    Intent(requireContext(), BookingSuccessActivity::class.java)
                         .putExtra(BookingSuccessActivity.EXTRA_BOOKING_ID, bookingId)
                 )
             }
         }
-        binding.fabBooking.setOnClickListener {
-            startActivity(Intent(this, LayananActivity::class.java))
-        }
-
-        binding.bottomNav.selectedItemId = R.id.nav_home
-        binding.bottomNav.setOnItemSelectedListener { item ->
-            when (item.itemId) {
-                R.id.nav_home -> true
-                R.id.nav_promo -> { openTab(PromoActivityCustomer::class.java); false }
-                R.id.nav_bengkel -> { openTab(BengkelActivityCustomer::class.java); false }
-                R.id.nav_account -> { openTab(AccountActivity::class.java); false }
-                else -> false
-            }
-        }
-        // Tap tab yang sudah aktif: tidak melakukan apa-apa
-        binding.bottomNav.setOnItemReselectedListener { }
-    }
-
-    /** Pindah tab tanpa animasi & tanpa menumpuk activity */
-    private fun openTab(target: Class<*>) {
-        startActivity(
-            Intent(this, target).addFlags(
-                Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                        Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                        Intent.FLAG_ACTIVITY_NO_ANIMATION
-            )
-        )
     }
 
     private fun goToLogin() {
         // Ganti LoginActivity dengan activity login Anda
-        startActivity(Intent(this, LoginActivity::class.java))
-        finish()
+        startActivity(Intent(requireContext(), LoginActivity::class.java))
+        requireActivity().finish()
     }
 
     private fun toast(msg: String) =
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+        Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
 }

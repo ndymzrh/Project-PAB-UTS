@@ -92,7 +92,7 @@
                             android:layout_gravity="center"
                             android:importantForAccessibility="no"
                             android:src="@drawable/ic_car"
-                            app:tint="@color/bk_primary" />
+                            app:tint="@color/bk_primary_text" />
                     </FrameLayout>
 
                     <LinearLayout
@@ -152,15 +152,15 @@
                         android:minWidth="0dp"
                         android:text="@string/svc_ubah"
                         android:textAllCaps="false"
-                        android:textColor="@color/bk_primary"
+                        android:textColor="@color/bk_primary_text"
                         android:textSize="12sp"
                         android:textStyle="bold"
-                        app:backgroundTint="@android:color/white"
+                        app:backgroundTint="@color/bk_surface"
                         app:cornerRadius="12dp"
                         app:icon="@drawable/ic_svc_swap"
                         app:iconGravity="end"
                         app:iconSize="14dp"
-                        app:iconTint="@color/bk_primary" />
+                        app:iconTint="@color/bk_primary_text" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -178,7 +178,7 @@
                     android:layout_width="0dp"
                     android:layout_height="48dp"
                     android:layout_weight="1"
-                    app:cardBackgroundColor="@android:color/white"
+                    app:cardBackgroundColor="@color/bk_surface"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp"
                     app:strokeColor="@color/bk_stroke_soft"
@@ -224,7 +224,7 @@
                     android:layout_marginStart="8dp"
                     android:clickable="true"
                     android:focusable="true"
-                    app:cardBackgroundColor="@android:color/white"
+                    app:cardBackgroundColor="@color/bk_surface"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp"
                     app:strokeColor="@color/bk_stroke_soft"
@@ -236,7 +236,7 @@
                         android:layout_gravity="center"
                         android:contentDescription="@string/svc_filter"
                         android:src="@drawable/ic_tune"
-                        app:tint="@color/bk_primary" />
+                        app:tint="@color/bk_primary_text" />
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
@@ -268,7 +268,7 @@
                         android:textStyle="bold"
                         app:checkedIconVisible="false"
                         app:chipMinTouchTargetSize="0dp"
-                        app:chipStrokeColor="@color/bk_primary"
+                        app:chipStrokeColor="@color/bk_primary_text"
                         app:chipStrokeWidth="1dp" />
 
                     <com.google.android.material.chip.Chip
@@ -280,7 +280,7 @@
                         android:textStyle="bold"
                         app:checkedIconVisible="false"
                         app:chipMinTouchTargetSize="0dp"
-                        app:chipStrokeColor="@color/bk_primary"
+                        app:chipStrokeColor="@color/bk_primary_text"
                         app:chipStrokeWidth="1dp" />
 
                     <com.google.android.material.chip.Chip
@@ -292,7 +292,7 @@
                         android:textStyle="bold"
                         app:checkedIconVisible="false"
                         app:chipMinTouchTargetSize="0dp"
-                        app:chipStrokeColor="@color/bk_primary"
+                        app:chipStrokeColor="@color/bk_primary_text"
                         app:chipStrokeWidth="1dp" />
 
                     <com.google.android.material.chip.Chip
@@ -304,7 +304,7 @@
                         android:textStyle="bold"
                         app:checkedIconVisible="false"
                         app:chipMinTouchTargetSize="0dp"
-                        app:chipStrokeColor="@color/bk_primary"
+                        app:chipStrokeColor="@color/bk_primary_text"
                         app:chipStrokeWidth="1dp" />
 
                     <com.google.android.material.chip.Chip
@@ -316,7 +316,7 @@
                         android:textStyle="bold"
                         app:checkedIconVisible="false"
                         app:chipMinTouchTargetSize="0dp"
-                        app:chipStrokeColor="@color/bk_primary"
+                        app:chipStrokeColor="@color/bk_primary_text"
                         app:chipStrokeWidth="1dp" />
 
                     <com.google.android.material.chip.Chip
@@ -328,7 +328,7 @@
                         android:textStyle="bold"
                         app:checkedIconVisible="false"
                         app:chipMinTouchTargetSize="0dp"
-                        app:chipStrokeColor="@color/bk_primary"
+                        app:chipStrokeColor="@color/bk_primary_text"
                         app:chipStrokeWidth="1dp" />
 
                     <com.google.android.material.chip.Chip
@@ -340,7 +340,7 @@
                         android:textStyle="bold"
                         app:checkedIconVisible="false"
                         app:chipMinTouchTargetSize="0dp"
-                        app:chipStrokeColor="@color/bk_primary"
+                        app:chipStrokeColor="@color/bk_primary_text"
                         app:chipStrokeWidth="1dp" />
                 </com.google.android.material.chip.ChipGroup>
             </HorizontalScrollView>
@@ -382,7 +382,7 @@
                     android:layout_height="24dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_verified"
-                    app:tint="@color/bk_primary" />
+                    app:tint="@color/bk_primary_text" />
 
                 <LinearLayout
                     android:layout_width="0dp"

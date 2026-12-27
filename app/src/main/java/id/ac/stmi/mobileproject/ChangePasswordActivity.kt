@@ -110,7 +110,7 @@ class ChangePasswordActivity : AppCompatActivity() {
         val ikon = ContextCompat.getDrawable(
             this, if (terpenuhi) R.drawable.ic_svc_check else R.drawable.ic_syarat_belum
         )?.mutate()
-        if (terpenuhi) ikon?.setTint(ContextCompat.getColor(this, R.color.bk_primary))
+        if (terpenuhi) ikon?.setTint(ContextCompat.getColor(this, R.color.bk_primary_text))
         val ukuran = (18 * resources.displayMetrics.density).toInt()
         ikon?.setBounds(0, 0, ukuran, ukuran)
         baris.setCompoundDrawablesRelative(ikon, null, null, null)

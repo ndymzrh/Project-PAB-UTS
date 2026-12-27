@@ -17,7 +17,6 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.badge.BadgeDrawable
 import com.google.android.material.badge.BadgeUtils
 import com.google.android.material.badge.ExperimentalBadgeUtils
-@androidx.annotation.OptIn(ExperimentalBadgeUtils::class)
 fun Activity.setupTopBar(
     showNotificationDot: Boolean = false,
     onSupport: () -> Unit = { bukaWhatsAppCS("Halo Annova AutoCare, saya butuh bantuan.") },
@@ -26,9 +25,45 @@ fun Activity.setupTopBar(
         startActivity(Intent(this@setupTopBar, NotificationActivity::class.java))
     },
     onLogout: () -> Unit = { confirmLogout() }
+): BadgeDrawable? = pasangTopBar(
+    activity = this,
+    root = findViewById(android.R.id.content),
+    owner = this as? LifecycleOwner,
+    onSupport = onSupport,
+    onNotification = onNotification,
+    onLogout = onLogout
+)
+
+/** Versi untuk Fragment: top bar dicari di view fragment, listener mengikuti siklus view-nya. */
+fun androidx.fragment.app.Fragment.setupTopBar(
+    showNotificationDot: Boolean = false,
+    onSupport: () -> Unit = {
+        requireContext().bukaWhatsAppCS("Halo Annova AutoCare, saya butuh bantuan.")
+    },
+    onNotification: () -> Unit = {
+        startActivity(Intent(requireContext(), NotificationActivity::class.java))
+    },
+    onLogout: () -> Unit = { requireActivity().confirmLogout() }
+): BadgeDrawable? = pasangTopBar(
+    activity = requireActivity(),
+    root = requireView(),
+    owner = viewLifecycleOwner,
+    onSupport = onSupport,
+    onNotification = onNotification,
+    onLogout = onLogout
+)
+
+@androidx.annotation.OptIn(ExperimentalBadgeUtils::class)
+private fun pasangTopBar(
+    activity: Activity,
+    root: View,
+    owner: LifecycleOwner?,
+    onSupport: () -> Unit,
+    onNotification: () -> Unit,
+    onLogout: () -> Unit
 ): BadgeDrawable? {
 
-    val toolbar = findViewById<MaterialToolbar>(R.id.topBar) ?: return null
+    val toolbar = root.findViewById<MaterialToolbar>(R.id.topBar) ?: return null
 
     toolbar.setOnMenuItemClickListener { item ->
         when (item.itemId) {
@@ -39,24 +74,19 @@ fun Activity.setupTopBar(
         }
     }
 
-    // Titik merah pada ikon notifikasi (menggantikan View bg_dot_red lama)
-    val badge = BadgeDrawable.create(this).apply {
+    // Titik merah pada ikon notifikasi; tampil bila ada notifikasi yang belum dibaca
+    val badge = BadgeDrawable.create(activity).apply {
         backgroundColor = Color.parseColor("#D32F2F")
-        // Awalnya disembunyikan; tampil/tidaknya ditentukan data Firestore di bawah.
-        // (parameter showNotificationDot dipertahankan agar pemanggil lama tidak error)
         isVisible = false
     }
     toolbar.post {
         BadgeUtils.attachBadgeDrawable(badge, toolbar, R.id.action_notification)
     }
 
-    // BARU: titik merah mengikuti data asli di Firestore.
-    // Muncul kalau ada notifikasi dengan dibaca == false, hilang kalau semuanya sudah dibaca.
-    // Listener otomatis berhenti saat halaman ditutup (dilepas ke Activity).
+    // Pemantau dipasang lagi SETIAP halaman kembali tampil (setelah kembali dari Notifikasi
+    // titik merah ikut diperbarui) dan dilepas saat tidak tampil.
     FirebaseAuth.getInstance().currentUser?.uid?.let { uid ->
-        // observeWhileStarted: pemantau dipasang lagi SETIAP halaman kembali tampil,
-        // jadi setelah kembali dari halaman Notifikasi titik merah ikut diperbarui.
-        observeWhileStarted {
+        owner?.observeWhileStarted {
             FirebaseFirestore.getInstance()
                 .collection("users").document(uid)
                 .collection("notifications")
@@ -68,8 +98,8 @@ fun Activity.setupTopBar(
         }
     }
 
-    // BARU: ubah status booking oleh petugas -> jadi notifikasi di sisi pelanggan
-    BookingNotificationSync.start(this)
+    // Ubah status booking oleh petugas -> jadi notifikasi di sisi pelanggan
+    BookingNotificationSync.start(activity)
 
     return badge
 }
@@ -79,8 +109,8 @@ fun Activity.setupTopBar(
  * tidak tampil (onStop). Berbeda dengan addSnapshotListener(activity, ...) yang hanya
  * dipasang sekali dan TIDAK menyala lagi ketika kembali dari halaman lain.
  */
-fun Activity.observeWhileStarted(register: () -> ListenerRegistration) {
-    val owner = this as? LifecycleOwner ?: return
+fun LifecycleOwner.observeWhileStarted(register: () -> ListenerRegistration) {
+    val owner = this
     var registration: ListenerRegistration? = null
     owner.lifecycle.addObserver(object : DefaultLifecycleObserver {
         override fun onStart(owner: LifecycleOwner) {
@@ -120,11 +150,26 @@ fun Activity.applySystemBarInsets(root: View) {
     val appBar = topBarView?.parent as? View ?: root
 
     WindowCompat.getInsetsController(window, window.decorView)
-        .isAppearanceLightStatusBars = true
+        .isAppearanceLightStatusBars = !modeGelap()
 
     ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
         val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
         appBar.setPadding(0, bars.top, 0, 0)
         insets
     }
+}
+
+/**
+ * Padding atas fragment = tinggi status bar, supaya top bar tidak tertutup.
+ * Ikon status bar diatur oleh Activity pemilik tab.
+ */
+fun androidx.fragment.app.Fragment.pasangInsetAtas(root: View) {
+    val topBarView = root.findViewById<View>(R.id.topBar)
+    val appBar = topBarView?.parent as? View ?: root
+    ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+        val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+        appBar.setPadding(0, bars.top, 0, 0)
+        insets
+    }
+    ViewCompat.requestApplyInsets(root)
 }

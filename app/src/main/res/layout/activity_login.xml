@@ -10,7 +10,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F7FA"
+    android:background="@color/bk_bg_screen"
     android:fillViewport="true"
     android:id="@+id/main"
     tools:context=".LoginActivity">
@@ -41,7 +41,7 @@
             android:layout_marginTop="16dp"
             android:fontFamily="@font/poppins_bold"
             android:text="Annova AutoCare"
-            android:textColor="#022C50"
+            android:textColor="@color/bk_navy"
             android:textSize="28sp"
             android:textStyle="bold" />
 
@@ -53,7 +53,7 @@
             android:fontFamily="@font/poppins_medium"
             android:text="Masuk untuk mengelola perawatan kendaraan dan riwayat operasional bengkel Anda"
             android:textAlignment="center"
-            android:textColor="#475569"
+            android:textColor="@color/bk_text_secondary"
             android:textSize="13sp" />
 
         <!-- Card Form Login -->
@@ -61,10 +61,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
-            app:cardBackgroundColor="#FFFFFF"
+            app:cardBackgroundColor="@color/bk_surface"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
-            app:strokeColor="#E3E8EF"
+            app:strokeColor="@color/bk_stroke_soft"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -79,7 +79,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
                     android:text="Masuk sebagai"
-                    android:textColor="#37474F"
+                    android:textColor="@color/bk_text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -190,7 +190,7 @@
                     android:fontFamily="@font/poppins_medium"
                     android:padding="4dp"
                     android:text="Lupa Kata sandi?"
-                    android:textColor="#022C50"
+                    android:textColor="@color/bk_navy"
                     android:textSize="13sp" />
 
                 <!-- Tombol Login -->
@@ -240,7 +240,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/poppins_medium"
                 android:text="Belum memiliki akun Annova? "
-                android:textColor="#607D8B" />
+                android:textColor="@color/bk_text_secondary" />
 
             <TextView
                 android:id="@+id/tvDaftar"
@@ -248,7 +248,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/poppins_medium"
                 android:text="Daftar Sekarang"
-                android:textColor="#022C50"
+                android:textColor="@color/bk_navy"
                 android:textStyle="bold" />
         </LinearLayout>
 

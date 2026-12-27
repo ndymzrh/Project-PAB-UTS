@@ -4,7 +4,7 @@
     android:id="@+id/splashRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8F9FF"
+    android:background="@color/bk_bg_welcome"
     android:clipChildren="false">
 
     <!-- clipChildren="false" supaya mobil terlihat saat meluncur dari luar wadah -->
@@ -72,7 +72,7 @@
         android:layout_marginBottom="32dp"
         android:alpha="0"
         android:fontFamily="@font/poppins"
-        android:textColor="#64748B"
+        android:textColor="@color/bk_text_secondary"
         android:textSize="12sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

@@ -9,6 +9,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
+        android:name=".AnnovaApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -68,12 +69,14 @@
             android:resource="@array/preloaded_fonts" />
 
         <activity
-            android:name=".HomeActivityCustomer"
+            android:name=".MainPetugasActivity"
             android:exported="false"
+            android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".HomeActivityPetugas"
+            android:name=".MainCustomerActivity"
             android:exported="false"
+            android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".PetugasPromoActivity"
@@ -89,14 +92,6 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".PromoDetailActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".PromoActivityCustomer"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".AccountActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
@@ -187,23 +182,11 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".KelolaServisActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".BookingPetugasActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
             android:name=".BookingActivityCustomer"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".BookingSuccessActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".AccountPetugasActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity

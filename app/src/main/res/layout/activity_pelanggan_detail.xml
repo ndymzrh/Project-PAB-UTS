@@ -45,7 +45,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:text="?"
-                android:textColor="@color/bk_primary"
+                android:textColor="@color/bk_primary_text"
                 android:textSize="20sp"
                 android:textStyle="bold" />
         </FrameLayout>
@@ -111,7 +111,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
-                    app:cardBackgroundColor="@android:color/white"
+                    app:cardBackgroundColor="@color/bk_surface"
                     app:cardCornerRadius="20dp"
                     app:strokeColor="@color/bk_stroke_soft"
                     app:strokeWidth="1dp">
@@ -146,7 +146,7 @@
                     android:layout_marginStart="3dp"
                     android:layout_marginEnd="3dp"
                     android:layout_weight="1"
-                    app:cardBackgroundColor="@android:color/white"
+                    app:cardBackgroundColor="@color/bk_surface"
                     app:cardCornerRadius="20dp"
                     app:strokeColor="@color/bk_stroke_soft"
                     app:strokeWidth="1dp">
@@ -162,7 +162,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0"
-                            android:textColor="@color/bk_primary"
+                            android:textColor="@color/bk_primary_text"
                             android:textSize="24sp"
                             android:textStyle="bold" />
 
@@ -180,7 +180,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    app:cardBackgroundColor="@android:color/white"
+                    app:cardBackgroundColor="@color/bk_surface"
                     app:cardCornerRadius="20dp"
                     app:strokeColor="@color/bk_stroke_soft"
                     app:strokeWidth="1dp">
@@ -196,7 +196,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0"
-                            android:textColor="@color/bk_primary"
+                            android:textColor="@color/bk_primary_text"
                             android:textSize="24sp"
                             android:textStyle="bold" />
 
@@ -217,7 +217,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="22dp"
                 android:text="Informasi Akun"
-                android:textColor="@color/bk_primary"
+                android:textColor="@color/bk_primary_text"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -227,7 +227,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="10dp"
                 android:layout_marginEnd="16dp"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -282,7 +282,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="22dp"
                 android:text="Mobil"
-                android:textColor="@color/bk_primary"
+                android:textColor="@color/bk_primary_text"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -292,7 +292,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="10dp"
                 android:layout_marginEnd="16dp"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -330,7 +330,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="22dp"
                 android:text="Riwayat Booking"
-                android:textColor="@color/bk_primary"
+                android:textColor="@color/bk_primary_text"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -340,7 +340,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="10dp"
                 android:layout_marginEnd="16dp"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">

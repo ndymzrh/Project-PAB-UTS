@@ -39,8 +39,9 @@ class SplashActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
-        // Latar splash selalu terang, jadi ikon system bar harus gelap (juga di dark mode)
-        val lightBars = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        // Ikon system bar gelap di latar terang, terang di latar gelap
+        val lightBars = if (modeGelap()) SystemBarStyle.dark(Color.TRANSPARENT)
+            else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = lightBars, navigationBarStyle = lightBars)
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -169,8 +170,8 @@ class SplashActivity : AppCompatActivity() {
         FirebaseFirestore.getInstance().collection("users").document(uid).get()
             .addOnSuccessListener { doc ->
                 val target = when (doc.getString("role")?.trim()?.lowercase()) {
-                    "pengguna" -> HomeActivityCustomer::class.java
-                    "petugas", "pemilik" -> HomeActivityPetugas::class.java
+                    "pengguna" -> MainCustomerActivity::class.java
+                    "petugas", "pemilik" -> MainPetugasActivity::class.java
                     else -> {
                         // Data akun tidak ada / role tidak dikenal
                         FirebaseAuth.getInstance().signOut()

@@ -83,7 +83,7 @@
                 android:layout_marginEnd="16dp"
                 android:clickable="true"
                 android:focusable="true"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -106,7 +106,7 @@
                             android:layout_gravity="center"
                             android:importantForAccessibility="no"
                             android:src="@drawable/ic_calendar"
-                            app:tint="@color/bk_primary" />
+                            app:tint="@color/bk_primary_text" />
                     </FrameLayout>
 
                     <LinearLayout
@@ -235,7 +235,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
-                    app:cardBackgroundColor="@android:color/white"
+                    app:cardBackgroundColor="@color/bk_surface"
                     app:cardCornerRadius="20dp"
                     app:strokeColor="@color/bk_stroke_soft"
                     app:strokeWidth="1dp">
@@ -259,7 +259,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="Rp0"
-                            android:textColor="@color/bk_primary"
+                            android:textColor="@color/bk_primary_text"
                             android:textSize="18sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -270,7 +270,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    app:cardBackgroundColor="@android:color/white"
+                    app:cardBackgroundColor="@color/bk_surface"
                     app:cardCornerRadius="20dp"
                     app:strokeColor="@color/bk_stroke_soft"
                     app:strokeWidth="1dp">
@@ -294,7 +294,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="0"
-                            android:textColor="@color/bk_primary"
+                            android:textColor="@color/bk_primary_text"
                             android:textSize="18sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -315,7 +315,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
-                    app:cardBackgroundColor="@android:color/white"
+                    app:cardBackgroundColor="@color/bk_surface"
                     app:cardCornerRadius="20dp"
                     app:strokeColor="@color/bk_stroke_soft"
                     app:strokeWidth="1dp">
@@ -350,7 +350,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    app:cardBackgroundColor="@android:color/white"
+                    app:cardBackgroundColor="@color/bk_surface"
                     app:cardCornerRadius="20dp"
                     app:strokeColor="@color/bk_stroke_soft"
                     app:strokeWidth="1dp">
@@ -467,7 +467,7 @@
                 android:layout_marginTop="8dp"
                 android:layout_marginEnd="16dp"
                 android:visibility="gone"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -502,7 +502,7 @@
                 android:layout_marginTop="8dp"
                 android:layout_marginEnd="16dp"
                 android:visibility="gone"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">

@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bk_bg_screen"
-    tools:context=".BengkelActivityCustomer">
+    tools:context=".BengkelFragment">
 
     <!-- Peta Mapbox -->
     <com.mapbox.maps.MapView
@@ -33,7 +33,7 @@
             android:layout_height="48dp"
             android:clickable="true"
             android:focusable="true"
-            app:cardBackgroundColor="@android:color/white"
+            app:cardBackgroundColor="@color/bk_surface"
             app:cardCornerRadius="24dp"
             app:strokeWidth="0dp">
 
@@ -44,7 +44,7 @@
                 android:padding="12dp"
                 android:rotation="180"
                 android:src="@drawable/ic_arrow_forward"
-                app:tint="@color/bk_primary" />
+                app:tint="@color/bk_primary_text" />
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
@@ -52,7 +52,7 @@
             android:layout_height="48dp"
             android:layout_marginStart="10dp"
             android:layout_weight="1"
-            app:cardBackgroundColor="@android:color/white"
+            app:cardBackgroundColor="@color/bk_surface"
             app:cardCornerRadius="24dp"
             app:strokeWidth="0dp">
 
@@ -79,7 +79,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:background="@android:color/white"
+        android:background="@color/bk_surface"
         android:elevation="0dp"
         android:padding="16dp"
         android:text="Belum ada bengkel yang cocok"
@@ -112,8 +112,8 @@
             android:layout_marginBottom="12dp"
             android:contentDescription="Lokasi saya"
             android:src="@drawable/ic_map_my_location"
-            app:backgroundTint="@android:color/white"
-            app:tint="@color/bk_primary" />
+            app:backgroundTint="@color/bk_surface"
+            app:tint="@color/bk_primary_text" />
 
         <!-- Ringkasan rute dari Mapbox Directions -->
         <com.google.android.material.card.MaterialCardView
@@ -123,7 +123,7 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginBottom="8dp"
             android:visibility="gone"
-            app:cardBackgroundColor="@android:color/white"
+            app:cardBackgroundColor="@color/bk_surface"
             app:cardCornerRadius="28dp"
             app:strokeWidth="0dp">
 
@@ -139,7 +139,7 @@
                     android:id="@+id/tvRute"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/bk_primary"
+                    android:textColor="@color/bk_primary_text"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -176,38 +176,4 @@
             android:clipToPadding="false" />
     </LinearLayout>
 
-    <!-- ============ BOTTOM NAVIGATION + TOMBOL BOOKING TENGAH ============ -->
-    <FrameLayout
-        android:id="@+id/navContainer"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:clipChildren="false"
-        android:clipToPadding="false">
-
-        <com.google.android.material.bottomnavigation.BottomNavigationView
-            android:id="@+id/bottomNav"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:background="@android:color/white"
-            app:elevation="0dp"
-            app:itemIconTint="@color/bk_nav_item_color"
-            app:itemTextColor="@color/bk_nav_item_color"
-            app:labelVisibilityMode="labeled"
-            app:menu="@menu/menu_bottom_nav" />
-
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/fabBooking"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="top|center_horizontal"
-            android:layout_marginTop="4dp"
-            android:contentDescription="@string/booking"
-            android:src="@drawable/ic_calendar"
-            app:backgroundTint="@color/bk_accent"
-            android:translationZ="12dp"
-            app:elevation="12dp"
-            app:tint="@android:color/white" />
-    </FrameLayout>
 </FrameLayout>

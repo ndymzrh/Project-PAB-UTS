@@ -26,7 +26,7 @@
             android:background="@drawable/bg_icon_circle"
             android:gravity="center"
             android:text="1"
-            android:textColor="@color/bk_primary"
+            android:textColor="@color/bk_primary_text"
             android:textSize="13sp"
             android:textStyle="bold" />
 

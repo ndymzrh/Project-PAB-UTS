@@ -2,6 +2,8 @@
     <!-- Base application theme. -->
     <style name="Base.Theme.MobileProject" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="materialCardViewStyle">@style/Widget.Annova.Card</item>
+        <item name="android:windowAnimationStyle">@style/Annova.Transisi</item>
+        <item name="android:windowBackground">@color/bk_bg_screen</item>
     </style>
 
     <style name="Theme.MobileProject" parent="Base.Theme.MobileProject" />
@@ -15,9 +17,9 @@
     <!-- Gaya bawaan semua MaterialCardView: rata dengan garis tepi tipis, tanpa bayangan -->
     <style name="Widget.Annova.Card" parent="Widget.Material3.CardView.Elevated">
         <item name="cardElevation">0dp</item>
-        <item name="cardBackgroundColor">#FFFFFF</item>
+        <item name="cardBackgroundColor">@color/bk_surface</item>
         <item name="strokeWidth">1dp</item>
-        <item name="strokeColor">#E3E8EF</item>
+        <item name="strokeColor">@color/bk_stroke_soft</item>
     </style>
 
     <!-- Kolom isian berbingkai membulat dengan warna aplikasi -->
@@ -35,9 +37,21 @@
     </style>
 
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#F8F9FF</item>
+        <item name="windowSplashScreenBackground">@color/bk_bg_welcome</item>
         <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
         <item name="postSplashScreenTheme">@style/Theme.MobileProject</item>
     </style>
 
+
+    <!-- Transisi antar Activity: layar baru memudar masuk, layar lama ditahan agar bilah bawah tidak berkedip -->
+    <style name="Annova.Transisi" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/trans_masuk</item>
+        <item name="android:activityOpenExitAnimation">@anim/trans_tahan</item>
+        <item name="android:activityCloseEnterAnimation">@anim/trans_kembali_masuk</item>
+        <item name="android:activityCloseExitAnimation">@anim/trans_kembali_keluar</item>
+        <item name="android:taskOpenEnterAnimation">@anim/trans_masuk</item>
+        <item name="android:taskOpenExitAnimation">@anim/trans_tahan</item>
+        <item name="android:taskCloseEnterAnimation">@anim/trans_kembali_masuk</item>
+        <item name="android:taskCloseExitAnimation">@anim/trans_kembali_keluar</item>
+    </style>
 </resources>

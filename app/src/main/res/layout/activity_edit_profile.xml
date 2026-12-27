@@ -18,7 +18,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/white"
+        android:background="@color/bk_surface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
@@ -64,7 +64,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@android:color/white"
+                android:background="@color/bk_surface"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
                 android:paddingTop="20dp"
@@ -114,7 +114,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="16dp"
                 android:layout_marginEnd="16dp"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -361,7 +361,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="16dp"
                 android:layout_marginEnd="16dp"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -441,7 +441,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="16dp"
                 android:layout_marginEnd="16dp"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -479,7 +479,7 @@
                             android:importantForAccessibility="no"
                             android:padding="9dp"
                             android:src="@drawable/ic_ep_lock"
-                            app:tint="@color/bk_primary" />
+                            app:tint="@color/bk_primary_text" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -520,7 +520,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/white"
+        android:background="@color/bk_surface"
         android:orientation="vertical"
         android:padding="16dp">
 

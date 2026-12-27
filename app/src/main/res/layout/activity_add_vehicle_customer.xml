@@ -59,7 +59,7 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -74,7 +74,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/informasi_mobil"
-                        android:textColor="@color/bk_primary"
+                        android:textColor="@color/bk_primary_text"
                         android:textSize="18sp"
                         android:textStyle="bold" />
 
@@ -90,8 +90,8 @@
                         app:boxCornerRadiusBottomStart="14dp"
                         app:boxCornerRadiusTopEnd="14dp"
                         app:boxCornerRadiusTopStart="14dp"
-                        app:boxStrokeColor="@color/bk_primary"
-                        app:hintTextColor="@color/bk_primary">
+                        app:boxStrokeColor="@color/bk_primary_text"
+                        app:hintTextColor="@color/bk_primary_text">
 
                         <AutoCompleteTextView
                             android:id="@+id/actBrand"
@@ -113,8 +113,8 @@
                         app:boxCornerRadiusBottomStart="14dp"
                         app:boxCornerRadiusTopEnd="14dp"
                         app:boxCornerRadiusTopStart="14dp"
-                        app:boxStrokeColor="@color/bk_primary"
-                        app:hintTextColor="@color/bk_primary">
+                        app:boxStrokeColor="@color/bk_primary_text"
+                        app:hintTextColor="@color/bk_primary_text">
 
                         <AutoCompleteTextView
                             android:id="@+id/etModel"
@@ -144,8 +144,8 @@
                             app:boxCornerRadiusBottomStart="14dp"
                             app:boxCornerRadiusTopEnd="14dp"
                             app:boxCornerRadiusTopStart="14dp"
-                            app:boxStrokeColor="@color/bk_primary"
-                            app:hintTextColor="@color/bk_primary">
+                            app:boxStrokeColor="@color/bk_primary_text"
+                            app:hintTextColor="@color/bk_primary_text">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/etYear"
@@ -168,8 +168,8 @@
                             app:boxCornerRadiusBottomStart="14dp"
                             app:boxCornerRadiusTopEnd="14dp"
                             app:boxCornerRadiusTopStart="14dp"
-                            app:boxStrokeColor="@color/bk_primary"
-                            app:hintTextColor="@color/bk_primary">
+                            app:boxStrokeColor="@color/bk_primary_text"
+                            app:hintTextColor="@color/bk_primary_text">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/etColor"
@@ -192,9 +192,9 @@
                         app:boxCornerRadiusBottomStart="14dp"
                         app:boxCornerRadiusTopEnd="14dp"
                         app:boxCornerRadiusTopStart="14dp"
-                        app:boxStrokeColor="@color/bk_primary"
+                        app:boxStrokeColor="@color/bk_primary_text"
                         app:helperText="@string/plat_helper"
-                        app:hintTextColor="@color/bk_primary">
+                        app:hintTextColor="@color/bk_primary_text">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etPlate"
@@ -212,7 +212,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -227,7 +227,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/spesifikasi"
-                        android:textColor="@color/bk_primary"
+                        android:textColor="@color/bk_primary_text"
                         android:textSize="18sp"
                         android:textStyle="bold" />
 
@@ -334,7 +334,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -349,7 +349,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/kilometer"
-                        android:textColor="@color/bk_primary"
+                        android:textColor="@color/bk_primary_text"
                         android:textSize="18sp"
                         android:textStyle="bold" />
 
@@ -364,8 +364,8 @@
                         app:boxCornerRadiusBottomStart="14dp"
                         app:boxCornerRadiusTopEnd="14dp"
                         app:boxCornerRadiusTopStart="14dp"
-                        app:boxStrokeColor="@color/bk_primary"
-                        app:hintTextColor="@color/bk_primary"
+                        app:boxStrokeColor="@color/bk_primary_text"
+                        app:hintTextColor="@color/bk_primary_text"
                         app:suffixText="km">
 
                         <com.google.android.material.textfield.TextInputEditText
@@ -387,9 +387,9 @@
                         app:boxCornerRadiusBottomStart="14dp"
                         app:boxCornerRadiusTopEnd="14dp"
                         app:boxCornerRadiusTopStart="14dp"
-                        app:boxStrokeColor="@color/bk_primary"
+                        app:boxStrokeColor="@color/bk_primary_text"
                         app:helperText="@string/km_servis_helper"
-                        app:hintTextColor="@color/bk_primary"
+                        app:hintTextColor="@color/bk_primary_text"
                         app:suffixText="km">
 
                         <com.google.android.material.textfield.TextInputEditText
@@ -410,9 +410,9 @@
                         app:boxCornerRadiusBottomStart="14dp"
                         app:boxCornerRadiusTopEnd="14dp"
                         app:boxCornerRadiusTopStart="14dp"
-                        app:boxStrokeColor="@color/bk_primary"
+                        app:boxStrokeColor="@color/bk_primary_text"
                         app:helperText="@string/interval_helper"
-                        app:hintTextColor="@color/bk_primary"
+                        app:hintTextColor="@color/bk_primary_text"
                         app:suffixText="km">
 
                         <com.google.android.material.textfield.TextInputEditText
@@ -431,7 +431,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -453,7 +453,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/jadikan_utama"
-                            android:textColor="@color/bk_primary"
+                            android:textColor="@color/bk_primary_text"
                             android:textSize="16sp"
                             android:textStyle="bold" />
 
@@ -479,7 +479,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/white"
+        android:background="@color/bk_surface"
         android:elevation="2dp"
         android:orientation="vertical"
         android:padding="16dp">

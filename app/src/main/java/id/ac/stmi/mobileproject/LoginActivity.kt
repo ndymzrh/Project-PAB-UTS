@@ -202,8 +202,8 @@ class LoginActivity : AppCompatActivity() {
 
     private fun bukaHalaman(role: String) {
         val tujuan = when (role) {
-            ROLE_PELANGGAN -> HomeActivityCustomer::class.java
-            ROLE_PETUGAS, ROLE_PEMILIK -> HomeActivityPetugas::class.java
+            ROLE_PELANGGAN -> MainCustomerActivity::class.java
+            ROLE_PETUGAS, ROLE_PEMILIK -> MainPetugasActivity::class.java
             else -> null
         }
 

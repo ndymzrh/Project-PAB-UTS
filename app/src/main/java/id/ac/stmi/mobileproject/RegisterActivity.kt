@@ -122,7 +122,7 @@ class RegisterActivity : AppCompatActivity() {
                         .addOnSuccessListener {
                             Toast.makeText(this, "Registrasi berhasil!", Toast.LENGTH_SHORT).show()
                             // Akun otomatis login setelah dibuat, langsung ke beranda
-                            startActivity(Intent(this, HomeActivityCustomer::class.java))
+                            startActivity(Intent(this, MainCustomerActivity::class.java))
                             finishAffinity()
                         }
                         .addOnFailureListener { e ->

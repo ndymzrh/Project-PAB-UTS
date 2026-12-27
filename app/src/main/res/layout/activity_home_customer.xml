@@ -8,7 +8,7 @@
     android:layout_height="match_parent"
     android:background="@color/bk_bg_screen"
     android:id="@+id/main"
-    tools:context=".HomeActivityCustomer">
+    tools:context=".HomeFragment">
 
     <!-- ============ TOP BAR ============ -->
     <include
@@ -21,7 +21,7 @@
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
         android:clipToPadding="false"
         android:fillViewport="true"
-        android:paddingBottom="110dp">
+        android:paddingBottom="40dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -105,7 +105,7 @@
                 android:layout_marginEnd="16dp"
                 android:clickable="true"
                 android:focusable="true"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -138,7 +138,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Toyota Avanza 2019"
-                                android:textColor="@color/bk_primary"
+                                android:textColor="@color/bk_primary_text"
                                 android:textSize="20sp"
                                 android:textStyle="bold" />
 
@@ -158,7 +158,7 @@
                             android:layout_centerVertical="true"
                             android:contentDescription="@string/detail"
                             android:src="@drawable/ic_arrow_forward"
-                            app:tint="@color/bk_primary" />
+                            app:tint="@color/bk_primary_text" />
                     </RelativeLayout>
 
                     <RelativeLayout
@@ -206,7 +206,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="14dp"
                 android:layout_marginEnd="16dp"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -242,7 +242,7 @@
                                 android:layout_gravity="center"
                                 android:contentDescription="@string/booking"
                                 android:src="@drawable/ic_calendar"
-                                app:tint="@color/bk_primary" />
+                                app:tint="@color/bk_primary_text" />
                         </FrameLayout>
 
                         <TextView
@@ -278,7 +278,7 @@
                                 android:layout_gravity="center"
                                 android:contentDescription="@string/layanan"
                                 android:src="@drawable/ic_build"
-                                app:tint="@color/bk_primary" />
+                                app:tint="@color/bk_primary_text" />
                         </FrameLayout>
 
                         <TextView
@@ -314,7 +314,7 @@
                                 android:layout_gravity="center"
                                 android:contentDescription="@string/bengkel"
                                 android:src="@drawable/ic_location"
-                                app:tint="@color/bk_primary" />
+                                app:tint="@color/bk_primary_text" />
                         </FrameLayout>
 
                         <TextView
@@ -350,7 +350,7 @@
                                 android:layout_gravity="center"
                                 android:contentDescription="@string/riwayat"
                                 android:src="@drawable/ic_history"
-                                app:tint="@color/bk_primary" />
+                                app:tint="@color/bk_primary_text" />
                         </FrameLayout>
 
                         <TextView
@@ -373,7 +373,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="22dp"
                 android:text="@string/booking_aktif"
-                android:textColor="@color/bk_primary"
+                android:textColor="@color/bk_primary_text"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -386,7 +386,7 @@
                 android:layout_marginEnd="16dp"
                 android:clickable="true"
                 android:focusable="true"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -409,7 +409,7 @@
                             android:layout_gravity="center"
                             android:contentDescription="@string/booking"
                             android:src="@drawable/ic_calendar"
-                            app:tint="@color/bk_primary" />
+                            app:tint="@color/bk_primary_text" />
                     </FrameLayout>
 
                     <LinearLayout
@@ -462,7 +462,7 @@
             android:layout_marginStart="16dp"
             android:layout_marginTop="22dp"
             android:text="@string/promosi"
-            android:textColor="@color/bk_primary"
+            android:textColor="@color/bk_primary_text"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -483,40 +483,5 @@
         </HorizontalScrollView>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
-    <!-- ============ BOTTOM NAVIGATION + TOMBOL BOOKING TENGAH ============ -->
-    <FrameLayout
-        android:id="@+id/navContainer"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:clipChildren="false"
-        android:clipToPadding="false">
-
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-            android:id="@+id/bottomNav"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:background="@android:color/white"
-            app:elevation="0dp"
-            app:itemIconTint="@color/bk_nav_item_color"
-            app:itemTextColor="@color/bk_nav_item_color"
-            app:labelVisibilityMode="labeled"
-            app:menu="@menu/menu_bottom_nav" />
-
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/fabBooking"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="top|center_horizontal"
-            android:layout_marginTop="4dp"
-            android:contentDescription="@string/booking"
-            android:src="@drawable/ic_calendar"
-            app:backgroundTint="@color/bk_accent"
-            android:translationZ="12dp"
-            app:elevation="12dp"
-            app:tint="@android:color/white" />
-    </FrameLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

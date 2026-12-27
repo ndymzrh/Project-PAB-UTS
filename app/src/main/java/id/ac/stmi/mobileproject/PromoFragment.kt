@@ -4,23 +4,26 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
 import androidx.core.content.ContextCompat
 import com.google.android.material.chip.Chip
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import id.ac.stmi.mobileproject.databinding.ActivityPromoCustomerBinding
 import java.text.NumberFormat
 import java.util.Locale
 
-class PromoActivityCustomer : AppCompatActivity() {
+class PromoFragment : Fragment() {
 
     private val listEntrance by lazy { ListEntrance(binding.rvPromo) }
 
-    private lateinit var binding: ActivityPromoCustomerBinding
+    private var _binding: ActivityPromoCustomerBinding? = null
+    private val binding get() = _binding!!
 
     private val auth by lazy { FirebaseAuth.getInstance() }
     private val db by lazy { FirebaseFirestore.getInstance() }
@@ -38,48 +41,43 @@ class PromoActivityCustomer : AppCompatActivity() {
     private var promoListener: PromoListener? = null
     private var voucherClaimListener: PromoListener? = null
     private var voucherJumlahListener: PromoListener? = null
+    private var poinReg: ListenerRegistration? = null
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+    ): View {
+        _binding = ActivityPromoCustomerBinding.inflate(inflater, container, false)
+        return binding.root
+    }
 
-        enableEdgeToEdge()
-        binding = ActivityPromoCustomerBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-        applySystemBarInsets(binding.root)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        pasangInsetAtas(binding.root)
 
         setupTopBar(showNotificationDot = true)
 
-        val uid = auth.currentUser?.uid
-        if (uid == null) {
-            startActivity(Intent(this, LoginActivity::class.java))
-            finish()
-            return
-        }
+        val uid = auth.currentUser?.uid ?: return
 
         promoAdapter = PetugasPromoAdapter { promo ->
             startActivity(
-                Intent(this, PromoDetailActivity::class.java)
+                Intent(requireContext(), PromoDetailActivity::class.java)
                     .putExtra(PromoDetailActivity.EXTRA_PROMO_ID, promo.id)
             )
         }
 
         siapkanDaftar()
         setupCategoryChips()
-        setupBottomNav()
         setupKartuPoinVoucher()
 
-        PromoStore.seedSekali(this)
+        PromoStore.seedSekali(requireContext())
         listenPoints(uid)
     }
 
     override fun onStart() {
         super.onStart()
 
-        // Menu Promo tetap tertandai saat kembali dari halaman lain
-        binding.bottomNav.menu.findItem(R.id.nav_promo)?.isChecked = true
-
         promoListener = PromoStore.listen(
-            this,
+            requireContext(),
             onChange = { promos ->
                 semuaPromo = promos
                 render()
@@ -88,7 +86,7 @@ class PromoActivityCustomer : AppCompatActivity() {
         )
 
         voucherClaimListener = VoucherStore.dengarkanPromoDiklaim(
-            this,
+            requireContext(),
             onChange = { ids ->
                 promoSudahDiklaim = ids
                 render()
@@ -97,7 +95,7 @@ class PromoActivityCustomer : AppCompatActivity() {
         )
 
         voucherJumlahListener = VoucherStore.listen(
-            this,
+            requireContext(),
             onError = { toast("Gagal memuat jumlah voucher") }
         ) { daftarVoucher ->
             binding.tvVoucherSaya.text =
@@ -118,11 +116,11 @@ class PromoActivityCustomer : AppCompatActivity() {
         voucherJumlahListener = null
     }
 
-    // Hilangkan animasi saat activity ditutup supaya perpindahan tab mulus
-    override fun finish() {
-        super.finish()
-        @Suppress("DEPRECATION")
-        overridePendingTransition(0, 0)
+    override fun onDestroyView() {
+        super.onDestroyView()
+        poinReg?.remove()
+        poinReg = null
+        _binding = null
     }
 
     private fun siapkanDaftar() {
@@ -164,9 +162,9 @@ class PromoActivityCustomer : AppCompatActivity() {
     }
 
     private fun listenPoints(uid: String) {
-        db.collection("users")
+        poinReg = db.collection("users")
             .document(uid)
-            .addSnapshotListener(this) { snap, error ->
+            .addSnapshotListener { snap, error ->
                 if (error != null) {
                     toast("Gagal memuat poin")
                     return@addSnapshotListener
@@ -213,57 +211,25 @@ class PromoActivityCustomer : AppCompatActivity() {
     }
 
     private fun styleChip(chip: Chip, selected: Boolean) {
-        val primary = ContextCompat.getColor(this, R.color.bk_primary)
+        val primary = ContextCompat.getColor(requireContext(), R.color.bk_primary)
 
         chip.chipBackgroundColor =
-            ColorStateList.valueOf(if (selected) primary else Color.WHITE)
+            ColorStateList.valueOf(if (selected) primary else ContextCompat.getColor(requireContext(), R.color.bk_surface))
 
-        chip.setTextColor(if (selected) Color.WHITE else primary)
+        chip.setTextColor(if (selected) Color.WHITE else ContextCompat.getColor(requireContext(), R.color.bk_primary_text))
     }
 
     private fun setupKartuPoinVoucher() {
         binding.cardPoin.setOnClickListener {
-            startActivity(Intent(this, RiwayatPoinCustActivity::class.java))
+            startActivity(Intent(requireContext(), RiwayatPoinCustActivity::class.java))
         }
 
         binding.cardVoucherSaya.setOnClickListener {
-            startActivity(Intent(this, VoucherSayaActivity::class.java))
+            startActivity(Intent(requireContext(), VoucherSayaActivity::class.java))
         }
-    }
-
-    /** Pindah tab tanpa animasi & tanpa menumpuk activity (sama seperti Home). */
-    private fun openTab(target: Class<*>) {
-        startActivity(
-            Intent(this, target).addFlags(
-                Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                        Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                        Intent.FLAG_ACTIVITY_NO_ANIMATION
-            )
-        )
-    }
-
-    private fun setupBottomNav() {
-        binding.bottomNav.selectedItemId = R.id.nav_promo
-
-        binding.fabBooking.setOnClickListener {
-            startActivity(Intent(this, LayananActivity::class.java))
-        }
-
-        binding.bottomNav.setOnItemSelectedListener { item ->
-            when (item.itemId) {
-                R.id.nav_home -> { openTab(HomeActivityCustomer::class.java); false }
-                R.id.nav_promo -> true
-                R.id.nav_bengkel -> { openTab(BengkelActivityCustomer::class.java); false }
-                R.id.nav_account -> { openTab(AccountActivity::class.java); false }
-                else -> false
-            }
-        }
-
-        // Tap tab yang sudah aktif: tidak melakukan apa-apa
-        binding.bottomNav.setOnItemReselectedListener { }
     }
 
     private fun toast(msg: String) {
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+        Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
     }
 }

@@ -6,7 +6,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F7FA"
+    android:background="@color/bk_bg_screen"
     android:fillViewport="true"
     tools:context=".RegisterActivity">
 
@@ -23,7 +23,7 @@
             android:layout_marginTop="24dp"
             android:fontFamily="@font/poppins_bold"
             android:text="Buat Akun Customer"
-            android:textColor="#022C50"
+            android:textColor="@color/bk_navy"
             android:textSize="26sp"
             android:textStyle="bold" />
 
@@ -33,17 +33,17 @@
             android:layout_marginTop="4dp"
             android:fontFamily="@font/poppins_medium"
             android:text="Daftar untuk mulai booking service mobil"
-            android:textColor="#607D8B"
+            android:textColor="@color/bk_text_secondary"
             android:textSize="14sp" />
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            app:cardBackgroundColor="#FFFFFF"
+            app:cardBackgroundColor="@color/bk_surface"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
-            app:strokeColor="#E3E8EF"
+            app:strokeColor="@color/bk_stroke_soft"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -182,7 +182,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/poppins_medium"
                 android:text="Sudah punya akun Annova? "
-                android:textColor="#607D8B" />
+                android:textColor="@color/bk_text_secondary" />
 
             <TextView
                 android:id="@+id/tvKembaliLogin"
@@ -190,7 +190,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/poppins_semibold"
                 android:text="Masuk"
-                android:textColor="#022C50"
+                android:textColor="@color/bk_navy"
                 android:textStyle="bold" />
         </LinearLayout>
 

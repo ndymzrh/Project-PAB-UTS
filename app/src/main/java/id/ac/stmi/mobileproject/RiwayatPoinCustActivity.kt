@@ -80,7 +80,7 @@ class RiwayatPoinCustActivity : AppCompatActivity() {
             val isEarn = transaction.points >= 0
             row.tvType.text = if (isEarn) "POINTS MASUK" else "POINTS KELUAR"
             row.tvType.setTextColor(
-                ContextCompat.getColor(this, if (isEarn) R.color.bk_primary else R.color.bk_accent)
+                ContextCompat.getColor(this, if (isEarn) R.color.bk_primary_text else R.color.bk_accent)
             )
             row.tvDescription.text = transaction.description.ifBlank { "Transaksi points" }
             row.tvBookingId.text = "Booking: ${transaction.bookingId.ifBlank { "-" }}"
@@ -88,7 +88,7 @@ class RiwayatPoinCustActivity : AppCompatActivity() {
             val prefix = if (transaction.points >= 0) "+" else ""
             row.tvPoints.text = "$prefix${format.format(transaction.points)}"
             row.tvPoints.setTextColor(
-                ContextCompat.getColor(this, if (isEarn) R.color.bk_primary else R.color.bk_accent)
+                ContextCompat.getColor(this, if (isEarn) R.color.bk_primary_text else R.color.bk_accent)
             )
             binding.riwayatContainer.addView(row.root)
         }

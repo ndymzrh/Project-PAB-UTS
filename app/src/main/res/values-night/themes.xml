@@ -4,5 +4,7 @@
         <!-- Customize your dark theme here. -->
         <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
         <item name="materialCardViewStyle">@style/Widget.Annova.Card</item>
+        <item name="android:windowAnimationStyle">@style/Annova.Transisi</item>
+        <item name="android:windowBackground">@color/bk_bg_screen</item>
     </style>
 </resources>

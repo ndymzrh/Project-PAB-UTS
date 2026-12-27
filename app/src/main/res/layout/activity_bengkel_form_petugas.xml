@@ -76,7 +76,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="4dp"
                         android:text="Informasi bengkel"
-                        android:textColor="@color/bk_primary"
+                        android:textColor="@color/bk_primary_text"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
@@ -148,7 +148,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="4dp"
                         android:text="Alamat"
-                        android:textColor="@color/bk_primary"
+                        android:textColor="@color/bk_primary_text"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
@@ -195,7 +195,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="4dp"
                         android:text="Titik lokasi"
-                        android:textColor="@color/bk_primary"
+                        android:textColor="@color/bk_primary_text"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
@@ -203,7 +203,7 @@
                 android:layout_width="match_parent"
                     android:layout_marginTop="14dp"
                 android:layout_height="300dp"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardBackgroundColor="@color/bk_surface"
                 app:cardCornerRadius="20dp"
                 app:strokeColor="@color/bk_stroke_soft"
                 app:strokeWidth="1dp">
@@ -262,9 +262,9 @@
                             android:paddingStart="8dp"
                             android:paddingEnd="8dp"
                             android:text="Lokasi saya"
-                            android:textColor="@color/bk_primary"
+                            android:textColor="@color/bk_primary_text"
                             app:cornerRadius="12dp"
-                            app:strokeColor="@color/bk_primary" />
+                            app:strokeColor="@color/bk_primary_text" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnAmbilAlamat"
@@ -276,9 +276,9 @@
                             android:paddingStart="8dp"
                             android:paddingEnd="8dp"
                             android:text="Jalan dari pin"
-                            android:textColor="@color/bk_primary"
+                            android:textColor="@color/bk_primary_text"
                             app:cornerRadius="12dp"
-                            app:strokeColor="@color/bk_primary" />
+                            app:strokeColor="@color/bk_primary_text" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -300,7 +300,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="4dp"
                         android:text="Status"
-                        android:textColor="@color/bk_primary"
+                        android:textColor="@color/bk_primary_text"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
@@ -327,7 +327,7 @@
         android:id="@+id/panelSimpan"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/white"
+        android:background="@color/bk_surface"
         android:elevation="2dp"
         android:orientation="vertical"
         android:padding="16dp">
