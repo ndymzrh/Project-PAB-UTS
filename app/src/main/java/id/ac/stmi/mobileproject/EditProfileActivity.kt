@@ -27,7 +27,8 @@ import java.util.TimeZone
  *
  * Field di Firestore:
  *   LAMA  : nama, email, no_hp
- *   BARU  : tgl_lahir (yyyy-MM-dd), jenis_kelamin ("Laki-laki"/"Perempuan"), alamat, kota
+ *   BARU  : tgl_lahir (yyyy-MM-dd), jenis_kelamin ("Laki-laki"/"Perempuan")
+ *   Alamat dan kota hanya ditampilkan; diubah lewat halaman Alamat.
  *
  * Email hanya ditampilkan (tidak bisa diubah).
  * Catatan: kata sandi TIDAK disimpan di Firestore. Kata sandi dikelola Firebase Auth
@@ -99,8 +100,6 @@ class EditProfileActivity : AppCompatActivity() {
                 binding.etName.setText(nama)
                 binding.etEmail.setText(email)
                 binding.etPhone.setText(stripCountryCode(noHp))
-                binding.etAddress.setText(snap.getString("alamat") ?: "")
-                binding.etCity.setText(snap.getString("kota") ?: "")
 
                 birthIso = snap.getString("tgl_lahir") ?: ""
                 showBirthDate()
@@ -120,6 +119,16 @@ class EditProfileActivity : AppCompatActivity() {
             .addOnFailureListener { toast("Gagal memuat profil: ${it.message}") }
     }
 
+    /** Alamat hanya ditampilkan di sini; dibaca ulang sepulang dari halaman Alamat. */
+    override fun onResume() {
+        super.onResume()
+        db.collection("users").document(uid).get()
+            .addOnSuccessListener { snap ->
+                binding.etAddress.setText(AlamatPelanggan.teks(snap))
+                binding.etCity.setText(snap.getString("kota") ?: "")
+            }
+    }
+
     // ------------------------------------------------------------------
     // 2. KLIK TOMBOL
     // ------------------------------------------------------------------
@@ -127,6 +136,10 @@ class EditProfileActivity : AppCompatActivity() {
         binding.btnBack.setOnClickListener { finish() }
         binding.btnCancel.setOnClickListener { finish() }
         binding.btnSave.setOnClickListener { onSaveClicked() }
+
+        val bukaAlamat = View.OnClickListener { startActivity(Intent(this, AlamatActivity::class.java)) }
+        binding.etAddress.setOnClickListener(bukaAlamat)
+        binding.etCity.setOnClickListener(bukaAlamat)
 
         binding.tvBirthDate.setOnClickListener { showDatePicker() }
         binding.btnMale.setOnClickListener { setGender(MALE) }
@@ -215,8 +228,6 @@ class EditProfileActivity : AppCompatActivity() {
             "no_hp" to "+62$phoneDigits",
             "tgl_lahir" to birthIso,
             "jenis_kelamin" to gender,
-            "alamat" to binding.etAddress.text.toString().trim(),
-            "kota" to binding.etCity.text.toString().trim(),
             "updated_at" to FieldValue.serverTimestamp()
         )
 

@@ -50,6 +50,7 @@ class BengkelFormActivityPetugas : AppCompatActivity() {
     private lateinit var binding: ActivityBengkelFormPetugasBinding
     private val db by lazy { FirebaseFirestore.getInstance() }
     private var idBengkel: String? = null
+    private lateinit var wilayah: PilihWilayah
 
     /** True jika petugas sudah menentukan lokasi (geser peta / lokasi saya / data lama). */
     private var lokasiDiatur = false
@@ -86,6 +87,7 @@ class BengkelFormActivityPetugas : AppCompatActivity() {
         }
 
         binding.btnBack.setOnClickListener { finish() }
+        wilayah = PilihWilayah(this, binding.wilayah) { nama -> arahkanPeta(nama) }
 
         // ---- Peta ----
         binding.map.mapboxMap.setCamera(
@@ -146,7 +148,8 @@ class BengkelFormActivityPetugas : AppCompatActivity() {
                     finish()
                     return@addOnSuccessListener
                 }
-                val alamatLama = d.getString("alamat") ?: ""
+                // "jalan" belum ada pada data lama: pakai alamat lengkapnya
+                val alamatLama = d.getString("jalan") ?: d.getString("alamat") ?: ""
                 binding.etNama.setText(d.getString("nama") ?: "")
                 isiAlamatOtomatis(alamatLama)
                 // Alamat yang sudah tersimpan dilindungi; menimpa hanya lewat tombol
@@ -155,6 +158,7 @@ class BengkelFormActivityPetugas : AppCompatActivity() {
                 binding.etTelepon.setText(d.getString("telepon") ?: "")
                 binding.etJam.setText(d.getString("jamOperasional") ?: "")
                 binding.swAktif.isChecked = d.getBoolean("aktif") ?: true
+                (d.get("wilayah") as? Map<*, *>)?.let { wilayah.isi(it) }
                 d.getGeoPoint("lokasi")?.let {
                     titikCariTerakhir = it.latitude to it.longitude
                     lokasiDiatur = true
@@ -164,11 +168,29 @@ class BengkelFormActivityPetugas : AppCompatActivity() {
             .addOnFailureListener { toast("Gagal memuat: ${it.message}", panjang = true) }
     }
 
-    private fun pindahKe(lat: Double, lng: Double) {
+    private fun pindahKe(lat: Double, lng: Double, zoom: Double = 16.0) {
         binding.map.mapboxMap.easeTo(
-            CameraOptions.Builder().center(Point.fromLngLat(lng, lat)).zoom(16.0).build(),
+            CameraOptions.Builder().center(Point.fromLngLat(lng, lat)).zoom(zoom).build(),
             MapAnimationOptions.mapAnimationOptions { duration(600) }
         )
+    }
+
+    /**
+     * Membawa peta ke wilayah yang baru dipilih, hanya bila pin belum ditentukan. Titiknya
+     * perkiraan, jadi petugas tetap harus menggeser pin ke lokasi bengkel.
+     */
+    private fun arahkanPeta(nama: List<String>) {
+        if (lokasiDiatur) return
+        val cari = nama.joinToString(", ").replace("Administrasi ", "")
+        AlamatHelper.cariTitik(this, cari,
+            onHasil = { lat, lng ->
+                if (isFinishing || isDestroyed || lokasiDiatur) return@cariTitik
+                pindahKe(lat, lng, 15.0)
+                binding.tvAlamatPin.text = "Geser pin ke lokasi bengkel yang tepat."
+            },
+            onGagal = {
+                if (!isFinishing && !isDestroyed) toast("Wilayah tidak ditemukan di peta. Geser manual.")
+            })
     }
 
     private fun gunakanLokasiSaya() {
@@ -223,19 +245,24 @@ class BengkelFormActivityPetugas : AppCompatActivity() {
         binding.tvAlamatPin.text = "Mencari alamat…"
 
         AlamatHelper.cari(this, lat, lng,
-            onHasil = { alamat ->
+            onHasil = { jalan, alamat ->
                 // Abaikan hasil lama jika pin sudah digeser lagi atau layar ditutup
                 if (isFinishing || isDestroyed || id != idPermintaan) return@cari
                 titikCariTerakhir = lat to lng
 
                 val isiKolom = paksa || !alamatManual
                 if (isiKolom) {
-                    isiAlamatOtomatis(alamat)
+                    // Kalau wilayah sudah dipilih, kolom cukup berisi nama jalannya.
+                    // Hasil yang hanya nama wilayah tidak diisikan supaya tidak tertulis dua kali.
+                    val hanyaWilayah = wilayah.data.values.any { it.equals(jalan, true) }
+                    isiAlamatOtomatis(
+                        if (wilayah.data.isEmpty()) alamat else if (hanyaWilayah) "" else jalan
+                    )
                     alamatManual = false
                     binding.tvAlamatPin.text = "Alamat dari pin: $alamat"
                 } else {
                     binding.tvAlamatPin.text = "Alamat dari pin: $alamat\n" +
-                            "(Kolom alamat diisi manual. Tekan \"Isi alamat dari pin\" untuk memakainya.)"
+                            "(Kolom jalan diisi manual. Tekan \"Isi jalan dari pin\" untuk menggantinya.)"
                 }
             },
             onGagal = {
@@ -266,9 +293,16 @@ class BengkelFormActivityPetugas : AppCompatActivity() {
             return
         }
         if (alamat.isEmpty()) {
-            binding.tilAlamat.error = "Alamat wajib diisi"
+            binding.tilAlamat.error = "Nama jalan wajib diisi"
             return
         }
+        // Bengkel baru wajib punya wilayah; bengkel lama boleh tetap tanpa wilayah
+        if (idBengkel == null && wilayah.data.isEmpty() && !wilayah.gagalMuat) {
+            wilayah.tampilkanError("Wajib diisi")
+            binding.scroll.smoothScrollTo(0, 0)
+            return
+        }
+        wilayah.tampilkanError(null)
         if (!lokasiDiatur) {
             toast("Tentukan lokasi dulu: geser peta sampai pin tepat di bengkel, atau tekan Gunakan lokasi saya", panjang = true)
             return
@@ -277,11 +311,13 @@ class BengkelFormActivityPetugas : AppCompatActivity() {
         val c = binding.map.mapboxMap.cameraState.center
         val data = hashMapOf<String, Any>(
             "nama" to nama,
-            "alamat" to alamat,
+            "alamat" to alamatLengkap(alamat),
+            "jalan" to alamat,
             "telepon" to binding.etTelepon.text?.toString()?.trim().orEmpty(),
             "jamOperasional" to binding.etJam.text?.toString()?.trim().orEmpty(),
             "lokasi" to GeoPoint(c.latitude(), c.longitude()),
-            "aktif" to binding.swAktif.isChecked
+            "aktif" to binding.swAktif.isChecked,
+            "wilayah" to wilayah.data
         )
 
         binding.btnSimpan.isEnabled = false
@@ -303,6 +339,13 @@ class BengkelFormActivityPetugas : AppCompatActivity() {
                 binding.btnSimpan.isEnabled = true
                 toast("Gagal menyimpan: ${it.message}", panjang = true)
             }
+    }
+
+    /** Alamat yang ditampilkan ke pelanggan: jalan diikuti wilayahnya. */
+    private fun alamatLengkap(jalan: String): String {
+        val kecamatan = wilayah.data["kecamatan"] ?: return jalan
+        // Alamat lama dari peta sudah memuat wilayah: jangan ditulis dua kali
+        return if (jalan.contains(", $kecamatan", true)) jalan else "$jalan, ${wilayah.teks()}"
     }
 
     override fun onDestroy() {

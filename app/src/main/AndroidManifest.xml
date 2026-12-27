@@ -148,6 +148,10 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".AlamatActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".BengkelFormActivityPetugas"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

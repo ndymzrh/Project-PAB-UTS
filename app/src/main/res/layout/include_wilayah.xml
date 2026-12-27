@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.textfield.TextInputLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/tilWilayah"
+    style="@style/Widget.Annova.Input"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:hint="Provinsi s.d. Kelurahan"
+    app:endIconDrawable="@drawable/ic_chevron_right"
+    app:endIconMode="custom">
+
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etWilayah"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:cursorVisible="false"
+        android:focusable="false"
+        android:inputType="textMultiLine"
+        android:textColor="@color/bk_text_primary" />
+</com.google.android.material.textfield.TextInputLayout>

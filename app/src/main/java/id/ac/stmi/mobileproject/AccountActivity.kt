@@ -187,7 +187,7 @@ class AccountActivity : AppCompatActivity() {
         }
         bindMenu(binding.menuAddress, R.drawable.ic_location,
             R.string.menu_alamat_title, R.string.menu_alamat_sub) {
-            toast("Alamat & lokasi tersimpan")
+            startActivity(Intent(this, AlamatActivity::class.java))
         }
         bindMenu(binding.menuPayment, R.drawable.ic_wallet,
             R.string.menu_bayar_title, R.string.menu_bayar_sub) {

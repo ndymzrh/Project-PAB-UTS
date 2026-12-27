@@ -20,6 +20,16 @@
         <item name="strokeColor">#E3E8EF</item>
     </style>
 
+    <!-- Kolom isian berbingkai membulat dengan warna aplikasi -->
+    <style name="Widget.Annova.Input" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="boxStrokeColor">@color/bk_primary</item>
+        <item name="hintTextColor">@color/bk_primary</item>
+    </style>
+
     <style name="ShapeAppearance.Annova.Hero" parent="">
         <item name="cornerSize">16dp</item>
     </style>
