@@ -6,6 +6,12 @@
 
     <style name="Theme.MobileProject" parent="Base.Theme.MobileProject" />
 
+    <!-- Halaman dengan header biru tua tanpa edge-to-edge -->
+    <style name="Theme.MobileProject.HeaderGelap">
+        <item name="android:statusBarColor">@color/bk_primary</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="23">false</item>
+    </style>
+
     <!-- Gaya bawaan semua MaterialCardView: rata dengan garis tepi tipis, tanpa bayangan -->
     <style name="Widget.Annova.Card" parent="Widget.Material3.CardView.Elevated">
         <item name="cardElevation">0dp</item>

@@ -86,18 +86,22 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".MyVehiclesActivityCustomer"
+            android:theme="@style/Theme.MobileProject.HeaderGelap"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".AddVehicleActivityCustomer"
+            android:theme="@style/Theme.MobileProject.HeaderGelap"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".VehicleDetailActivityCustomer"
+            android:theme="@style/Theme.MobileProject.HeaderGelap"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".EditVehicleActivityCustomer"
+            android:theme="@style/Theme.MobileProject.HeaderGelap"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
@@ -185,6 +189,7 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".LaporanPendapatanActivity"
+            android:theme="@style/Theme.MobileProject.HeaderGelap"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity

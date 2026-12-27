@@ -2,6 +2,7 @@ package id.ac.stmi.mobileproject
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.enableEdgeToEdge
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -84,7 +85,9 @@ class AccountPetugasActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContentView(R.layout.activity_account_petugas)
+        applySystemBarInsets(findViewById(android.R.id.content))
 
         bindViews()
         setupTopBar(showNotificationDot = false) // Mengikuti HomeActivityPetugas

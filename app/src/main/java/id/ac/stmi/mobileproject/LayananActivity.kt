@@ -315,6 +315,10 @@ class LayananActivity : AppCompatActivity() {
                         BookingActivityCustomer.EXTRA_SERVICE_IDS,
                         ArrayList(dipilih)
                     )
+                    .putExtra(
+                        VoucherSayaActivity.EXTRA_VOUCHER_KODE,
+                        intent.getStringExtra(VoucherSayaActivity.EXTRA_VOUCHER_KODE)
+                    )
             )
         }
     }

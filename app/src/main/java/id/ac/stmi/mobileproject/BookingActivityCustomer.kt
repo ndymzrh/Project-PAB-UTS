@@ -48,6 +48,8 @@ class BookingActivityCustomer : AppCompatActivity() {
     private var vouchers: List<VoucherSaya> = emptyList()          // voucher yang cocok dengan layanan terpilih
     private var vouchersTersedia: List<VoucherSaya> = emptyList()  // semua voucher yang belum dipakai
     private var selectedVoucher: VoucherSaya? = null
+    // Kode dari tombol "Pakai di Booking"; dikosongkan setelah terpasang sekali
+    private var kodeVoucherDiminta: String? = null
     private var voucherListener: PromoListener? = null
     private var bookingId = BookingRepository.newBookingId()
     private var submitting = false
@@ -63,6 +65,7 @@ class BookingActivityCustomer : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        kodeVoucherDiminta = intent.getStringExtra(VoucherSayaActivity.EXTRA_VOUCHER_KODE)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         binding = ActivityBookingCustomerBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -202,6 +205,11 @@ class BookingActivityCustomer : AppCompatActivity() {
         // Voucher yang sedang dipilih tapi tidak cocok lagi -> dilepas
         if (selectedVoucher != null && vouchers.none { it.id == selectedVoucher?.id }) {
             selectedVoucher = null
+        }
+
+        vouchers.firstOrNull { it.kode == kodeVoucherDiminta }?.let {
+            selectedVoucher = it
+            kodeVoucherDiminta = null
         }
 
         val labels = listOf("Tanpa voucher") + vouchers.map { "${it.judul} • ${it.label}" }
