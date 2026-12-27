@@ -36,6 +36,9 @@ import com.mapbox.maps.plugin.annotation.generated.OnPointAnnotationClickListene
 import com.mapbox.maps.plugin.annotation.generated.PointAnnotationManager
 import com.mapbox.maps.plugin.annotation.generated.PointAnnotationOptions
 import com.mapbox.maps.plugin.annotation.generated.createPointAnnotationManager
+import com.mapbox.maps.plugin.annotation.generated.PolylineAnnotationManager
+import com.mapbox.maps.plugin.annotation.generated.PolylineAnnotationOptions
+import com.mapbox.maps.plugin.annotation.generated.createPolylineAnnotationManager
 import com.mapbox.maps.plugin.attribution.attribution
 import com.mapbox.maps.plugin.compass.compass
 import com.mapbox.maps.plugin.logo.logo
@@ -72,6 +75,8 @@ class BengkelActivityCustomer : AppCompatActivity() {
         private const val RADIUS_MIN_M = 1_500.0
         /** Bila bengkel terdekat lebih jauh dari ini, peta cukup memusatkan ke pengguna. */
         private const val RADIUS_MAKS_M = 20_000.0
+        /** Rute baru diminta lagi bila pengguna berpindah sejauh ini (menghemat kuota). */
+        private const val JARAK_RUTE_ULANG_M = 150f
     }
 
     private lateinit var binding: ActivityBengkelCustomerBinding
@@ -89,6 +94,17 @@ class BengkelActivityCustomer : AppCompatActivity() {
     private lateinit var pinManager: PointAnnotationManager
     /** id anotasi pin -> urutan bengkel di daftar. */
     private val urutanPin = mutableMapOf<String, Int>()
+
+    // ---- Rute (Mapbox Directions) ----
+    private lateinit var garisManager: PolylineAnnotationManager
+    /** Bengkel yang rutenya diminta pengguna; null = tidak ada rute di peta. */
+    private var idTujuan: String? = null
+    /** Kunci rute yang sedang diminta atau tampil: id bengkel + titik asal. */
+    private var idRute: String? = null
+    private var asalRute: Location? = null
+    private var titikRute: List<Point> = emptyList()
+    private var nomorRute = 0
+    private var paskanRute = false
 
     private val izinLokasi = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -135,6 +151,11 @@ class BengkelActivityCustomer : AppCompatActivity() {
         setupBottomNav()
 
         binding.btnBack.setOnClickListener { finish() }
+        binding.btnTutupRute.setOnClickListener { tutupRute() }
+        // "Mulai" = navigasi belok demi belok di aplikasi peta milik HP
+        binding.btnMulai.setOnClickListener {
+            tampil.firstOrNull { it.id == idTujuan }?.let { bukaPeta(this, it) }
+        }
         binding.etCari.doAfterTextChanged { terapkanFilter(fit = true) }
         binding.fabLokasi.setOnClickListener {
             if (LokasiHelper.punyaIzin(this)) cariLokasiSaya(pusatkan = true)
@@ -153,6 +174,8 @@ class BengkelActivityCustomer : AppCompatActivity() {
         binding.map.scalebar.enabled = false
         binding.map.compass.enabled = false
 
+        // Garis rute dibuat lebih dulu supaya berada di bawah pin
+        garisManager = binding.map.annotations.createPolylineAnnotationManager()
         pinManager = binding.map.annotations.createPointAnnotationManager()
         pinManager.iconAllowOverlap = true
         pinManager.addClickListener(OnPointAnnotationClickListener { pin ->
@@ -201,7 +224,7 @@ class BengkelActivityCustomer : AppCompatActivity() {
         val modePilih = intent.getBooleanExtra(EXTRA_MODE_PILIH, false)
         adapter = BengkelCardAdapter(
             modePilih = modePilih,
-            onNavigasi = { bukaPeta(this, it) },
+            onNavigasi = { mintaRute(it) },
             onPilih = { b ->
                 setResult(
                     RESULT_OK,
@@ -256,9 +279,20 @@ class BengkelActivityCustomer : AppCompatActivity() {
         lokasiSaya?.let { l ->
             hasil = hasil.sortedBy { Jarak.meter(l.latitude, l.longitude, it.lat, it.lng) }
         }
+        val urutanBerubah = tampil.map { it.id } != hasil.map { it.id }
         tampil = hasil
 
         adapter.submit(hasil, lokasiSaya)
+        if (hasil.none { it.id == idTujuan }) idTujuan = null
+        // Setelah daftar diurutkan ulang: tampilkan tujuan rute, atau bengkel terdekat
+        if (urutanBerubah) {
+            val posisi = hasil.indexOfFirst { it.id == idTujuan }.coerceAtLeast(0)
+            if (hasil.isNotEmpty()) binding.rvBengkel.post {
+                (binding.rvBengkel.layoutManager as LinearLayoutManager)
+                    .scrollToPositionWithOffset(posisi, 0)
+            }
+        }
+        perbaruiRute()
         listEntrance.onDataShown(hasil.isNotEmpty())
         binding.tvKosong.visibility = if (hasil.isEmpty()) View.VISIBLE else View.GONE
         binding.rvBengkel.visibility = if (hasil.isEmpty()) View.GONE else View.VISIBLE
@@ -339,7 +373,95 @@ class BengkelActivityCustomer : AppCompatActivity() {
 
     private fun fokus(index: Int) {
         val b = tampil.getOrNull(index) ?: return
+        if (b.id == idTujuan) {
+            perbaruiRute(dipilih = true)
+            return
+        }
+        // Pindah ke bengkel lain menutup rute yang sedang tampil
+        tutupRute()
         geserKe(CameraOptions.Builder().center(Point.fromLngLat(b.lng, b.lat)).build())
+    }
+
+    /** Tombol arah pada kartu ditekan. */
+    private fun mintaRute(b: Bengkel) {
+        if (!LokasiHelper.punyaIzin(this)) {
+            izinLokasi.launch(LokasiHelper.IZIN)
+            return
+        }
+        if (lokasiSaya == null) {
+            toast("Lokasi belum tersedia. Pastikan GPS aktif lalu coba lagi.")
+            cariLokasiSaya(pusatkan = false)
+            return
+        }
+        idTujuan = b.id
+        binding.rvBengkel.smoothScrollToPosition(tampil.indexOfFirst { it.id == b.id }.coerceAtLeast(0))
+        perbaruiRute(dipilih = true)
+    }
+
+    private fun tutupRute() {
+        idTujuan = null
+        hapusRute()
+    }
+
+    /**
+     * Gambar rute dari posisi pengguna ke [idTujuan].
+     * @param dipilih true = pengguna memilih bengkel: kamera disesuaikan agar seluruh rute terlihat.
+     */
+    private fun perbaruiRute(dipilih: Boolean = false) {
+        val b = tampil.firstOrNull { it.id == idTujuan }
+        val l = lokasiSaya
+        if (b == null || l == null) {
+            hapusRute()
+            return
+        }
+
+        val asal = asalRute
+        if (idRute == b.id && asal != null && asal.distanceTo(l) < JARAK_RUTE_ULANG_M) {
+            if (dipilih) {
+                if (titikRute.isEmpty()) paskanRute = true else tampilkanSemua(titikRute)
+            }
+            return
+        }
+
+        hapusRute()
+        idRute = b.id
+        asalRute = l
+        paskanRute = dipilih
+        val nomor = nomorRute
+        binding.tvRute.text = "Mencari rute\u2026"
+        binding.kartuRute.visibility = View.VISIBLE
+
+        RuteHelper.cari(
+            this,
+            Point.fromLngLat(l.longitude, l.latitude),
+            Point.fromLngLat(b.lng, b.lat),
+            onHasil = { rute ->
+                // Abaikan hasil lama jika tujuan sudah berganti atau layar ditutup
+                if (isDestroyed || nomor != nomorRute) return@cari
+                titikRute = rute.titik
+                garisManager.create(
+                    PolylineAnnotationOptions()
+                        .withPoints(rute.titik)
+                        .withLineColor(ContextCompat.getColor(this, R.color.bk_primary))
+                        .withLineWidth(5.0)
+                )
+                binding.tvRute.text = "Rute mobil: ${rute.ringkas()}"
+                if (paskanRute) tampilkanSemua(rute.titik)
+            },
+            onGagal = {
+                if (isDestroyed || nomor != nomorRute) return@cari
+                idRute = null // boleh dicoba lagi
+                binding.tvRute.text = "Rute tidak bisa dimuat"
+            })
+    }
+
+    private fun hapusRute() {
+        nomorRute++
+        idRute = null
+        asalRute = null
+        titikRute = emptyList()
+        garisManager.deleteAll()
+        binding.kartuRute.visibility = View.GONE
     }
 
     private fun fitPeta(list: List<Bengkel>) {
