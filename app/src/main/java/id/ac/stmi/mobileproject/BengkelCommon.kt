@@ -12,8 +12,6 @@ import android.location.LocationManager
 import android.net.Uri
 import androidx.core.content.ContextCompat
 import com.google.firebase.firestore.DocumentSnapshot
-import org.osmdroid.config.Configuration
-import java.io.File
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -46,17 +44,6 @@ fun DocumentSnapshot.toBengkel(): Bengkel? {
         lng = gp.longitude,
         aktif = getBoolean("aktif") ?: true
     )
-}
-
-/** Konfigurasi osmdroid (peta OpenStreetMap, tanpa API key). Panggil SEBELUM setContentView. */
-object OsmSetup {
-    fun init(ctx: Context) {
-        val cfg = Configuration.getInstance()
-        cfg.userAgentValue = ctx.packageName
-        val dasar = File(ctx.cacheDir, "osmdroid")
-        cfg.osmdroidBasePath = dasar
-        cfg.osmdroidTileCache = File(dasar, "tiles")
-    }
 }
 
 object Jarak {

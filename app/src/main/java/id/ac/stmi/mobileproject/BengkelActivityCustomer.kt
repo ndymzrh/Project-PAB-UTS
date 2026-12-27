@@ -23,17 +23,29 @@ import com.google.android.play.integrity.internal.t
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import id.ac.stmi.mobileproject.databinding.ActivityBengkelCustomerBinding
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
-import org.osmdroid.util.BoundingBox
-import org.osmdroid.views.CustomZoomButtonsController
-import org.osmdroid.views.overlay.Marker
+import androidx.core.graphics.drawable.toBitmap
+import com.mapbox.geojson.Point
+import com.mapbox.maps.CameraOptions
+import com.mapbox.maps.EdgeInsets
+import com.mapbox.maps.Style
+import com.mapbox.maps.extension.style.layers.properties.generated.IconAnchor
+import com.mapbox.maps.plugin.animation.MapAnimationOptions
+import com.mapbox.maps.plugin.animation.easeTo
+import com.mapbox.maps.plugin.annotation.annotations
+import com.mapbox.maps.plugin.annotation.generated.OnPointAnnotationClickListener
+import com.mapbox.maps.plugin.annotation.generated.PointAnnotationManager
+import com.mapbox.maps.plugin.annotation.generated.PointAnnotationOptions
+import com.mapbox.maps.plugin.annotation.generated.createPointAnnotationManager
+import com.mapbox.maps.plugin.attribution.attribution
+import com.mapbox.maps.plugin.compass.compass
+import com.mapbox.maps.plugin.logo.logo
+import com.mapbox.maps.plugin.scalebar.scalebar
 import kotlin.collections.filter
 import kotlin.collections.forEachIndexed
 import kotlin.collections.getOrNull
 import kotlin.collections.isNotEmpty
 import kotlin.collections.map
 import kotlin.collections.sortedBy
-import org.osmdroid.util.GeoPoint as OsmPoint
 import kotlin.math.cos
 
 /**
@@ -74,6 +86,9 @@ class BengkelActivityCustomer : AppCompatActivity() {
     private var sudahFitAwal = false
     private var sudahZoomRadius = false
     private var locationListener: LocationListener? = null
+    private lateinit var pinManager: PointAnnotationManager
+    /** id anotasi pin -> urutan bengkel di daftar. */
+    private val urutanPin = mutableMapOf<String, Int>()
 
     private val izinLokasi = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -88,7 +103,6 @@ class BengkelActivityCustomer : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        OsmSetup.init(this) // harus sebelum MapView di-inflate
         enableEdgeToEdge()
         binding = ActivityBengkelCustomerBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -134,11 +148,53 @@ class BengkelActivityCustomer : AppCompatActivity() {
     }
 
     private fun siapkanPeta() {
-        binding.map.setTileSource(TileSourceFactory.MAPNIK)
-        binding.map.setMultiTouchControls(true)
-        binding.map.zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
-        binding.map.controller.setZoom(11.0)
-        binding.map.controller.setCenter(OsmPoint(-6.2088, 106.8456)) // awal: Jakarta
+        binding.map.mapboxMap.setCamera(kamera(Point.fromLngLat(106.8456, -6.2088), 10.0)) // awal: Jakarta
+        binding.map.mapboxMap.loadStyle(Style.MAPBOX_STREETS)
+        binding.map.scalebar.enabled = false
+        binding.map.compass.enabled = false
+
+        pinManager = binding.map.annotations.createPointAnnotationManager()
+        pinManager.iconAllowOverlap = true
+        pinManager.addClickListener(OnPointAnnotationClickListener { pin ->
+            urutanPin[pin.id]?.let {
+                binding.rvBengkel.smoothScrollToPosition(it)
+                fokus(it)
+            }
+            true
+        })
+
+        // Logo dan atribusi Mapbox wajib terlihat: angkat ke atas panel kartu
+        binding.panelBawah.addOnLayoutChangeListener { panel, _, _, _, _, _, _, _, _ ->
+            val dariBawah = (binding.map.height - panel.top + dp(4)).coerceAtLeast(0).toFloat()
+            binding.map.logo.updateSettings { marginBottom = dariBawah }
+            binding.map.attribution.updateSettings { marginBottom = dariBawah }
+        }
+    }
+
+    private fun dp(nilai: Int) = (nilai * resources.displayMetrics.density).toInt()
+
+    private fun kamera(titik: Point, zoom: Double) =
+        CameraOptions.Builder().center(titik).zoom(zoom).build()
+
+    private fun geserKe(kamera: CameraOptions) =
+        binding.map.mapboxMap.easeTo(kamera, MapAnimationOptions.mapAnimationOptions { duration(600) })
+
+    /** Atur kamera supaya semua titik terlihat di area peta yang tidak tertutup bar dan kartu. */
+    private fun tampilkanSemua(titik: List<Point>) {
+        binding.map.post {
+            val atas = binding.barAtas.bottom + dp(48)
+            val bawah = (binding.map.height - binding.panelBawah.top).coerceAtLeast(0) + dp(24)
+            val sisi = dp(48)
+            geserKe(
+                binding.map.mapboxMap.cameraForCoordinates(
+                    titik,
+                    CameraOptions.Builder().build(),
+                    EdgeInsets(atas.toDouble(), sisi.toDouble(), bawah.toDouble(), sisi.toDouble()),
+                    15.0,
+                    null
+                )
+            )
+        }
     }
 
     private fun siapkanKartu() {
@@ -230,14 +286,14 @@ class BengkelActivityCustomer : AppCompatActivity() {
      */
     private fun zoomKeSekitarSaya() {
         val l = lokasiSaya ?: return
-        val saya = OsmPoint(l.latitude, l.longitude)
+        val saya = Point.fromLngLat(l.longitude, l.latitude)
 
         val dLat = RADIUS_MIN_M / 111_320.0
         val dLng = RADIUS_MIN_M / (111_320.0 * cos(Math.toRadians(l.latitude)))
         val titik = mutableListOf(
             saya,
-            OsmPoint(l.latitude + dLat, l.longitude + dLng),
-            OsmPoint(l.latitude - dLat, l.longitude - dLng)
+            Point.fromLngLat(l.longitude + dLng, l.latitude + dLat),
+            Point.fromLngLat(l.longitude - dLng, l.latitude - dLat)
         )
 
         val berjarak = tampil.map { it to Jarak.meter(l.latitude, l.longitude, it.lat, it.lng).toDouble() }
@@ -248,70 +304,51 @@ class BengkelActivityCustomer : AppCompatActivity() {
             terdekat != null && terdekat.second <= RADIUS_MAKS_M -> listOf(terdekat)
             else -> emptyList()
         }
-        dipakai.forEach { titik += OsmPoint(it.first.lat, it.first.lng) }
+        dipakai.forEach { titik += Point.fromLngLat(it.first.lng, it.first.lat) }
 
         if (dipakai.isEmpty()) {
-            binding.map.controller.setZoom(14.0)
-            binding.map.controller.animateTo(saya)
+            geserKe(kamera(saya, 13.0))
             return
         }
-
-        val kotak = BoundingBox.fromGeoPoints(titik)
-        val tinggi = kotak.latNorth - kotak.latSouth
-        val diperluas = BoundingBox(
-            (kotak.latNorth + tinggi * 0.10).coerceAtMost(85.0),
-            kotak.lonEast,
-            (kotak.latSouth - tinggi * 0.55).coerceAtLeast(-85.0),
-            kotak.lonWest
-        )
-        binding.map.post { binding.map.zoomToBoundingBox(diperluas, true, 80) }
+        tampilkanSemua(titik)
     }
 
     private fun gambarMarker() {
-        val peta = binding.map
-        peta.overlays.clear()
+        pinManager.deleteAll()
+        urutanPin.clear()
 
-        val pin = ContextCompat.getDrawable(this, R.drawable.ic_pin_custom)
+        val pin = ContextCompat.getDrawable(this, R.drawable.ic_pin_custom)!!.toBitmap()
         tampil.forEachIndexed { i, b ->
-            peta.overlays.add(Marker(peta).apply {
-                position = OsmPoint(b.lat, b.lng)
-                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-                icon = pin
-                title = b.nama
-                setOnMarkerClickListener { _, _ ->
-                    binding.rvBengkel.smoothScrollToPosition(i)
-                    fokus(i)
-                    true
-                }
-            })
+            val anotasi = pinManager.create(
+                PointAnnotationOptions()
+                    .withPoint(Point.fromLngLat(b.lng, b.lat))
+                    .withIconImage(pin)
+                    .withIconAnchor(IconAnchor.BOTTOM)
+            )
+            urutanPin[anotasi.id] = i
         }
 
         lokasiSaya?.let { l ->
-            peta.overlays.add(Marker(peta).apply {
-                position = OsmPoint(l.latitude, l.longitude)
-                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-                icon = ContextCompat.getDrawable(this@BengkelActivityCustomer, R.drawable.ic_map_dot)
-                setOnMarkerClickListener { _, _ -> true }
-            })
+            pinManager.create(
+                PointAnnotationOptions()
+                    .withPoint(Point.fromLngLat(l.longitude, l.latitude))
+                    .withIconImage(ContextCompat.getDrawable(this, R.drawable.ic_map_dot)!!.toBitmap())
+            )
         }
-        peta.invalidate()
     }
 
     private fun fokus(index: Int) {
         val b = tampil.getOrNull(index) ?: return
-        binding.map.controller.animateTo(OsmPoint(b.lat, b.lng))
+        geserKe(CameraOptions.Builder().center(Point.fromLngLat(b.lng, b.lat)).build())
     }
 
     private fun fitPeta(list: List<Bengkel>) {
-        val titik = list.map { OsmPoint(it.lat, it.lng) }
+        val titik = list.map { Point.fromLngLat(it.lng, it.lat) }
         if (titik.size == 1) {
-            binding.map.controller.setZoom(15.0)
-            binding.map.controller.setCenter(titik[0])
+            binding.map.mapboxMap.setCamera(kamera(titik[0], 14.0))
             return
         }
-        binding.map.post {
-            binding.map.zoomToBoundingBox(BoundingBox.fromGeoPoints(titik), true, 120)
-        }
+        tampilkanSemua(titik)
     }
 
     private fun cariLokasiSaya(pusatkan: Boolean) {
@@ -343,7 +380,6 @@ class BengkelActivityCustomer : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        binding.map.onResume()
         if (LokasiHelper.punyaIzin(this)) {
             mulaiPantauLokasi()
         }
@@ -351,14 +387,12 @@ class BengkelActivityCustomer : AppCompatActivity() {
 
     override fun onPause() {
         hentikanPantauLokasi()
-        binding.map.onPause()
         super.onPause()
     }
 
     override fun onDestroy() {
         hentikanPantauLokasi()
         listener?.remove()
-        binding.map.onDetach()
         super.onDestroy()
     }
 

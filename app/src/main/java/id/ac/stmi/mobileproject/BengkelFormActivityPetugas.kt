@@ -17,13 +17,14 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.GeoPoint
 import id.ac.stmi.mobileproject.databinding.ActivityBengkelFormPetugasBinding
-import org.osmdroid.events.MapListener
-import org.osmdroid.events.ScrollEvent
-import org.osmdroid.events.ZoomEvent
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
-import org.osmdroid.views.CustomZoomButtonsController
+import com.mapbox.geojson.Point
+import com.mapbox.maps.CameraOptions
+import com.mapbox.maps.Style
+import com.mapbox.maps.plugin.animation.MapAnimationOptions
+import com.mapbox.maps.plugin.animation.easeTo
+import com.mapbox.maps.plugin.compass.compass
+import com.mapbox.maps.plugin.scalebar.scalebar
 import java.util.Locale
-import org.osmdroid.util.GeoPoint as OsmPoint
 
 /**
  * Tambah / edit bengkel (petugas).
@@ -39,7 +40,7 @@ class BengkelFormActivityPetugas : AppCompatActivity() {
     companion object {
         const val EXTRA_ID = "bengkel_id"
 
-        /** Jeda setelah pin berhenti digeser sebelum alamat dicari (menjaga batas Nominatim). */
+        /** Jeda setelah pin berhenti digeser sebelum alamat dicari (menghemat permintaan ke Mapbox). */
         private const val JEDA_CARI_MS = 900L
 
         /** Pin yang bergeser kurang dari ini dianggap tidak berpindah (tidak cari ulang). */
@@ -71,7 +72,6 @@ class BengkelFormActivityPetugas : AppCompatActivity() {
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        OsmSetup.init(this) // harus sebelum MapView di-inflate
         enableEdgeToEdge()
         binding = ActivityBengkelFormPetugasBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -88,11 +88,12 @@ class BengkelFormActivityPetugas : AppCompatActivity() {
         binding.btnBack.setOnClickListener { finish() }
 
         // ---- Peta ----
-        binding.map.setTileSource(TileSourceFactory.MAPNIK)
-        binding.map.setMultiTouchControls(true)
-        binding.map.zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
-        binding.map.controller.setZoom(11.0)
-        binding.map.controller.setCenter(OsmPoint(-6.2088, 106.8456)) // awal: Jakarta
+        binding.map.mapboxMap.setCamera(
+            CameraOptions.Builder().center(Point.fromLngLat(106.8456, -6.2088)).zoom(10.0).build() // awal: Jakarta
+        )
+        binding.map.mapboxMap.loadStyle(Style.MAPBOX_STREETS)
+        binding.map.scalebar.enabled = false
+        binding.map.compass.enabled = false
 
         // Peta berada di dalam ScrollView: cegah ScrollView mencuri gestur geser peta
         binding.map.setOnTouchListener { v, ev ->
@@ -104,15 +105,10 @@ class BengkelFormActivityPetugas : AppCompatActivity() {
             }
             false
         }
-        binding.map.addMapListener(object : MapListener {
-            override fun onScroll(event: ScrollEvent?): Boolean {
-                tampilkanKoordinat()
-                jadwalkanCariAlamat()
-                return false
-            }
-
-            override fun onZoom(event: ZoomEvent?): Boolean = false
-        })
+        binding.map.mapboxMap.subscribeCameraChanged {
+            tampilkanKoordinat()
+            jadwalkanCariAlamat()
+        }
         tampilkanKoordinat()
 
         // Petugas mengetik sendiri -> alamat tidak ditimpa otomatis lagi
@@ -169,8 +165,10 @@ class BengkelFormActivityPetugas : AppCompatActivity() {
     }
 
     private fun pindahKe(lat: Double, lng: Double) {
-        binding.map.controller.setZoom(17.0)
-        binding.map.controller.animateTo(OsmPoint(lat, lng))
+        binding.map.mapboxMap.easeTo(
+            CameraOptions.Builder().center(Point.fromLngLat(lng, lat)).zoom(16.0).build(),
+            MapAnimationOptions.mapAnimationOptions { duration(600) }
+        )
     }
 
     private fun gunakanLokasiSaya() {
@@ -187,9 +185,9 @@ class BengkelFormActivityPetugas : AppCompatActivity() {
     }
 
     private fun tampilkanKoordinat() {
-        val c = binding.map.mapCenter
+        val c = binding.map.mapboxMap.cameraState.center
         binding.tvKoordinat.text =
-            String.format(Locale.US, "Lat %.6f, Lng %.6f", c.latitude, c.longitude)
+            String.format(Locale.US, "Lat %.6f, Lng %.6f", c.latitude(), c.longitude())
     }
 
     // ------------------------------------------------------------------
@@ -210,9 +208,9 @@ class BengkelFormActivityPetugas : AppCompatActivity() {
      *              timpa kolom alamat walau sebelumnya diketik manual.
      */
     private fun cariAlamat(paksa: Boolean) {
-        val c = binding.map.mapCenter
-        val lat = c.latitude
-        val lng = c.longitude
+        val c = binding.map.mapboxMap.cameraState.center
+        val lat = c.latitude()
+        val lng = c.longitude()
 
         if (!paksa) {
             val terakhir = titikCariTerakhir
@@ -276,13 +274,13 @@ class BengkelFormActivityPetugas : AppCompatActivity() {
             return
         }
 
-        val c = binding.map.mapCenter
+        val c = binding.map.mapboxMap.cameraState.center
         val data = hashMapOf<String, Any>(
             "nama" to nama,
             "alamat" to alamat,
             "telepon" to binding.etTelepon.text?.toString()?.trim().orEmpty(),
             "jamOperasional" to binding.etJam.text?.toString()?.trim().orEmpty(),
-            "lokasi" to GeoPoint(c.latitude, c.longitude),
+            "lokasi" to GeoPoint(c.latitude(), c.longitude()),
             "aktif" to binding.swAktif.isChecked
         )
 
@@ -307,20 +305,9 @@ class BengkelFormActivityPetugas : AppCompatActivity() {
             }
     }
 
-    override fun onResume() {
-        super.onResume()
-        binding.map.onResume()
-    }
-
-    override fun onPause() {
-        binding.map.onPause()
-        super.onPause()
-    }
-
     override fun onDestroy() {
         jadwalCari?.let { handler.removeCallbacks(it) }
         idPermintaan++ // batalkan hasil pencarian alamat yang masih berjalan
-        binding.map.onDetach()
         super.onDestroy()
     }
 

@@ -49,7 +49,7 @@ dependencies {
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.legacy.support.v4)
     implementation(libs.material)
-    implementation("org.osmdroid:osmdroid-android:6.1.18")
+    implementation("com.mapbox.maps:android-ndk27:11.37.1")
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)

@@ -10,10 +10,8 @@ import java.util.Locale
 import java.util.concurrent.Executors
 
 /**
- * Reverse geocoding: koordinat -> alamat, lewat Nominatim (OpenStreetMap).
- * Gratis tanpa API key. Kebijakan Nominatim: maksimal 1 permintaan/detik dan wajib
- * User-Agent yang mengidentifikasi aplikasi. Cocok untuk pemakaian ringan seperti
- * input lokasi bengkel oleh petugas; untuk trafik besar pakai layanan berbayar.
+ * Reverse geocoding: koordinat -> alamat, lewat Mapbox Geocoding API v6.
+ * Memakai token publik yang sama dengan peta (res/values/mapbox_access_token.xml).
  *
  * Network berjalan di thread latar; callback selalu dipanggil di thread utama.
  */
@@ -29,68 +27,42 @@ object AlamatHelper {
         onHasil: (String) -> Unit,
         onGagal: () -> Unit
     ) {
-        val userAgent = "${ctx.applicationContext.packageName}/1.0"
+        val token = ctx.getString(R.string.mapbox_access_token)
         executor.execute {
-            val hasil = runCatching { ambil(lat, lng, userAgent) }.getOrNull()
+            val hasil = runCatching { ambil(lat, lng, token) }.getOrNull()
             main.post {
                 if (hasil.isNullOrBlank()) onGagal() else onHasil(hasil)
             }
         }
     }
 
-    private fun ambil(lat: Double, lng: Double, userAgent: String): String? {
+    private fun ambil(lat: Double, lng: Double, token: String): String? {
         val url = URL(
             String.format(
                 Locale.US,
-                "https://nominatim.openstreetmap.org/reverse" +
-                        "?format=jsonv2&lat=%.6f&lon=%.6f&zoom=18&addressdetails=1&accept-language=id",
-                lat, lng
+                "https://api.mapbox.com/search/geocode/v6/reverse" +
+                        "?longitude=%.6f&latitude=%.6f&language=id&access_token=%s",
+                lng, lat, token
             )
         )
         val conn = url.openConnection() as HttpURLConnection
         try {
             conn.connectTimeout = 8000
             conn.readTimeout = 8000
-            conn.setRequestProperty("User-Agent", userAgent)
-            conn.setRequestProperty("Accept-Language", "id")
             if (conn.responseCode != HttpURLConnection.HTTP_OK) return null
             val body = conn.inputStream.bufferedReader().use { it.readText() }
-            return susunAlamat(JSONObject(body))
+            // Fitur pertama adalah yang paling rinci
+            val properti = JSONObject(body).optJSONArray("features")
+                ?.optJSONObject(0)?.optJSONObject("properties") ?: return null
+            return properti.optString("full_address")
+                .ifBlank {
+                    listOf(properti.optString("name"), properti.optString("place_formatted"))
+                        .filter { it.isNotBlank() }.joinToString(", ")
+                }
+                .removeSuffix(", Indonesia")
+                .takeIf { it.isNotBlank() }
         } finally {
             conn.disconnect()
         }
-    }
-
-    /** Susun alamat gaya Indonesia: jalan + no, kelurahan, kecamatan, kota, provinsi, kode pos. */
-    private fun susunAlamat(json: JSONObject): String? {
-        if (json.has("error")) return null
-
-        val a = json.optJSONObject("address")
-        if (a != null) {
-            fun ambil(vararg kunci: String): String? =
-                kunci.firstNotNullOfOrNull { k -> a.optString(k).takeIf { it.isNotBlank() } }
-
-            val jalan = listOfNotNull(
-                ambil("road", "pedestrian", "footway"),
-                ambil("house_number")?.let { "No. $it" }
-            ).joinToString(" ").ifBlank { null }
-
-            val bagian = listOfNotNull(
-                jalan,
-                ambil("neighbourhood", "quarter", "hamlet", "village"),
-                ambil("suburb"),
-                ambil("city_district", "district"),
-                ambil("city", "town", "municipality", "regency", "county"),
-                ambil("state"),
-                ambil("postcode")
-            ).distinct()
-
-            if (bagian.isNotEmpty()) return bagian.joinToString(", ")
-        }
-
-        // Cadangan: teks lengkap dari Nominatim tanpa nama negara
-        return json.optString("display_name")
-            .removeSuffix(", Indonesia")
-            .takeIf { it.isNotBlank() }
     }
 }
