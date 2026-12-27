@@ -29,6 +29,7 @@ object BookingNotificationSync {
     fun start(activity: Activity) {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
         val db = FirebaseFirestore.getInstance()
+        PushHelper.daftarkan(activity.applicationContext)
 
         activity.observeWhileStarted {
             db.collection(BookingRepository.COLLECTION)

@@ -105,6 +105,7 @@ fun Activity.confirmLogout() {
 }
 
 private fun Activity.performLogout() {
+    PushHelper.lepaskan()
     FirebaseAuth.getInstance().signOut()
     val intent = Intent(this, LoginActivity::class.java).apply {
         // Bersihkan back stack supaya tombol Back tidak kembali ke Home

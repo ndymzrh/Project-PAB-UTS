@@ -49,6 +49,7 @@ class HomeActivityPetugas : AppCompatActivity() {
             return
         }
 
+        PushHelper.mintaIzin(this)
         setupTopBar(showNotificationDot = false)
         setupClicks()
         loadStaff(uid)

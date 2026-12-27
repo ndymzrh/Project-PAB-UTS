@@ -304,7 +304,10 @@ object BookingRepository {
 
             tx.update(bookingRef, updates)
             null
-        }.addOnSuccessListener { onSuccess() }
+        }.addOnSuccessListener {
+                PushHelper.kirimStatus(bookingId)
+                onSuccess()
+            }
             .addOnFailureListener(onError)
     }
 
@@ -465,7 +468,10 @@ object BookingRepository {
                 )
             }
             null
-        }.addOnSuccessListener { onSuccess(bookingId) }
+        }.addOnSuccessListener {
+                PushHelper.kirimBookingBaru(bookingId)
+                onSuccess(bookingId)
+            }
             .addOnFailureListener(onError)
     }
 

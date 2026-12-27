@@ -208,6 +208,7 @@ object PromoStore {
                     ref.set(data)
                         .addOnSuccessListener {
                             Log.d("PromoStore", "Promo berhasil disimpan: $kodePromo")
+                            PushHelper.kirimPromo(kodePromo)
                             onDone(Hasil.SUKSES, null)
                         }
                         .addOnFailureListener { error ->

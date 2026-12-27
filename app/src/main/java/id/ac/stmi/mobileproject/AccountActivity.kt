@@ -299,6 +299,7 @@ class AccountActivity : AppCompatActivity() {
             .setMessage(R.string.konfirmasi_keluar_msg)
             .setNegativeButton(R.string.batal, null)
             .setPositiveButton(R.string.ya_keluar) { _, _ ->
+                PushHelper.lepaskan()
                 auth.signOut()
                 goToLogin()
             }

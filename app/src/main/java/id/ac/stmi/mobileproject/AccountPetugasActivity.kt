@@ -245,6 +245,7 @@ class AccountPetugasActivity : AppCompatActivity() {
             .setTitle("Keluar Akun")
             .setMessage("Apakah Anda yakin ingin keluar dari aplikasi?")
             .setPositiveButton("Ya, Keluar") { _, _ ->
+                PushHelper.lepaskan()
                 auth.signOut()
                 keLogin()
             }

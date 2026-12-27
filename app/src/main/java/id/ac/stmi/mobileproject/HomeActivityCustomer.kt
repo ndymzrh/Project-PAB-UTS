@@ -55,6 +55,8 @@ class HomeActivityCustomer : AppCompatActivity() {
             insets
         }
 
+        PushHelper.mintaIzin(this)
+
         val notifBadge = setupTopBar(
             showNotificationDot = true,
             onLogout = {
