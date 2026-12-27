@@ -188,6 +188,9 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".KelolaTeknisiActivity"
+            android:exported="false" />
+        <activity
             android:name=".LaporanPendapatanActivity"
             android:theme="@style/Theme.MobileProject.HeaderGelap"
             android:exported="false"

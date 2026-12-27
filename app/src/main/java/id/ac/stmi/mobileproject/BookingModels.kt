@@ -77,7 +77,9 @@ data class BookingRecord(
     val createdAt: Timestamp?,
     val updatedAt: Timestamp?,
     val completedAt: Timestamp?,
-    val pointsAwardedAt: Timestamp?
+    val pointsAwardedAt: Timestamp?,
+    val technicianId: String = "",
+    val technicianName: String = ""
 ) {
     val serviceNames: String
         get() = services.joinToString(", ") { it.name }
@@ -175,7 +177,8 @@ object BookingRepository {
         bookingId: String,
         status: BookingStatus,
         onSuccess: () -> Unit,
-        onError: (Exception) -> Unit
+        onError: (Exception) -> Unit,
+        teknisi: Teknisi? = null
     ) {
         val bookingRef = db.collection(COLLECTION).document(bookingId)
 
@@ -196,6 +199,13 @@ object BookingRepository {
                     "Booking sudah ${statusLamaEnum.label.lowercase()}, status tidak bisa diubah lagi."
                 )
             }
+            // Servis tidak boleh dimulai tanpa teknisi
+            if (status == BookingStatus.SEDANG_DISERVIS && teknisi == null &&
+                booking.getString("technicianId").isNullOrBlank()
+            ) {
+                throw IllegalStateException("Pilih teknisi dulu sebelum servis dimulai.")
+            }
+
             val kembalikanVoucher =
                 (status == BookingStatus.DIBATALKAN || status == BookingStatus.DITOLAK) &&
                         !voucherId.isNullOrBlank() &&
@@ -224,6 +234,11 @@ object BookingRepository {
                 "status" to status.name,
                 "updatedAt" to FieldValue.serverTimestamp()
             )
+
+            if (teknisi != null) {
+                updates["technicianId"] = teknisi.id
+                updates["technicianName"] = teknisi.nama
+            }
 
             // Catat petugas/admin yang menangani booking (dipakai untuk "Total Servis Ditangani").
             // - Saat SELESAI: petugas yang menyelesaikan dicatat sebagai penangani.
@@ -520,7 +535,9 @@ object BookingRepository {
             createdAt = getTimestamp("createdAt"),
             updatedAt = getTimestamp("updatedAt"),
             completedAt = getTimestamp("completedAt"),
-            pointsAwardedAt = getTimestamp("pointsAwardedAt")
+            pointsAwardedAt = getTimestamp("pointsAwardedAt"),
+            technicianId = getString("technicianId").orEmpty(),
+            technicianName = getString("technicianName").orEmpty()
         )
     }
 

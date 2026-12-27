@@ -25,7 +25,7 @@ class HomeActivityPetugas : AppCompatActivity() {
     private val db by lazy { FirebaseFirestore.getInstance() }
     private var bookingListener: ListenerRegistration? = null
     private val bookingAdapter by lazy {
-        BookingPetugasAdapter(allowStatusUpdate = false) { _, _ -> }
+        BookingPetugasAdapter(allowStatusUpdate = false) { _, _, _ -> }
     }
     private val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
 
@@ -136,7 +136,9 @@ class HomeActivityPetugas : AppCompatActivity() {
         // Menu cepat
         binding.menuBooking.setOnClickListener { startActivity(Intent(this, BookingPetugasActivity::class.java)) }
         binding.menuServis.setOnClickListener { startActivity(Intent(this, KelolaServisActivity::class.java)) }
-        binding.menuTeknisi.setOnClickListener { toast("Kelola teknisi") }
+        binding.menuTeknisi.setOnClickListener {
+            startActivity(Intent(this, KelolaTeknisiActivity::class.java))
+        }
         binding.menuPelanggan.setOnClickListener {
             startActivity(Intent(this, PetugasPelangganActivity::class.java))
         }

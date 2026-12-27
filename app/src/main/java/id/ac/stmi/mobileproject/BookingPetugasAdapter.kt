@@ -12,8 +12,12 @@ import id.ac.stmi.mobileproject.databinding.ItemBookingPetugasBinding
 
 class BookingPetugasAdapter(
     var allowStatusUpdate: Boolean,
-    private val onUpdateStatus: (BookingRecord, BookingStatus) -> Unit
+    private val onUpdateStatus: (BookingRecord, BookingStatus, Teknisi?) -> Unit
 ) : ListAdapter<BookingRecord, BookingPetugasAdapter.ViewHolder>(Diff) {
+
+    /** Diisi activity; dipakai untuk menyusun pilihan teknisi yang sedang kosong. */
+    var teknisi: List<Teknisi> = emptyList()
+    var semuaBooking: List<BookingRecord> = emptyList()
 
     class ViewHolder(val binding: ItemBookingPetugasBinding) : RecyclerView.ViewHolder(binding.root)
 
@@ -60,6 +64,9 @@ class BookingPetugasAdapter(
             val bisaUbah = allowStatusUpdate && !booking.status.isFinal
             statusLayout.isVisible = bisaUbah
             btnUpdateStatus.isVisible = bisaUbah
+            teknisiLayout.isVisible = bisaUbah
+            tvTeknisi.isVisible = booking.technicianName.isNotBlank()
+            tvTeknisi.text = "Teknisi: ${booking.technicianName}"
             if (bisaUbah) {
                 val statuses = BookingStatus.values()
                 val labels = statuses.map { it.label }
@@ -76,8 +83,20 @@ class BookingPetugasAdapter(
                 statusInput.setOnItemClickListener { _, _, selectedPosition, _ ->
                     selectedStatus = statuses[selectedPosition]
                 }
+                val pilihan = TeknisiRepository.tersediaUntuk(booking, teknisi, semuaBooking)
+                var selectedTeknisi = pilihan.firstOrNull { it.id == booking.technicianId }
+                teknisiInput.setAdapter(
+                    ArrayAdapter(root.context, R.layout.item_dropdown, pilihan.map { it.nama })
+                )
+                teknisiInput.setDropDownBackgroundResource(R.drawable.bg_dropdown_popup)
+                teknisiInput.setText(selectedTeknisi?.nama.orEmpty(), false)
+                teknisiLayout.helperText =
+                    if (pilihan.isEmpty()) "Tidak ada teknisi tersedia di bengkel ini" else null
+                teknisiInput.setOnItemClickListener { _, _, posisi, _ ->
+                    selectedTeknisi = pilihan.getOrNull(posisi)
+                }
                 btnUpdateStatus.setOnClickListener {
-                    onUpdateStatus(booking, selectedStatus)
+                    onUpdateStatus(booking, selectedStatus, selectedTeknisi)
                 }
             } else {
                 statusInput.setOnItemClickListener(null)

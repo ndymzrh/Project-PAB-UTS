@@ -88,7 +88,8 @@ class BookingSuccessActivity : AppCompatActivity() {
         tvBookingId.text = booking.id
         tvVehicle.text = "${booking.vehicleName} • ${booking.plateNumber}"
         tvServices.text = booking.serviceNames
-        tvWorkshop.text = booking.workshopName
+        tvWorkshop.text = if (booking.technicianName.isBlank()) booking.workshopName
+        else "${booking.workshopName}\nTeknisi: ${booking.technicianName}"
         tvSchedule.text = booking.scheduleText
         tvTotal.text = booking.totalPriceText
 

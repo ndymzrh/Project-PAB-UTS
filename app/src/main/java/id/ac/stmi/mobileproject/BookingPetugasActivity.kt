@@ -32,6 +32,7 @@ class BookingPetugasActivity : AppCompatActivity() {
     private lateinit var binding: ActivityBookingPetugasBinding
     private val auth by lazy { FirebaseAuth.getInstance() }
     private var listener: ListenerRegistration? = null
+    private var teknisiListener: ListenerRegistration? = null
     private lateinit var adapter: BookingPetugasAdapter
     private val updatingIds = mutableSetOf<String>()
     private var semua: List<BookingRecord> = emptyList()
@@ -62,7 +63,7 @@ class BookingPetugasActivity : AppCompatActivity() {
 
         adapter = BookingPetugasAdapter(
             allowStatusUpdate = true,
-            onUpdateStatus = { booking, status -> mintaUbahStatus(booking, status) }
+            onUpdateStatus = { booking, status, teknisi -> mintaUbahStatus(booking, status, teknisi) }
         )
         binding.rvBookings.layoutManager = LinearLayoutManager(this)
         binding.rvBookings.adapter = adapter
@@ -99,11 +100,20 @@ class BookingPetugasActivity : AppCompatActivity() {
                 adapter.notifyDataSetChanged() // Muat ulang tampilan
             }
         listenBookings()
+        teknisiListener = TeknisiRepository.listen(
+            onResult = {
+                adapter.teknisi = it
+                adapter.notifyDataSetChanged()
+            },
+            onError = { toast("Gagal memuat teknisi: ${it.message}") }
+        )
     }
 
     override fun onStop() {
         listener?.remove()
         listener = null
+        teknisiListener?.remove()
+        teknisiListener = null
         super.onStop()
     }
 
@@ -113,6 +123,8 @@ class BookingPetugasActivity : AppCompatActivity() {
         listener = BookingRepository.listenAllBookings(
             onResult = { bookings ->
                 semua = bookings
+                adapter.semuaBooking = bookings
+                adapter.notifyDataSetChanged() // pilihan teknisi ikut berubah
                 binding.progress.isVisible = false
                 tampilkan()
             },
@@ -218,10 +230,19 @@ class BookingPetugasActivity : AppCompatActivity() {
     }
 
     /** Status yang tidak bisa dibatalkan (selesai/ditolak/dibatalkan) dikonfirmasi dulu. */
-    private fun mintaUbahStatus(booking: BookingRecord, status: BookingStatus) {
-        if (booking.status == status) {
+    private fun mintaUbahStatus(booking: BookingRecord, status: BookingStatus, teknisi: Teknisi?) {
+        val gantiTeknisi = teknisi != null && teknisi.id != booking.technicianId
+        if (booking.status == status && !gantiTeknisi) {
             toast("Status booking belum berubah")
             return
+        }
+        if (status == BookingStatus.SEDANG_DISERVIS && teknisi == null) {
+            toast("Pilih teknisi dulu")
+            return
+        }
+        // Booking yang ditolak/dibatalkan tidak perlu dicatat teknisinya
+        val ditugaskan = teknisi.takeUnless {
+            status == BookingStatus.DITOLAK || status == BookingStatus.DIBATALKAN
         }
         val nama = booking.customerName.ifBlank { "customer" }
         val konfirmasi: Pair<String, String>? = when (status) {
@@ -236,24 +257,25 @@ class BookingPetugasActivity : AppCompatActivity() {
         }
 
         if (konfirmasi == null) {
-            ubahStatus(booking, status)
+            ubahStatus(booking, status, ditugaskan)
         } else {
             AlertDialog.Builder(this)
                 .setTitle(konfirmasi.first)
                 .setMessage(konfirmasi.second)
-                .setPositiveButton("Ya") { _, _ -> ubahStatus(booking, status) }
+                .setPositiveButton("Ya") { _, _ -> ubahStatus(booking, status, ditugaskan) }
                 .setNegativeButton("Batal") { _, _ -> tampilkan() } // kembalikan pilihan dropdown
                 .show()
         }
     }
 
-    private fun ubahStatus(booking: BookingRecord, status: BookingStatus) {
+    private fun ubahStatus(booking: BookingRecord, status: BookingStatus, teknisi: Teknisi?) {
         if (!updatingIds.add(booking.id)) return
 
         binding.progress.isVisible = true
         BookingRepository.updateStatus(
             bookingId = booking.id,
             status = status,
+            teknisi = teknisi,
             onSuccess = {
                 updatingIds.remove(booking.id)
                 binding.progress.isVisible = false

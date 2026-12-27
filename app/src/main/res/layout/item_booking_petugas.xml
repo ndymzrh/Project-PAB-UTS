@@ -108,6 +108,15 @@
             android:textColor="@color/bk_text_secondary"
             android:textSize="13sp" />
 
+        <TextView
+            android:id="@+id/tvTeknisi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/bk_primary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
         <com.google.android.material.progressindicator.LinearProgressIndicator
             android:id="@+id/progressStatus"
             android:layout_width="match_parent"
@@ -165,6 +174,31 @@
                 android:inputType="none"
                 android:lineSpacingExtra="2dp"
                 android:maxLines="2"
+                android:paddingStart="12dp"
+                android:paddingTop="16dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="16dp"
+                android:textSize="15sp" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/teknisiLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="Teknisi"
+            app:boxBackgroundMode="outline"
+            app:boxCornerRadiusBottomEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusTopStart="12dp"
+            app:endIconMode="dropdown_menu">
+
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                android:id="@+id/teknisiInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="none"
                 android:paddingStart="12dp"
                 android:paddingTop="16dp"
                 android:paddingEnd="12dp"

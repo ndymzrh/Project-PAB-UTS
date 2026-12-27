@@ -28,7 +28,10 @@ class ServisPetugasAdapter(
             .joinToString(" - ")
         tvLayanan.text = booking.serviceNames
         tvJadwal.text = booking.scheduleText
-        tvPelanggan.text = booking.customerName.ifBlank { "Customer" }
+        tvPelanggan.text = listOf(
+            booking.customerName.ifBlank { "Customer" },
+            booking.technicianName.takeIf { it.isNotBlank() }?.let { "Teknisi: $it" }.orEmpty()
+        ).filter { it.isNotEmpty() }.joinToString(" • ")
 
         val aksi = when (booking.status) {
             BookingStatus.DIKONFIRMASI -> "Mulai Servis"

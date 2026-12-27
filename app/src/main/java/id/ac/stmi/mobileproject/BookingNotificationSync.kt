@@ -58,7 +58,9 @@ object BookingNotificationSync {
         val jadwal = doc.getString("bookingDate").orEmpty() + ", " + doc.getString("bookingTime").orEmpty()
         val poin = (doc.get("awardedPoints") as? Number)?.toLong() ?: 0L
 
-        val isi = isiNotifikasi(status, doc.id, kendaraan, jadwal, poin) ?: return
+        val isi = isiNotifikasi(
+            status, doc.id, kendaraan, jadwal, poin, doc.getString("technicianName").orEmpty()
+        ) ?: return
 
         // ID tetap per booking+status => satu status hanya pernah menghasilkan satu notifikasi
         val ref = db.collection("users").document(uid)
@@ -81,7 +83,7 @@ object BookingNotificationSync {
 
     /** judul, isi, kategori, aksi. null = tidak perlu notifikasi. */
     private fun isiNotifikasi(
-        status: BookingStatus, bookingId: String, kendaraan: String, jadwal: String, poin: Long
+        status: BookingStatus, bookingId: String, kendaraan: String, jadwal: String, poin: Long, teknisi: String
     ): Map<String, Any>? {
         fun n(judul: String, isi: String, kategori: String, aksiLabel: String, aksiTarget: String) =
             mapOf<String, Any>(
@@ -99,7 +101,7 @@ object BookingNotificationSync {
             )
             BookingStatus.SEDANG_DISERVIS -> n(
                 "Mobil Sedang Dikerjakan (Servis Berjalan)",
-                "$kendaraan sedang dalam proses pengerjaan oleh teknisi kami.",
+                "$kendaraan sedang dalam proses pengerjaan oleh teknisi ${teknisi.ifBlank { "kami" }}.",
                 "status_servis", "Lihat Status Servis →", "status_servis"
             )
             BookingStatus.SELESAI -> n(

@@ -31,6 +31,8 @@ class KelolaServisActivity : AppCompatActivity() {
     private lateinit var binding: ActivityKelolaServisBinding
     private val auth by lazy { FirebaseAuth.getInstance() }
     private var listener: ListenerRegistration? = null
+    private var teknisiListener: ListenerRegistration? = null
+    private var teknisi: List<Teknisi> = emptyList()
     private val updatingIds = mutableSetOf<String>()
     private val adapter = ServisPetugasAdapter(updatingIds) { aksi(it) }
     private val listEntrance by lazy { ListEntrance(binding.rvServis) }
@@ -94,11 +96,17 @@ class KelolaServisActivity : AppCompatActivity() {
                 adapter.notifyDataSetChanged()
             }
         listenBookings()
+        teknisiListener = TeknisiRepository.listen(
+            onResult = { teknisi = it },
+            onError = { toast("Gagal memuat teknisi: ${it.message}") }
+        )
     }
 
     override fun onStop() {
         listener?.remove()
         listener = null
+        teknisiListener?.remove()
+        teknisiListener = null
         super.onStop()
     }
 
@@ -186,10 +194,36 @@ class KelolaServisActivity : AppCompatActivity() {
 
     private fun aksi(booking: BookingRecord) {
         when (booking.status) {
-            BookingStatus.DIKONFIRMASI -> ubahStatus(booking, BookingStatus.SEDANG_DISERVIS)
+            BookingStatus.DIKONFIRMASI -> mintaTeknisi(booking)
             BookingStatus.SEDANG_DISERVIS -> mintaSelesaikan(booking)
             else -> Unit
         }
+    }
+
+    /** Servis baru bisa dimulai setelah memilih teknisi yang sedang kosong di bengkel itu. */
+    private fun mintaTeknisi(booking: BookingRecord) {
+        if (dialog?.isShowing == true) return
+        val pilihan = TeknisiRepository.tersediaUntuk(booking, teknisi, semua)
+        if (pilihan.isEmpty()) {
+            dialog = AlertDialog.Builder(this)
+                .setTitle("Tidak ada teknisi tersedia")
+                .setMessage("Semua teknisi di ${booking.workshopName} sedang bertugas atau belum didaftarkan.")
+                .setPositiveButton("Kelola Teknisi") { _, _ ->
+                    startActivity(Intent(this, KelolaTeknisiActivity::class.java))
+                }
+                .setNegativeButton("Tutup", null)
+                .show()
+            return
+        }
+        var posisi = pilihan.indexOfFirst { it.id == booking.technicianId }.coerceAtLeast(0)
+        dialog = AlertDialog.Builder(this)
+            .setTitle("Pilih teknisi")
+            .setSingleChoiceItems(pilihan.map { it.nama }.toTypedArray(), posisi) { _, i -> posisi = i }
+            .setPositiveButton("Mulai Servis") { _, _ ->
+                ubahStatus(booking, BookingStatus.SEDANG_DISERVIS, pilihan[posisi])
+            }
+            .setNegativeButton("Batal", null)
+            .show()
     }
 
     /** Selesai menambah points dan tidak bisa dibatalkan, jadi dikonfirmasi dulu. */
@@ -207,7 +241,7 @@ class KelolaServisActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun ubahStatus(booking: BookingRecord, status: BookingStatus) {
+    private fun ubahStatus(booking: BookingRecord, status: BookingStatus, teknisi: Teknisi? = null) {
         if (!updatingIds.add(booking.id)) return
 
         binding.progress.isVisible = true
@@ -215,6 +249,7 @@ class KelolaServisActivity : AppCompatActivity() {
         BookingRepository.updateStatus(
             bookingId = booking.id,
             status = status,
+            teknisi = teknisi,
             onSuccess = {
                 selesaiDiproses(booking.id)
                 toast(
