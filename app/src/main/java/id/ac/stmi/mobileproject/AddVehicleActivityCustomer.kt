@@ -1,7 +1,6 @@
 package id.ac.stmi.mobileproject
 
 import android.os.Bundle
-import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
@@ -13,20 +12,15 @@ import java.util.Calendar
 class AddVehicleActivityCustomer : AppCompatActivity() {
 
     private lateinit var binding: ActivityAddVehicleCustomerBinding
-
-    private val brands = listOf(
-        "Toyota", "Honda", "Daihatsu", "Suzuki", "Mitsubishi", "Nissan",
-        "Mazda", "Hyundai", "Kia", "Wuling", "BMW", "Mercedes-Benz", "Lainnya"
-    )
+    private lateinit var periksaMobil: (String, String) -> Pair<String, String>?
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityAddVehicleCustomerBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.actBrand.setAdapter(
-            ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, brands)
-        )
+        periksaMobil = KatalogMobil.pasang(this, binding.actBrand, binding.etModel,
+            binding.tilBrand, binding.tilModel)
         binding.btnBack.setOnClickListener { finish() }
         binding.btnSave.setOnClickListener { save() }
     }
@@ -50,6 +44,11 @@ class AddVehicleActivityCustomer : AppCompatActivity() {
         val maxYear = Calendar.getInstance().get(Calendar.YEAR) + 1
         if (brand.isEmpty()) fail(tilBrand, R.string.error_wajib)
         if (model.isEmpty()) fail(tilModel, R.string.error_wajib)
+        var mobil: Pair<String, String>? = null
+        if (brand.isNotEmpty() && model.isNotEmpty()) {
+            mobil = periksaMobil(brand, model)
+            if (mobil == null) valid = false
+        }
         if (year == null) fail(tilYear, R.string.error_wajib)
         else if (year !in 1980..maxYear) fail(tilYear, R.string.error_tahun)
         if (plate.isEmpty()) fail(tilPlate, R.string.error_wajib)
@@ -65,8 +64,8 @@ class AddVehicleActivityCustomer : AppCompatActivity() {
         }
 
         val vehicle = Vehicle(
-            brand = brand,
-            model = model,
+            brand = mobil!!.first,
+            model = mobil!!.second,
             year = year!!,
             plateNumber = plate,
             odometer = odometer!!,

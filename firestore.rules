@@ -118,6 +118,12 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Katalog merek dan tipe mobil: dibaca semua pengguna login, diubah staf
+    match /katalog_mobil/{merek} {
+      allow read: if signedIn();
+      allow write: if isStaf();
+    }
+
     match /teknisi/{id} {
       allow read, write: if isStaf();
     }

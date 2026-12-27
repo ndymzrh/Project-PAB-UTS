@@ -104,7 +104,7 @@
                     <!-- Model -->
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/tilModel"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
@@ -116,7 +116,7 @@
                         app:boxStrokeColor="@color/bk_primary"
                         app:hintTextColor="@color/bk_primary">
 
-                        <com.google.android.material.textfield.TextInputEditText
+                        <AutoCompleteTextView
                             android:id="@+id/etModel"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"

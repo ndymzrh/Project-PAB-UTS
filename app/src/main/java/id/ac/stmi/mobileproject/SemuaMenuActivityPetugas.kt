@@ -9,6 +9,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.GridLayoutManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import id.ac.stmi.mobileproject.databinding.ActivitySemuaMenuPetugasBinding
@@ -27,6 +28,7 @@ class SemuaMenuActivityPetugas : AppCompatActivity() {
         const val MENU_LAPORAN = "laporan"
         const val MENU_STAFF = "staff"
         const val MENU_BENGKEL = "bengkel"
+        const val MENU_KATALOG = "katalog"
 
     }
 
@@ -76,7 +78,8 @@ class SemuaMenuActivityPetugas : AppCompatActivity() {
             MenuPetugas(MENU_TEKNISI, "Teknisi", R.drawable.ic_tune),
             MenuPetugas(MENU_PELANGGAN, "Pelanggan", R.drawable.ic_car),
             MenuPetugas(MENU_LAYANAN, "Layanan", R.drawable.ic_menu_layanan),
-            MenuPetugas(MENU_PROMO, "Promo", R.drawable.ic_gift)
+            MenuPetugas(MENU_PROMO, "Promo", R.drawable.ic_gift),
+            MenuPetugas(MENU_KATALOG, "Katalog Mobil", R.drawable.ic_menu_layanan)
         )
         if (isPemilik) {
             menu += MenuPetugas(MENU_LAPORAN, "Laporan", R.drawable.ic_receipt)
@@ -99,11 +102,30 @@ class SemuaMenuActivityPetugas : AppCompatActivity() {
                 startActivity(Intent(this, LayananActivityPetugas::class.java))
             }
             MENU_LAPORAN -> startActivity(Intent(this, LaporanPendapatanActivity::class.java))
+            MENU_KATALOG -> tawarkanIsiKatalog()
             MENU_STAFF -> toast("Kelola Staff")
             MENU_BENGKEL -> {
                 startActivity(Intent(this, BengkelActivityPetugas::class.java))
             }
         }
+    }
+
+    private fun tawarkanIsiKatalog() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Katalog Mobil")
+            .setMessage(
+                "Tambahkan merek dan tipe bawaan yang belum ada di database? " +
+                        "Data yang sudah ada tidak dihapus."
+            )
+            .setNegativeButton("Batal", null)
+            .setPositiveButton("Isi katalog") { _, _ ->
+                KatalogMobil.isiDataAwal(
+                    onSelesai = { merek, tipe ->
+                        toast("Ditambahkan: $merek merek baru, $tipe tipe")
+                    },
+                    onGagal = { toast("Gagal mengisi katalog: $it") })
+            }
+            .show()
     }
 
     private fun toast(msg: String) =

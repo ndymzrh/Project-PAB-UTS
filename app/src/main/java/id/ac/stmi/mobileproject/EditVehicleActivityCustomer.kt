@@ -1,7 +1,6 @@
 package id.ac.stmi.mobileproject
 
 import android.os.Bundle
-import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
@@ -17,12 +16,8 @@ import java.util.Calendar
 class EditVehicleActivityCustomer : AppCompatActivity() {
 
     private lateinit var binding: ActivityAddVehicleCustomerBinding
+    private lateinit var periksaMobil: (String, String) -> Pair<String, String>?
     private var vehicle: Vehicle? = null
-
-    private val brands = listOf(
-        "Toyota", "Honda", "Daihatsu", "Suzuki", "Mitsubishi", "Nissan",
-        "Mazda", "Hyundai", "Kia", "Wuling", "BMW", "Mercedes-Benz", "Lainnya"
-    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,9 +26,8 @@ class EditVehicleActivityCustomer : AppCompatActivity() {
 
         binding.tvTitle.setText(R.string.edit_mobil)
         binding.btnSave.setText(R.string.simpan_perubahan)
-        binding.actBrand.setAdapter(
-            ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, brands)
-        )
+        periksaMobil = KatalogMobil.pasang(this, binding.actBrand, binding.etModel,
+            binding.tilBrand, binding.tilModel)
         binding.btnBack.setOnClickListener { finish() }
         binding.btnSave.setOnClickListener { save() }
 
@@ -73,7 +67,7 @@ class EditVehicleActivityCustomer : AppCompatActivity() {
 
     private fun fillForm(v: Vehicle) = with(binding) {
         actBrand.setText(v.brand, false)   // false = jangan filter daftar dropdown
-        etModel.setText(v.model)
+        etModel.setText(v.model, false)
         etYear.setText(if (v.year > 0) v.year.toString() else "")
         etColor.setText(v.color)
         etPlate.setText(v.plateNumber)
@@ -120,6 +114,13 @@ class EditVehicleActivityCustomer : AppCompatActivity() {
         val maxYear = Calendar.getInstance().get(Calendar.YEAR) + 1
         if (brand.isEmpty()) fail(tilBrand, R.string.error_wajib)
         if (model.isEmpty()) fail(tilModel, R.string.error_wajib)
+        var mobil: Pair<String, String>? = null
+        if (brand.isNotEmpty() && model.isNotEmpty()) {
+            // Isian yang tidak diubah tetap diterima (mobil yang sudah terlanjur tersimpan)
+            mobil = if (brand == current.brand && model == current.model) brand to model
+            else periksaMobil(brand, model)
+            if (mobil == null) valid = false
+        }
         if (year == null) fail(tilYear, R.string.error_wajib)
         else if (year !in 1980..maxYear) fail(tilYear, R.string.error_tahun)
         if (plate.isEmpty()) fail(tilPlate, R.string.error_wajib)
@@ -135,8 +136,8 @@ class EditVehicleActivityCustomer : AppCompatActivity() {
         }
 
         val updated = current.copy(
-            brand = brand,
-            model = model,
+            brand = mobil!!.first,
+            model = mobil!!.second,
             year = year!!,
             plateNumber = plate,
             odometer = odometer!!,
