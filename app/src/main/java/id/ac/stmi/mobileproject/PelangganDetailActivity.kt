@@ -12,6 +12,7 @@ import androidx.core.view.updatePadding
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import id.ac.stmi.mobileproject.databinding.ActivityPelangganDetailBinding
 import id.ac.stmi.mobileproject.databinding.ItemBarisDetailBinding
 import java.text.SimpleDateFormat
@@ -23,13 +24,13 @@ class PelangganDetailActivity : AppCompatActivity() {
         const val EXTRA_UID = "uid"
 
         // ===== SESUAIKAN DENGAN STRUKTUR FIRESTORE ANDA =====
-        // Nama subkoleksi di dalam users/{uid} (cek di Firebase Console, sesuaikan jika beda)
+        // Nama subkoleksi di dalam users/{uid}
         const val SUBKOLEKSI_MOBIL = "vehicles"
-        const val SUBKOLEKSI_BOOKING = "bookings"
     }
 
     private lateinit var binding: ActivityPelangganDetailBinding
     private val db by lazy { FirebaseFirestore.getInstance() }
+    private var listenerBooking: ListenerRegistration? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -113,29 +114,29 @@ class PelangganDetailActivity : AppCompatActivity() {
     }
 
     private fun muatBooking(uid: String) {
-        db.collection("users").document(uid).collection(SUBKOLEKSI_BOOKING).get()
-            .addOnSuccessListener { snap ->
+        // Booking ada di koleksi "bookings" tingkat atas, disaring per customerId
+        listenerBooking = BookingRepository.listenCustomerBookings(
+            uid = uid,
+            onResult = { bookings ->
                 binding.containerBooking.removeAllViews()
-                binding.tvJumlahBooking.text = snap.size().toString()
-                binding.tvKosongBooking.visibility = if (snap.isEmpty) View.VISIBLE else View.GONE
+                binding.tvJumlahBooking.text = bookings.size.toString()
+                binding.tvKosongBooking.visibility =
+                    if (bookings.isEmpty()) View.VISIBLE else View.GONE
+                bookings.forEach { booking ->
+                    tambahBaris(
+                        binding.containerBooking,
+                        booking.serviceNames.ifBlank { "Booking" },
+                        "${booking.scheduleText} • Status: ${booking.status.label}"
+                    )
+                }
+            },
+            onError = { gagal(it) }
+        )
+    }
 
-                // Urutkan di aplikasi (terbaru dulu) agar tidak butuh index Firestore
-                val urut = snap.documents.sortedByDescending { doc ->
-                    (doc.get("tanggal") as? Timestamp)?.seconds
-                        ?: (doc.get("created_at") as? Timestamp)?.seconds
-                        ?: 0L
-                }
-                urut.forEach { doc ->
-                    val judul = pick(doc, "layanan", "jenis_servis", "servis", "nama_layanan") ?: "Booking"
-                    val sub = listOfNotNull(
-                        pick(doc, "tanggal", "tgl_booking", "created_at"),
-                        pick(doc, "jam"),
-                        pick(doc, "status")?.let { "Status: $it" }
-                    ).joinToString(" • ").ifEmpty { "-" }
-                    tambahBaris(binding.containerBooking, judul, sub)
-                }
-            }
-            .addOnFailureListener { gagal(it) }
+    override fun onDestroy() {
+        listenerBooking?.remove()
+        super.onDestroy()
     }
 
     /** Ambil field pertama yang ada isinya dari daftar nama field. */

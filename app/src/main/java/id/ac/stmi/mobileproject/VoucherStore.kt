@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 
 /**
@@ -13,7 +14,7 @@ import com.google.firebase.firestore.FirebaseFirestore
  *
  * Untuk promo kategori POIN, klaim memotong saldo poin customer
  * (users/{uid}.points) dan mencatat riwayat poin keluar
- * (users/{uid}/pointsTransactions, type = "REDEEM").
+ * (points_transactions, type = "REDEEM").
  */
 object VoucherStore {
 
@@ -165,7 +166,7 @@ object VoucherStore {
         val promoRef = db.collection("promos").document(p.id)
         val userRef = db.collection("users").document(uid)
         val voucherRef = col.document(idDokumen(ctx, p.id))
-        val riwayatRef = userRef.collection("pointsTransactions").document()
+        val riwayatRef = db.collection("points_transactions").document()
 
         db.runTransaction { trx ->
             // Semua READ dulu, baru WRITE (aturan Firestore transaction).
@@ -210,11 +211,12 @@ object VoucherStore {
                 trx.update(userRef, "points", saldo - promo.poinDibutuhkan)
                 trx.set(
                     riwayatRef, hashMapOf(
+                        "customerId" to uid,
                         "type" to "REDEEM",
                         "points" to -promo.poinDibutuhkan,
                         "description" to "Penukaran voucher ${promo.judul}",
                         "bookingId" to "",
-                        "createdAt" to now
+                        "createdAt" to FieldValue.serverTimestamp()
                     )
                 )
             }

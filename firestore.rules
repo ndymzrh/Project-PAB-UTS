@@ -1,0 +1,182 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function myRole() {
+      return get(userPath(request.auth.uid)).data.role;
+    }
+
+    function isStaf() {
+      return signedIn() && myRole() in ['petugas', 'pemilik'];
+    }
+
+    function isPetugas() {
+      return signedIn() && myRole() == 'petugas';
+    }
+
+    // Saldo poin pemilik akun berkurang tepat sebanyak `jumlah` dalam transaksi yang sama
+    function poinDipotong(jumlah) {
+      return getAfter(userPath(request.auth.uid)).data.points
+          == get(userPath(request.auth.uid)).data.points - jumlah;
+    }
+
+    match /promos/{promoId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isStaf();
+    }
+
+    match /vouchers/{voucherId} {
+      function promo() {
+        return get(/databases/$(database)/documents/promos/$(request.resource.data.promoId)).data;
+      }
+
+      function klaimSah() {
+        let p = promo();
+        return request.resource.data.pemilik == request.auth.uid
+            && voucherId == request.auth.uid + '_' + request.resource.data.promoId
+            && request.resource.data.dipakai == false
+            && request.resource.data.jenisDiskon == p.jenis
+            && request.resource.data.nilaiDiskon == p.nilai
+            && request.resource.data.nilaiDiskon > 0
+            && request.resource.data.berakhir == p.berakhir
+            && request.resource.data.layananIds == p.get('layananIds', [])
+            && (p.kategori != 'POIN'
+                || p.get('poinDibutuhkan', 0) == 0
+                || poinDipotong(p.poinDibutuhkan));
+      }
+
+      // resource == null: klaim() membaca dokumen voucher sebelum membuatnya
+      allow read: if signedIn()
+        && (resource == null || resource.data.pemilik == request.auth.uid || isStaf());
+
+      allow create: if signedIn() && klaimSah();
+
+      allow update: if signedIn() && (
+        // Pelanggan hanya boleh menandai voucher miliknya sebagai terpakai
+        (resource.data.pemilik == request.auth.uid
+          && resource.data.dipakai == false
+          && request.resource.data.dipakai == true
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['dipakai', 'bookingId', 'tglDipakai']))
+        ||
+        // Petugas mengembalikan voucher saat booking ditolak/dibatalkan
+        (isPetugas()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dipakai']))
+      );
+
+      allow delete: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isStaf();
+
+      allow create: if isOwner(uid)
+        && request.resource.data.role == 'pengguna'
+        && request.resource.data.points == 0;
+
+      allow update: if
+        (isOwner(uid)
+          && request.resource.data.get('role', 'pengguna') == resource.data.get('role', 'pengguna')
+          && request.resource.data.get('points', 0) <= resource.data.get('points', 0)
+          && request.resource.data.get('points', 0) >= 0)
+        ||
+        (isPetugas()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points']));
+
+      allow delete: if false;
+    }
+
+    // Hanya subkoleksi. Jangan tulis /users/{uid}/{document=**}: di rules_version 2
+    // pola itu juga cocok dengan dokumen users/{uid} sendiri.
+    match /users/{uid}/{sub}/{document=**} {
+      allow read: if isOwner(uid) || isStaf();
+      allow write: if isOwner(uid);
+    }
+
+    match /layanan/{id} {
+      allow read: if signedIn();
+      allow create, update: if isStaf();
+      allow delete: if false;
+    }
+
+    match /bengkel/{id} {
+      allow read: if signedIn();
+      allow create, update: if isStaf();
+      allow delete: if false;
+    }
+
+    match /teknisi/{id} {
+      allow read, write: if isStaf();
+    }
+
+    match /petugas/{userId} {
+      allow read, write: if isOwner(userId) && isStaf();
+    }
+
+    match /bookings/{bookingId} {
+      allow read: if signedIn()
+        && (resource == null || resource.data.customerId == request.auth.uid || isStaf());
+
+      function voucherSah() {
+        let id = request.resource.data.voucherId;
+        let path = /databases/$(database)/documents/vouchers/$(id);
+        return get(path).data.pemilik == request.auth.uid
+            && get(path).data.dipakai == false
+            && getAfter(path).data.dipakai == true;
+      }
+
+      allow create: if signedIn()
+        && request.resource.data.bookingId == bookingId
+        && request.resource.data.customerId == request.auth.uid
+        && request.resource.data.status == 'MENUNGGU_KONFIRMASI'
+        && request.resource.data.pointsStatus == 'PENDING'
+        && request.resource.data.awardedPoints == 0
+        && request.resource.data.subtotal >= 0
+        && request.resource.data.discount >= 0
+        && request.resource.data.totalPrice >= 0
+        && request.resource.data.totalPrice
+             == request.resource.data.subtotal - request.resource.data.discount
+        // Poin yang didapat paling banyak 10% dari total (dibulatkan)
+        && request.resource.data.estimatedPoints >= 0
+        && request.resource.data.estimatedPoints * 10 <= request.resource.data.totalPrice + 5
+        // Poin yang dipakai benar-benar dipotong dari saldo
+        && request.resource.data.pointsUsed >= 0
+        && (request.resource.data.pointsUsed == 0
+            || poinDipotong(request.resource.data.pointsUsed))
+        // Tanpa voucher, diskon hanya boleh berasal dari poin
+        && (request.resource.data.voucherId == null
+            ? request.resource.data.discount == request.resource.data.pointsUsed
+            : voucherSah());
+
+      allow update: if isPetugas();
+      allow delete: if false;
+    }
+
+    match /points_transactions/{transactionId} {
+      allow read: if signedIn()
+        && ((resource != null && resource.data.customerId == request.auth.uid) || isStaf());
+
+      allow create: if signedIn() && (
+        isPetugas()
+        || (request.resource.data.customerId == request.auth.uid
+            && request.resource.data.type == 'REDEEM'
+            && request.resource.data.points < 0)
+      );
+
+      allow update, delete: if false;
+    }
+  }
+}

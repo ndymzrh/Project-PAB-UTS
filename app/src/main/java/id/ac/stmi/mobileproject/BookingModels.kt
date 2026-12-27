@@ -205,7 +205,16 @@ object BookingRepository {
             val beriPoin = status == BookingStatus.SELESAI &&
                     !sudahDiberi && estimasi > 0L && customerId.isNotBlank()
 
-            val userRef = if (beriPoin) db.collection("users").document(customerId) else null
+            // Ditolak/dibatalkan: poin yang dipakai saat booking dikembalikan.
+            // Tidak bisa dobel karena status akhir tidak bisa diubah lagi (dicek di atas).
+            val poinDipakai = (booking.get("pointsUsed") as? Number)?.toLong() ?: 0L
+            val kembalikanPoin =
+                (status == BookingStatus.DIBATALKAN || status == BookingStatus.DITOLAK) &&
+                        poinDipakai > 0L && customerId.isNotBlank()
+
+            val userRef = if (beriPoin || kembalikanPoin) {
+                db.collection("users").document(customerId)
+            } else null
             val saldo = if (userRef != null) {
                 (tx.get(userRef).get("points") as? Number)?.toLong() ?: 0L
             } else 0L
@@ -253,6 +262,21 @@ object BookingRepository {
                 updates["awardedPoints"] = estimasi
                 updates["pointsStatus"] = PointsStatus.AWARDED.name
                 updates["pointsAwardedAt"] = FieldValue.serverTimestamp()
+            }
+
+            if (kembalikanPoin && userRef != null) {
+                tx.update(userRef, "points", saldo + poinDipakai)
+                tx.set(
+                    db.collection("points_transactions").document("refund_$bookingId"),
+                    hashMapOf(
+                        "customerId" to customerId,
+                        "bookingId" to bookingId,
+                        "type" to "REFUND",
+                        "points" to poinDipakai,
+                        "description" to "Poin dikembalikan, booking ${status.label.lowercase()}",
+                        "createdAt" to FieldValue.serverTimestamp()
+                    )
+                )
             }
 
             // Booking dibatalkan/ditolak: voucher kembali ke tab "Tersedia"
@@ -522,6 +546,34 @@ object PointsRepository {
                 if (error != null) onError(error)
                 else onBalance((snapshot?.get("points") as? Number)?.toLong() ?: 0L)
             }
+        var utama: List<PointsTransaction> = emptyList()
+        var lama: List<PointsTransaction> = emptyList()
+        fun kirim() = onTransactions(
+            (utama + lama).sortedByDescending { it.createdAt?.toDate()?.time ?: 0L }
+        )
+        // Penukaran voucher versi lama dicatat di users/{uid}/pointsTransactions
+        // dengan createdAt berupa angka milidetik; tetap ditampilkan.
+        val legacyListener = db.collection("users").document(uid)
+            .collection("pointsTransactions")
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    onError(error)
+                    return@addSnapshotListener
+                }
+                lama = snapshot?.documents.orEmpty().map { doc ->
+                    PointsTransaction(
+                        id = doc.id,
+                        customerId = uid,
+                        bookingId = doc.getString("bookingId").orEmpty(),
+                        type = doc.getString("type").orEmpty(),
+                        points = (doc.get("points") as? Number)?.toLong() ?: 0L,
+                        description = doc.getString("description").orEmpty(),
+                        createdAt = (doc.get("createdAt") as? Number)
+                            ?.let { Timestamp(java.util.Date(it.toLong())) }
+                    )
+                }
+                kirim()
+            }
         val transactionListener = db.collection("points_transactions")
             .whereEqualTo("customerId", uid)
             .addSnapshotListener { snapshot, error ->
@@ -529,7 +581,7 @@ object PointsRepository {
                     onError(error)
                     return@addSnapshotListener
                 }
-                val list = snapshot?.documents.orEmpty().map { doc ->
+                utama = snapshot?.documents.orEmpty().map { doc ->
                     PointsTransaction(
                         id = doc.id,
                         customerId = doc.getString("customerId").orEmpty(),
@@ -539,12 +591,13 @@ object PointsRepository {
                         description = doc.getString("description").orEmpty(),
                         createdAt = doc.getTimestamp("createdAt")
                     )
-                }.sortedByDescending { it.createdAt?.toDate()?.time ?: 0L }
-                onTransactions(list)
+                }
+                kirim()
             }
         return ListenerRegistration {
             userListener.remove()
             transactionListener.remove()
+            legacyListener.remove()
         }
     }
 

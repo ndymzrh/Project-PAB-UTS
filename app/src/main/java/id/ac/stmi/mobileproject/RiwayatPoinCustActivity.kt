@@ -70,14 +70,14 @@ class RiwayatPoinCustActivity : AppCompatActivity() {
 
     private fun render() {
         val filtered = when (selectedTab) {
-            1 -> allTransactions.filter { it.type == "EARN" }
-            2 -> allTransactions.filter { it.type != "EARN" }
+            1 -> allTransactions.filter { it.points >= 0 }
+            2 -> allTransactions.filter { it.points < 0 }
             else -> allTransactions
         }
         binding.riwayatContainer.removeAllViews()
         filtered.forEach { transaction ->
             val row = ItemPointsTransactionBinding.inflate(layoutInflater, binding.riwayatContainer, false)
-            val isEarn = transaction.type == "EARN"
+            val isEarn = transaction.points >= 0
             row.tvType.text = if (isEarn) "POINTS MASUK" else "POINTS KELUAR"
             row.tvType.setTextColor(
                 ContextCompat.getColor(this, if (isEarn) R.color.bk_primary else R.color.bk_accent)
