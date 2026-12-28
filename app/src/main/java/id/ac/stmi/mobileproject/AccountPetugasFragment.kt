@@ -272,7 +272,7 @@ class AccountPetugasFragment : Fragment() {
             .addSnapshotListener { snap, err ->
                 if (err != null) {
                     Log.e(TAG, "Gagal membaca servis selesai", err)
-                    toast("Gagal memuat total servis")
+                    if (FirebaseAuth.getInstance().currentUser != null) toast("Gagal memuat total servis")
                     return@addSnapshotListener
                 }
                 val selesai = snap?.documents?.filter { d ->

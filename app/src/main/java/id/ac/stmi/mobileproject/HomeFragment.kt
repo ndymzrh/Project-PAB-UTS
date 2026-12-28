@@ -173,7 +173,7 @@ class HomeFragment : Fragment() {
         db.collection("users").document(uid)
             .addSnapshotListener { snap, error ->
                 if (error != null) {
-                    toast("Gagal memuat profil")
+                    if (FirebaseAuth.getInstance().currentUser != null) toast("Gagal memuat profil")
                     return@addSnapshotListener
                 }
                 // Field "nama" sesuai RegisterActivity (fallback ke "name")
@@ -192,7 +192,7 @@ class HomeFragment : Fragment() {
         db.collection("users").document(uid).collection("vehicles")
             .addSnapshotListener { snap, error ->
                 if (error != null) {
-                    toast("Gagal memuat kendaraan")
+                    if (FirebaseAuth.getInstance().currentUser != null) toast("Gagal memuat kendaraan")
                     return@addSnapshotListener
                 }
                 val list = snap?.documents.orEmpty().mapNotNull { doc ->

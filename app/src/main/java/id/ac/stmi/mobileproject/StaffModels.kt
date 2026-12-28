@@ -117,13 +117,13 @@ object StaffRepository {
         val regUsers = db.collection("users")
             .whereIn("role", listOf(ROLE_PETUGAS, ROLE_PEMILIK))
             .addSnapshotListener { snap, e ->
-                if (e != null) { onError(e); return@addSnapshotListener }
+                if (e != null) { if (FirebaseAuth.getInstance().currentUser != null) onError(e); return@addSnapshotListener }
                 users = snap?.documents.orEmpty()
                 gabung()
             }
         val regProfil = db.collection("petugas")
             .addSnapshotListener { snap, e ->
-                if (e != null) { onError(e); return@addSnapshotListener }
+                if (e != null) { if (FirebaseAuth.getInstance().currentUser != null) onError(e); return@addSnapshotListener }
                 profil = snap?.documents.orEmpty().associateBy { it.id }
                 gabung()
             }

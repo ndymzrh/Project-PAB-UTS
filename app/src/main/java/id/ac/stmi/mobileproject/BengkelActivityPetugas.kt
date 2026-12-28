@@ -1,5 +1,6 @@
 package id.ac.stmi.mobileproject
 
+import com.google.firebase.auth.FirebaseAuth
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -77,7 +78,7 @@ class BengkelActivityPetugas : AppCompatActivity() {
             .addSnapshotListener { snap, error ->
                 binding.progress.visibility = View.GONE
                 if (error != null) {
-                    toast("Gagal memuat: ${error.message}", panjang = true)
+                    if (FirebaseAuth.getInstance().currentUser != null) toast("Gagal memuat: ${error.message}", panjang = true)
                     return@addSnapshotListener
                 }
                 semua = snap?.documents?.map { d ->

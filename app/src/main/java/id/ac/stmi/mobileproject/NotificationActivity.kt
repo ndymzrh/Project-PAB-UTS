@@ -189,7 +189,7 @@ class NotificationActivity : AppCompatActivity() {
             .orderBy("waktu", Query.Direction.DESCENDING)
             .addSnapshotListener { snap, error ->
                 if (error != null) {
-                    toast("Gagal memuat notifikasi")
+                    if (FirebaseAuth.getInstance().currentUser != null) toast("Gagal memuat notifikasi")
                     return@addSnapshotListener
                 }
                 allItems = snap?.documents.orEmpty()

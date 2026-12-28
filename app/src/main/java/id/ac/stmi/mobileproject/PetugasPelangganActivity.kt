@@ -1,5 +1,6 @@
 package id.ac.stmi.mobileproject
 
+import com.google.firebase.auth.FirebaseAuth
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -65,7 +66,7 @@ class PetugasPelangganActivity : AppCompatActivity() {
             .addSnapshotListener { snapshot, error ->
                 binding.progress.visibility = View.GONE
                 if (error != null) {
-                    Toast.makeText(this, "Gagal memuat: ${error.message}", Toast.LENGTH_LONG).show()
+                    if (FirebaseAuth.getInstance().currentUser != null) Toast.makeText(this, "Gagal memuat: ${error.message}", Toast.LENGTH_LONG).show()
                     return@addSnapshotListener
                 }
                 semuaPelanggan = snapshot?.documents?.map { doc ->

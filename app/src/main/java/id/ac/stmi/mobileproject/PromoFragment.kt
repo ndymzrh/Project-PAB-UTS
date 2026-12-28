@@ -167,7 +167,7 @@ class PromoFragment : Fragment() {
             .document(uid)
             .addSnapshotListener { snap, error ->
                 if (error != null) {
-                    toast("Gagal memuat poin")
+                    if (FirebaseAuth.getInstance().currentUser != null) toast("Gagal memuat poin")
                     return@addSnapshotListener
                 }
 

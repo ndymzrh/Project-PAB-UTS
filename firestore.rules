@@ -155,8 +155,19 @@ service cloud.firestore {
       allow write: if isStaf();
     }
 
+    // Teknisi: pemilik semua bengkel; petugas hanya bengkel yang ditetapkan untuknya.
+    // Petugas harus membaca dengan query where workshopId == bengkelnya.
     match /teknisi/{id} {
-      allow read, write: if isStaf();
+      function bengkelPetugasSama(wid) {
+        return isPetugas() && bengkelSaya() != '' && wid == bengkelSaya();
+      }
+
+      allow read: if isPemilik() || bengkelPetugasSama(resource.data.workshopId);
+      allow create: if isPemilik() || bengkelPetugasSama(request.resource.data.workshopId);
+      allow update: if isPemilik()
+          || (bengkelPetugasSama(resource.data.workshopId)
+              && bengkelPetugasSama(request.resource.data.workshopId));
+      allow delete: if false;
     }
 
     match /petugas/{userId} {

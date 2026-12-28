@@ -1,5 +1,6 @@
 package id.ac.stmi.mobileproject
 
+import com.google.firebase.auth.FirebaseAuth
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
@@ -75,7 +76,7 @@ class LayananActivityPetugas : AppCompatActivity() {
         listener = db.collection(KOLEKSI_LAYANAN).addSnapshotListener { snap, error ->
             binding.progress.visibility = View.GONE
             if (error != null) {
-                toast("Gagal memuat: ${error.message}", panjang = true)
+                if (FirebaseAuth.getInstance().currentUser != null) toast("Gagal memuat: ${error.message}", panjang = true)
                 return@addSnapshotListener
             }
             semuaLayanan = snap?.documents?.map { d ->

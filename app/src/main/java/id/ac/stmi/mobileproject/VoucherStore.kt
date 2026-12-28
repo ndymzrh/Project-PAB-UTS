@@ -105,7 +105,7 @@ object VoucherStore {
             .addSnapshotListener { snap, err ->
                 if (err != null || snap == null) {
                     Log.e("VoucherStore", "Gagal memuat voucher", err)
-                    onError()
+                    if (FirebaseAuth.getInstance().currentUser != null) onError()
                     return@addSnapshotListener
                 }
 
@@ -280,7 +280,7 @@ object VoucherStore {
             .addSnapshotListener { snap, error ->
                 if (error != null || snap == null) {
                     Log.e("VoucherStore", "Gagal memuat promo yang sudah diklaim", error)
-                    onError()
+                    if (FirebaseAuth.getInstance().currentUser != null) onError()
                     return@addSnapshotListener
                 }
 

@@ -1,5 +1,6 @@
 package id.ac.stmi.mobileproject
 
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -25,21 +26,40 @@ object TeknisiRepository {
     private const val COLLECTION = "teknisi"
     private val db get() = FirebaseFirestore.getInstance()
 
+    /**
+     * Pemilik membaca semua teknisi; petugas hanya teknisi bengkelnya (query wajib memuat filter
+     * bengkel agar lolos aturan Firestore). Cakupan dimuat dulu, jadi listener dipasang menyusul.
+     */
     fun listen(
         onResult: (List<Teknisi>) -> Unit,
         onError: (Exception) -> Unit
-    ): ListenerRegistration =
-        db.collection(COLLECTION).addSnapshotListener { snapshot, error ->
-            if (error != null) {
-                onError(error)
-                return@addSnapshotListener
+    ): ListenerRegistration {
+        var inner: ListenerRegistration? = null
+        var dihentikan = false
+        StaffRepository.muatScope { scope ->
+            if (dihentikan) return@muatScope
+            if (scope == null) { onResult(emptyList()); return@muatScope }
+            val filter = scope.filterBengkel
+            if (filter != null && filter.isBlank()) { onResult(emptyList()); return@muatScope }
+            val ref = db.collection(COLLECTION)
+            val query = if (filter == null) ref else ref.whereEqualTo("workshopId", filter)
+            inner = query.addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    if (FirebaseAuth.getInstance().currentUser != null) onError(error)
+                    return@addSnapshotListener
+                }
+                onResult(
+                    snapshot?.documents.orEmpty()
+                        .map { it.toTeknisi() }
+                        .sortedBy { it.nama.lowercase() }
+                )
             }
-            onResult(
-                snapshot?.documents.orEmpty()
-                    .map { it.toTeknisi() }
-                    .sortedBy { it.nama.lowercase() }
-            )
         }
+        return ListenerRegistration {
+            dihentikan = true
+            inner?.remove()
+        }
+    }
 
     /** id null = teknisi baru. */
     fun simpan(teknisi: Teknisi?, data: Teknisi, onSuccess: () -> Unit, onError: (Exception) -> Unit) {

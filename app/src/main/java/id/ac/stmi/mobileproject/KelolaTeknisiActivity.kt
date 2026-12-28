@@ -31,6 +31,7 @@ class KelolaTeknisiActivity : AppCompatActivity() {
     private var dialog: AlertDialog? = null
 
     private var teknisi: List<Teknisi>? = null
+    private var scope: StaffScope? = null
     private var bookings: List<BookingRecord> = emptyList()
     private var bengkel: List<Bengkel> = emptyList()
     private var filter = Filter.SEMUA
@@ -76,6 +77,7 @@ class KelolaTeknisiActivity : AppCompatActivity() {
             finish()
             return
         }
+        StaffRepository.muatScope { sc -> scope = sc; tampilkan() }
         listeners += TeknisiRepository.listen(
             onResult = { teknisi = it; tampilkan() },
             onError = { gagal(it) }
@@ -88,6 +90,7 @@ class KelolaTeknisiActivity : AppCompatActivity() {
             .addSnapshotListener { snap, _ ->
                 bengkel = snap?.documents.orEmpty().mapNotNull { it.toBengkel() }
                     .filter { it.aktif }.sortedBy { it.nama }
+                    .let { list -> scope?.filterBengkel?.let { id -> list.filter { b -> b.id == id } } ?: list }
             }
     }
 
@@ -115,7 +118,11 @@ class KelolaTeknisiActivity : AppCompatActivity() {
     }
 
     private fun tampilkan() {
-        val semua = teknisi ?: return
+        val sc = scope ?: return
+        // Petugas hanya mengelola teknisi bengkelnya; pemilik melihat semua bengkel
+        val semua = (teknisi ?: return).let { list ->
+            sc.filterBengkel?.let { id -> list.filter { it.workshopId == id } } ?: list
+        }
         val tugas = TeknisiRepository.tugasBerjalan(bookings)
         fun daftar(jenis: Filter) = when (jenis) {
             Filter.SEMUA -> semua
@@ -157,16 +164,19 @@ class KelolaTeknisiActivity : AppCompatActivity() {
     private fun bukaForm(lama: Teknisi?) {
         if (dialog?.isShowing == true) return
         val form = DialogFormTeknisiBinding.inflate(layoutInflater)
-        var dipilih = bengkel.firstOrNull { it.id == lama?.workshopId }
+        // Petugas: pilihan bengkel hanya bengkelnya sendiri
+        val pilihan = scope?.filterBengkel?.let { id -> bengkel.filter { it.id == id } } ?: bengkel
+        var dipilih = pilihan.firstOrNull { it.id == lama?.workshopId }
+            ?: if (lama == null && pilihan.size == 1) pilihan.first() else null
 
         form.etNama.setText(lama?.nama.orEmpty())
         form.etKeahlian.setText(lama?.keahlian.orEmpty())
         form.etHp.setText(lama?.noHp.orEmpty())
         form.swAktif.isChecked = lama?.aktif ?: true
-        form.actBengkel.setAdapter(ArrayAdapter(this, R.layout.item_dropdown, bengkel.map { it.nama }))
+        form.actBengkel.setAdapter(ArrayAdapter(this, R.layout.item_dropdown, pilihan.map { it.nama }))
         form.actBengkel.setText(dipilih?.nama ?: lama?.workshopName.orEmpty(), false)
         form.actBengkel.setOnItemClickListener { _, _, posisi, _ ->
-            dipilih = bengkel.getOrNull(posisi)
+            dipilih = pilihan.getOrNull(posisi)
             form.layoutBengkel.error = null
         }
 

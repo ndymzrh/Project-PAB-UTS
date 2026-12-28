@@ -1,5 +1,6 @@
 package id.ac.stmi.mobileproject
 
+import com.google.firebase.auth.FirebaseAuth
 import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.firestore.DocumentSnapshot
@@ -125,7 +126,7 @@ object LayananCatalog {
     ) {
         db.collection(KOLEKSI).addSnapshotListener(activity) { snap, error ->
             if (error != null) {
-                onError(error)
+                if (FirebaseAuth.getInstance().currentUser != null) onError(error)
                 return@addSnapshotListener
             }
             val list = snap?.documents.orEmpty()
@@ -146,7 +147,7 @@ object LayananCatalog {
         db.collection(KOLEKSI).document(id)
             .addSnapshotListener(activity) { snap, error ->
                 if (error != null) {
-                    onError(error)
+                    if (FirebaseAuth.getInstance().currentUser != null) onError(error)
                     return@addSnapshotListener
                 }
                 if (snap == null) return@addSnapshotListener

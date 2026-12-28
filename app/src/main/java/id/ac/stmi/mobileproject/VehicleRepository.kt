@@ -1,5 +1,6 @@
 package id.ac.stmi.mobileproject
 
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -35,7 +36,7 @@ object VehicleRepository {
     ): ListenerRegistration =
         col(uid).orderBy("createdAt", Query.Direction.DESCENDING)
             .addSnapshotListener { snap, e ->
-                if (e != null) { onError(e); return@addSnapshotListener }
+                if (e != null) { if (FirebaseAuth.getInstance().currentUser != null) onError(e); return@addSnapshotListener }
                 val list = snap?.documents?.mapNotNull { doc ->
                     doc.toObject(Vehicle::class.java)?.copy(id = doc.id)
                 }.orEmpty()
@@ -98,7 +99,7 @@ object VehicleRepository {
         onError: (Exception) -> Unit
     ): ListenerRegistration =
         col(uid).document(vehicleId).addSnapshotListener { snap, e ->
-            if (e != null) { onError(e); return@addSnapshotListener }
+            if (e != null) { if (FirebaseAuth.getInstance().currentUser != null) onError(e); return@addSnapshotListener }
             val v = if (snap != null && snap.exists())
                 snap.toObject(Vehicle::class.java)?.copy(id = snap.id) else null
             if (v != null) cache[v.id] = v else cache.remove(vehicleId)

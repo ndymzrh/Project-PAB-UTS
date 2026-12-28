@@ -1,5 +1,6 @@
 package id.ac.stmi.mobileproject
 
+import com.google.firebase.auth.FirebaseAuth
 import android.content.Intent
 import android.location.Location
 import android.location.LocationListener
@@ -116,7 +117,7 @@ class BengkelListActivityCustomer : AppCompatActivity() {
             .addSnapshotListener { snap, error ->
                 binding.progress.visibility = View.GONE
                 if (error != null) {
-                    toast("Gagal memuat: ${error.message}", panjang = true)
+                    if (FirebaseAuth.getInstance().currentUser != null) toast("Gagal memuat: ${error.message}", panjang = true)
                     return@addSnapshotListener
                 }
                 semua = snap?.documents?.mapNotNull { it.toBengkel() }?.filter { it.aktif }

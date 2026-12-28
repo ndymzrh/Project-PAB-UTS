@@ -1,5 +1,6 @@
 package id.ac.stmi.mobileproject
 
+import com.google.firebase.auth.FirebaseAuth
 import android.content.Context
 import android.util.Log
 import com.google.firebase.firestore.DocumentSnapshot
@@ -153,7 +154,7 @@ object PromoStore {
         val reg = col.addSnapshotListener { snap, err ->
             if (err != null || snap == null) {
                 Log.e("PromoStore", "Gagal mendengarkan promo dari Firestore", err)
-                onError()
+                if (FirebaseAuth.getInstance().currentUser != null) onError()
                 return@addSnapshotListener
             }
 

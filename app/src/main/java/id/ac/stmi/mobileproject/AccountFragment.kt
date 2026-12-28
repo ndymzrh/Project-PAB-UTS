@@ -86,7 +86,7 @@ class AccountFragment : Fragment() {
         userReg = db.collection("users").document(uid)
             .addSnapshotListener { snap, error ->
                 if (error != null) {
-                    toast("Gagal memuat profil")
+                    if (FirebaseAuth.getInstance().currentUser != null) toast("Gagal memuat profil")
                     return@addSnapshotListener
                 }
                 val name = snap?.getString("nama")
@@ -118,7 +118,7 @@ class AccountFragment : Fragment() {
         vehiclesReg = db.collection("users").document(uid).collection("vehicles")
             .addSnapshotListener { snap, error ->
                 if (error != null) {
-                    toast("Gagal memuat kendaraan")
+                    if (FirebaseAuth.getInstance().currentUser != null) toast("Gagal memuat kendaraan")
                     return@addSnapshotListener
                 }
                 val list = snap?.documents.orEmpty().mapNotNull { doc ->

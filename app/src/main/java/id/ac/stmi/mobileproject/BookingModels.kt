@@ -138,7 +138,8 @@ object BookingRepository {
             .whereEqualTo("customerId", uid)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
-                    onError(error)
+                    // Setelah keluar akun, aturan menolak baca: itu bukan galat bagi pengguna
+                    if (FirebaseAuth.getInstance().currentUser != null) onError(error)
                     return@addSnapshotListener
                 }
                 val bookings = snapshot?.documents.orEmpty()
@@ -210,7 +211,8 @@ object BookingRepository {
             scope.filterBengkel?.let { query = query.whereEqualTo("workshopId", it) }
             dalam = query.addSnapshotListener { snapshot, error ->
                 if (error != null) {
-                    onError(error)
+                    // Setelah keluar akun, aturan menolak baca: itu bukan galat bagi pengguna
+                    if (FirebaseAuth.getInstance().currentUser != null) onError(error)
                     return@addSnapshotListener
                 }
                 val bookings = snapshot?.documents.orEmpty()
@@ -238,7 +240,8 @@ object BookingRepository {
         else db.collection(COLLECTION).whereEqualTo("workshopId", workshopId)
         return query.addSnapshotListener { snapshot, error ->
             if (error != null) {
-                onError(error)
+                // Setelah keluar akun, aturan menolak baca: itu bukan galat bagi pengguna
+                if (FirebaseAuth.getInstance().currentUser != null) onError(error)
                 return@addSnapshotListener
             }
             val bookings = snapshot?.documents.orEmpty()
@@ -564,7 +567,8 @@ object BookingRepository {
         db.collection(COLLECTION).document(bookingId)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
-                    onError(error)
+                    // Setelah keluar akun, aturan menolak baca: itu bukan galat bagi pengguna
+                    if (FirebaseAuth.getInstance().currentUser != null) onError(error)
                     return@addSnapshotListener
                 }
                 if (snapshot == null || !snapshot.exists()) {
@@ -646,7 +650,7 @@ object PointsRepository {
     ): ListenerRegistration {
         val userListener = db.collection("users").document(uid)
             .addSnapshotListener { snapshot, error ->
-                if (error != null) onError(error)
+                if (error != null) { if (FirebaseAuth.getInstance().currentUser != null) onError(error) }
                 else onBalance((snapshot?.get("points") as? Number)?.toLong() ?: 0L)
             }
         var utama: List<PointsTransaction> = emptyList()
@@ -660,7 +664,8 @@ object PointsRepository {
             .collection("pointsTransactions")
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
-                    onError(error)
+                    // Setelah keluar akun, aturan menolak baca: itu bukan galat bagi pengguna
+                    if (FirebaseAuth.getInstance().currentUser != null) onError(error)
                     return@addSnapshotListener
                 }
                 lama = snapshot?.documents.orEmpty().map { doc ->
@@ -681,7 +686,8 @@ object PointsRepository {
             .whereEqualTo("customerId", uid)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
-                    onError(error)
+                    // Setelah keluar akun, aturan menolak baca: itu bukan galat bagi pengguna
+                    if (FirebaseAuth.getInstance().currentUser != null) onError(error)
                     return@addSnapshotListener
                 }
                 utama = snapshot?.documents.orEmpty().map { doc ->
