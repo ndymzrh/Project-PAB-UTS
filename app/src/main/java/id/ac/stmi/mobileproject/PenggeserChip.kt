@@ -28,6 +28,8 @@ object PenggeserChip {
         ).also {
             wadah.setTag(R.id.tag_pil_chip, it)
             wadah.background = it
+            wadah.setWillNotDraw(false)
+            wadah.clipChildren = false
             // Lebar chip berubah (teks "Aktif (3)" ikut angka) tanpa ganti pilihan: pil ikut menempel
             wadah.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> it.rapatkan() }
         }

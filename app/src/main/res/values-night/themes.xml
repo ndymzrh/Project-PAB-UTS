@@ -28,6 +28,8 @@
         <item name="colorOutline">@color/bk_text_secondary</item>
         <item name="colorOutlineVariant">@color/bk_stroke_soft</item>
         <item name="android:colorBackground">@color/bk_bg_screen</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Annova.Dialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.Annova.Dialog</item>
         <item name="materialCardViewStyle">@style/Widget.Annova.Card</item>
         <item name="android:windowAnimationStyle">@style/Annova.Transisi</item>
         <item name="android:windowBackground">@color/bk_bg_screen</item>

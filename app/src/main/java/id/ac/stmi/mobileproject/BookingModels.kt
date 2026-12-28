@@ -184,6 +184,50 @@ object BookingRepository {
         }
     }
 
+    /**
+     * Booking seorang pelanggan untuk layar staf. Petugas hanya boleh membaca booking bengkelnya,
+     * jadi kueri wajib ikut menyaring bengkel (Firestore menolak seluruh kueri bila tidak); pemilik
+     * melihat semua bengkel.
+     */
+    fun listenBookingPelangganUntukStaf(
+        customerId: String,
+        onResult: (List<BookingRecord>) -> Unit,
+        onError: (Exception) -> Unit
+    ): ListenerRegistration {
+        var dalam: ListenerRegistration? = null
+        var dilepas = false
+        StaffRepository.muatScope { scope ->
+            if (dilepas) return@muatScope
+            if (scope == null) {
+                onError(Exception("Profil staf tidak terbaca"))
+                return@muatScope
+            }
+            if (!scope.pemilik && scope.workshopId.isBlank()) {
+                onResult(emptyList())
+                return@muatScope
+            }
+            var query = db.collection(COLLECTION).whereEqualTo("customerId", customerId)
+            scope.filterBengkel?.let { query = query.whereEqualTo("workshopId", it) }
+            dalam = query.addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    onError(error)
+                    return@addSnapshotListener
+                }
+                val bookings = snapshot?.documents.orEmpty()
+                    .mapNotNull { runCatching { it.toBookingRecord() }.getOrNull() }
+                    .sortedWith(
+                        compareByDescending<BookingRecord> { it.isActive() }
+                            .thenByDescending { it.createdAt?.toDate()?.time ?: 0L }
+                    )
+                onResult(bookings)
+            }
+        }
+        return ListenerRegistration {
+            dilepas = true
+            dalam?.remove()
+        }
+    }
+
     /** [workshopId] null = semua bengkel. */
     fun listenBookingBengkel(
         workshopId: String?,

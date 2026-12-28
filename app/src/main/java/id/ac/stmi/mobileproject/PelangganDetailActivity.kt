@@ -117,9 +117,9 @@ class PelangganDetailActivity : AppCompatActivity() {
     }
 
     private fun muatBooking(uid: String) {
-        // Booking ada di koleksi "bookings" tingkat atas, disaring per customerId
-        listenerBooking = BookingRepository.listenCustomerBookings(
-            uid = uid,
+        // Booking ada di koleksi "bookings" tingkat atas; petugas hanya melihat yang di bengkelnya
+        listenerBooking = BookingRepository.listenBookingPelangganUntukStaf(
+            customerId = uid,
             onResult = { bookings ->
                 binding.containerBooking.removeAllViews()
                 binding.tvJumlahBooking.text = bookings.size.toString()

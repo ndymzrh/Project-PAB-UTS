@@ -95,8 +95,8 @@ class SemuaMenuActivityPetugas : AppCompatActivity() {
                 startActivity(Intent(this, PetugasPelangganActivity::class.java))
             MENU_PROMO ->
                 startActivity(Intent(this, PetugasPromoActivity::class.java))
-            MENU_BOOKING -> startActivity(MainPetugasActivity.intent(this, R.id.nav_booking))
-            MENU_SERVIS -> startActivity(MainPetugasActivity.intent(this, R.id.nav_servis))
+            MENU_BOOKING -> startActivity(HalamanMenuPetugasActivity.intent(this, R.id.nav_booking))
+            MENU_SERVIS -> startActivity(HalamanMenuPetugasActivity.intent(this, R.id.nav_servis))
             MENU_TEKNISI -> startActivity(Intent(this, KelolaTeknisiActivity::class.java))
             MENU_LAYANAN -> {
                 startActivity(Intent(this, LayananActivityPetugas::class.java))

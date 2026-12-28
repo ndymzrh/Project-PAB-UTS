@@ -26,6 +26,8 @@
         <item name="colorOutline">@color/bk_text_secondary</item>
         <item name="colorOutlineVariant">@color/bk_stroke_soft</item>
         <item name="android:colorBackground">@color/bk_bg_screen</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Annova.Dialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.Annova.Dialog</item>
         <item name="materialCardViewStyle">@style/Widget.Annova.Card</item>
         <item name="android:windowAnimationStyle">@style/Annova.Transisi</item>
         <item name="android:windowBackground">@color/bk_bg_screen</item>
@@ -55,6 +57,16 @@
         <item name="boxCornerRadiusBottomEnd">12dp</item>
         <item name="boxStrokeColor">@color/bk_primary</item>
         <item name="hintTextColor">@color/bk_primary</item>
+    </style>
+
+    <!-- Chip filter tanpa permukaan sendiri, supaya pil penggeser (PenggeserChip) di belakangnya terlihat -->
+    <style name="Widget.Annova.Chip.Filter" parent="Widget.MaterialComponents.Chip.Filter">
+        <item name="chipSurfaceColor">@android:color/transparent</item>
+    </style>
+
+    <!-- Dasar dialog; di Android 12 ke atas diganti versi dengan blur latar (values-v31) -->
+    <style name="ThemeOverlay.Annova.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="android:backgroundDimAmount">0.5</item>
     </style>
 
     <style name="ShapeAppearance.Annova.Hero" parent="">

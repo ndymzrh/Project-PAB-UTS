@@ -131,6 +131,10 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".HalamanMenuPetugasActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".SemuaMenuActivityPetugas"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

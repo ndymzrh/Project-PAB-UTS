@@ -274,7 +274,7 @@ class BookingActivityCustomer : AppCompatActivity() {
             intArrayOf()
         )
         val warnaLatar = ColorStateList(states, intArrayOf(ContextCompat.getColor(this, R.color.bk_track_bg), primary, ContextCompat.getColor(this, R.color.bk_surface)))
-        val warnaGaris = ColorStateList(states, intArrayOf(Color.parseColor("#D5DAE1"), primary, primary))
+        val warnaGaris = ColorStateList(states, intArrayOf(ContextCompat.getColor(this, R.color.bk_stroke_soft), primary, primary))
         val warnaTeks = ColorStateList(states, intArrayOf(abu, Color.WHITE, ContextCompat.getColor(this, R.color.bk_primary_text)))
 
         JAM_TERSEDIA.forEach { jam ->

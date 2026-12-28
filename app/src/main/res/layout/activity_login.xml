@@ -208,7 +208,7 @@
                         android:text="Masuk ke Annova AutoCare"
                         android:textAllCaps="false"
                         android:textSize="16sp"
-                        app:backgroundTint="#022C50"
+                        app:backgroundTint="@color/bk_btn_utama"
                         app:cornerRadius="12dp" />
 
                     <com.google.android.material.progressindicator.CircularProgressIndicator

@@ -193,7 +193,7 @@
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipSemua"
-                        style="@style/Widget.MaterialComponents.Chip.Filter"
+                        style="@style/Widget.Annova.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:checked="true"
@@ -208,7 +208,7 @@
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipServis"
-                        style="@style/Widget.MaterialComponents.Chip.Filter"
+                        style="@style/Widget.Annova.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/servis"
@@ -222,7 +222,7 @@
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipSparepart"
-                        style="@style/Widget.MaterialComponents.Chip.Filter"
+                        style="@style/Widget.Annova.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/sparepart"
@@ -236,7 +236,7 @@
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipPoin"
-                        style="@style/Widget.MaterialComponents.Chip.Filter"
+                        style="@style/Widget.Annova.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Poin"

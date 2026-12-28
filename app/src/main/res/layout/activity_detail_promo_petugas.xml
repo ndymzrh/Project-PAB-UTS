@@ -108,11 +108,11 @@
                     android:insetBottom="0dp"
                     android:text="Hapus Promo"
                     android:textAllCaps="false"
-                    android:textColor="#B42318"
+                    android:textColor="@color/bk_bahaya"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     app:cornerRadius="24dp"
-                    app:strokeColor="#B42318" />
+                    app:strokeColor="@color/bk_bahaya" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

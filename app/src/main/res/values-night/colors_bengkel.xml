@@ -18,4 +18,7 @@
     <color name="bk_plate_bg">#243246</color>
     <color name="svc_note_bg">#243246</color>
     <color name="bk_primary_dark">#16253B</color>
+    <color name="bk_bahaya">#FF8A80</color>
+    <color name="bk_btn_utama">#2F5F9E</color>
+    <color name="bk_garis_pilih">#4A5A70</color>
 </resources>

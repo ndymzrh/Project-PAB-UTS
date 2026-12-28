@@ -71,7 +71,8 @@ class KelolaServisFragment : Fragment() {
         ViewCompat.requestApplyInsets(binding.main)
 
         binding.btnBack.setOnClickListener {
-            (activity as? MainPetugasActivity)?.pilihTab(R.id.nav_home)
+            // Di tab utama kembali ke Beranda; di halaman dari "Lihat semua" menutup halaman
+            activity?.onBackPressedDispatcher?.onBackPressed()
         }
         binding.rvServis.layoutManager = LinearLayoutManager(requireContext())
         binding.rvServis.adapter = adapter

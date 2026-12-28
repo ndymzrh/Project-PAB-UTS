@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dialog/form overlay: latar di belakangnya diburamkan agar perhatian tertuju ke formnya.
+         Perangkat yang mematikan blur lintas jendela tetap mendapat redup biasa. -->
+    <style name="ThemeOverlay.Annova.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="android:windowBlurBehindEnabled">true</item>
+        <item name="android:windowBlurBehindRadius">18dp</item>
+        <item name="android:backgroundDimAmount">0.35</item>
+    </style>
+</resources>

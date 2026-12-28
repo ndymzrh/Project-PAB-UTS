@@ -24,4 +24,7 @@
     <color name="bk_track_bg">#F1F3F6</color>
     <color name="bk_warm_bg">#FFF1E6</color>
     <color name="bk_plate_text">#2B2F36</color>
+    <color name="bk_bahaya">#B42318</color>
+    <color name="bk_btn_utama">#022C50</color>
+    <color name="bk_garis_pilih">#E3E7EC</color>
 </resources>
