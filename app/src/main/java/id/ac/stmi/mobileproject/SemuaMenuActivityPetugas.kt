@@ -103,7 +103,7 @@ class SemuaMenuActivityPetugas : AppCompatActivity() {
             }
             MENU_LAPORAN -> startActivity(Intent(this, LaporanPendapatanActivity::class.java))
             MENU_KATALOG -> tawarkanIsiKatalog()
-            MENU_STAFF -> toast("Kelola Staff")
+            MENU_STAFF -> startActivity(Intent(this, KelolaStaffActivity::class.java))
             MENU_BENGKEL -> {
                 startActivity(Intent(this, BengkelActivityPetugas::class.java))
             }

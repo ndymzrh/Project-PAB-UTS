@@ -105,6 +105,7 @@ class AnnovaApp : Application() {
         ThemePrefs.terapkan(this)
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityResumed(activity: Activity) {
+                ikonStatusBarTerang(activity)
                 ThemePrefs.pudarkanTangkapan(activity)
                 simpanInsetBawah(activity)
             }
@@ -121,6 +122,20 @@ class AnnovaApp : Application() {
 /** True bila tampilan yang sedang dipakai adalah mode gelap (termasuk saat dipaksa dari aplikasi). */
 fun Context.modeGelap(): Boolean =
     (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+/**
+ * Halaman dengan header biru tua (bg_header) butuh ikon status bar putih. Tanpa ini ikon
+ * jam dan baterai ikut gelap di mode terang dan tenggelam di atas header.
+ * Halaman utama bertab mengatur sendiri karena headernya berganti per tab.
+ */
+private fun ikonStatusBarTerang(activity: Activity) {
+    if (activity is MainCustomerActivity || activity is MainPetugasActivity ||
+        activity is WelcomeActivity || activity is SplashActivity
+    ) return
+    if (activity.findViewById<android.view.View>(R.id.header) == null) return
+    androidx.core.view.WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+        .isAppearanceLightStatusBars = false
+}
 
 private fun simpanInsetBawah(activity: Activity) {
     val bawah = androidx.core.view.ViewCompat.getRootWindowInsets(activity.window.decorView)

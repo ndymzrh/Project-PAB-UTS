@@ -169,7 +169,11 @@ class SplashActivity : AppCompatActivity() {
     private fun routeByRole(uid: String) {
         FirebaseFirestore.getInstance().collection("users").document(uid).get()
             .addOnSuccessListener { doc ->
-                val target = when (doc.getString("role")?.trim()?.lowercase()) {
+                val target = if (doc.getBoolean("aktif") == false) {
+                    // Akun staf dinonaktifkan pemilik
+                    FirebaseAuth.getInstance().signOut()
+                    LoginActivity::class.java
+                } else when (doc.getString("role")?.trim()?.lowercase()) {
                     "pengguna" -> MainCustomerActivity::class.java
                     "petugas", "pemilik" -> MainPetugasActivity::class.java
                     else -> {

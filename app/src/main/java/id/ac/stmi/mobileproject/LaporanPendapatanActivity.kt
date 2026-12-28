@@ -25,6 +25,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -107,7 +108,19 @@ class LaporanPendapatanActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContentView(R.layout.activity_laporan_pendapatan)
+
+        // Header menembus status bar supaya warnanya menyatu dengan halaman lain
+        val header = findViewById<View>(R.id.header)
+        val headerTop = header.paddingTop
+        val akar = findViewById<View>(android.R.id.content)
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(akar) { v, insets ->
+            val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            header.setPadding(header.paddingLeft, headerTop + bars.top, header.paddingRight, header.paddingBottom)
+            v.setPadding(0, 0, 0, bars.bottom)
+            insets
+        }
 
         tvRentang = findViewById(R.id.tvRentang)
         tvTotalPendapatan = findViewById(R.id.tvTotalPendapatan)

@@ -19,12 +19,26 @@ service cloud.firestore {
       return get(userPath(request.auth.uid)).data.role;
     }
 
+    // Akun staf yang dinonaktifkan pemilik kehilangan semua akses staf
+    function akunAktif() {
+      return get(userPath(request.auth.uid)).data.get('aktif', true) != false;
+    }
+
     function isStaf() {
-      return signedIn() && myRole() in ['petugas', 'pemilik'];
+      return signedIn() && myRole() in ['petugas', 'pemilik'] && akunAktif();
     }
 
     function isPetugas() {
-      return signedIn() && myRole() == 'petugas';
+      return signedIn() && myRole() == 'petugas' && akunAktif();
+    }
+
+    function isPemilik() {
+      return signedIn() && myRole() == 'pemilik' && akunAktif();
+    }
+
+    // Bengkel yang ditetapkan pemilik untuk petugas ini ('' bila belum ditetapkan)
+    function bengkelSaya() {
+      return get(userPath(request.auth.uid)).data.get('workshopId', '');
     }
 
     // Saldo poin pemilik akun berkurang tepat sebanyak `jumlah` dalam transaksi yang sama
@@ -83,18 +97,35 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if isOwner(uid) || isStaf();
 
-      allow create: if isOwner(uid)
-        && request.resource.data.role == 'pengguna'
-        && request.resource.data.points == 0;
+      allow create:
+        // Pendaftaran pelanggan: selalu berperan 'pengguna'
+        if (isOwner(uid)
+            && request.resource.data.role == 'pengguna'
+            && request.resource.data.points == 0)
+        // Pemilik menambah staf baru lewat Kelola Staff
+        || (isPemilik()
+            && uid != request.auth.uid
+            && request.resource.data.role in ['petugas', 'pemilik']
+            && request.resource.data.points == 0);
 
       allow update: if
+        // Pemilik akun: peran, bengkel, dan status aktif tidak boleh diubah sendiri
         (isOwner(uid)
           && request.resource.data.get('role', 'pengguna') == resource.data.get('role', 'pengguna')
+          && request.resource.data.get('workshopId', '') == resource.data.get('workshopId', '')
+          && request.resource.data.get('aktif', true) == resource.data.get('aktif', true)
           && request.resource.data.get('points', 0) <= resource.data.get('points', 0)
           && request.resource.data.get('points', 0) >= 0)
         ||
         (isPetugas()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points']));
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points']))
+        ||
+        // Pemilik mengatur staf lain: peran, bengkel, status aktif
+        (isPemilik()
+          && uid != request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['role', 'aktif', 'workshopId'])
+          && request.resource.data.role in ['pengguna', 'petugas', 'pemilik']);
 
       allow delete: if false;
     }
@@ -129,12 +160,16 @@ service cloud.firestore {
     }
 
     match /petugas/{userId} {
-      allow read, write: if isOwner(userId) && isStaf();
+      allow read, write: if (isOwner(userId) && isStaf()) || isPemilik();
     }
 
     match /bookings/{bookingId} {
+      // Petugas hanya membaca booking bengkelnya; pemilik membaca semua bengkel
       allow read: if signedIn()
-        && (resource == null || resource.data.customerId == request.auth.uid || isStaf());
+        && (resource == null
+            || resource.data.customerId == request.auth.uid
+            || isPemilik()
+            || (isPetugas() && resource.data.workshopId == bengkelSaya()));
 
       function voucherSah() {
         let id = request.resource.data.voucherId;
@@ -167,7 +202,7 @@ service cloud.firestore {
             ? request.resource.data.discount == request.resource.data.pointsUsed
             : voucherSah());
 
-      allow update: if isPetugas();
+      allow update: if isPetugas() && resource.data.workshopId == bengkelSaya();
       allow delete: if false;
     }
 

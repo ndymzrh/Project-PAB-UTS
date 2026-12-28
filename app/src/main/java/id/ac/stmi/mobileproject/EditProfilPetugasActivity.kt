@@ -98,7 +98,8 @@ class EditProfilPetugasActivity : AppCompatActivity() {
         binding.btnBack.setOnClickListener { finish() }
         binding.btnCancel.setOnClickListener { finish() }
         binding.btnSave.setOnClickListener { onSaveClicked() }
-        binding.tvCabang.setOnClickListener { pilihCabang() }
+        // Bengkel ditetapkan pemilik lewat Kelola Staff, jadi tidak bisa diubah dari sini
+        binding.tvCabang.isClickable = false
         binding.btnChangePassword.setOnClickListener {
             startActivity(Intent(this, ChangePasswordActivity::class.java))
         }
@@ -219,7 +220,6 @@ class EditProfilPetugasActivity : AppCompatActivity() {
         }
         opsional("nip", binding.etNip.text.toString().trim())
         opsional("telepon", telepon)
-        opsional("cabang", cabang.trim())
 
         selesai = false
         handler.postDelayed(timeoutRunnable, TIMEOUT_MS)

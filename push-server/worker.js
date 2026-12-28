@@ -95,7 +95,11 @@ async function bookingBaru({ akun, uid, baca }, bookingId) {
     judul: 'Booking baru masuk',
     isi: `Jadwal ${teks(booking, 'bookingDate')}, ${teks(booking, 'bookingTime')} di ${teks(booking, 'workshopName')}. Menunggu konfirmasi.`,
   };
-  const terkirim = await kirimFcm(akun, [{ topic: 'staf' }], pesan, bookingId, {
+  // Pemilik mengikuti 'staf_semua'; petugas hanya mengikuti topik bengkelnya.
+  const tujuan = [{ topic: 'staf_semua' }];
+  const idBengkel = teks(booking, 'workshopId');
+  if (idBengkel) tujuan.push({ topic: topikBengkel(idBengkel) });
+  const terkirim = await kirimFcm(akun, tujuan, pesan, bookingId, {
     bookingId, tujuan: 'booking_staf',
   });
   return terkirim ? balas(200, 'Terkirim ke petugas') : balas(502, 'Gagal mengirim');
@@ -149,6 +153,11 @@ async function kirimFcm(akun, tujuan, pesan, tag, data) {
     else console.warn('FCM', res.status, await res.text());
   }
   return terkirim;
+}
+
+/** Harus sama dengan namaTopikBengkel di PushHelper.kt. */
+function topikBengkel(idBengkel) {
+  return 'staf_' + idBengkel.replace(/[^A-Za-z0-9_-]/g, '_');
 }
 
 function idSah(id) {

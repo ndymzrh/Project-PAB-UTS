@@ -35,6 +35,12 @@ object PushHelper {
     private const val MAKS_PERCOBAAN = 3
     private const val TAG = "PushHelper"
     private const val TOPIK_STAF = "staf"
+    private const val TOPIK_STAF_SEMUA = "staf_semua"
+    private const val KEY_TOPIK_STAF = "topik_staf"
+
+    /** Harus sama dengan push-server/worker.js (topikBengkel). */
+    private fun namaTopikBengkel(workshopId: String) =
+        "staf_" + workshopId.replace(Regex("[^A-Za-z0-9_-]"), "_")
     private const val TOPIK_PROMO = "promo"
 
     fun siapkanChannel(context: Context) {
@@ -59,18 +65,31 @@ object PushHelper {
         FirebaseMessaging.getInstance().token
             .addOnSuccessListener { simpanToken(it) }
             .addOnFailureListener { Log.w(TAG, "Gagal mengambil token", it) }
-        ikutiTopik()
+        ikutiTopik(context)
     }
 
     /** Topik mengikuti role akun yang sedang login. */
-    private fun ikutiTopik() {
+    private fun ikutiTopik(context: Context) {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
         FirebaseFirestore.getInstance().collection("users").document(uid).get()
             .addOnSuccessListener { dokumen ->
-                val staf = dokumen.getString("role")?.trim()?.lowercase() in setOf("petugas", "pemilik")
+                val role = dokumen.getString("role")?.trim()?.lowercase()
+                val staf = role in setOf("petugas", "pemilik") && dokumen.getBoolean("aktif") != false
                 val messaging = FirebaseMessaging.getInstance()
-                messaging.subscribeToTopic(if (staf) TOPIK_STAF else TOPIK_PROMO)
-                messaging.unsubscribeFromTopic(if (staf) TOPIK_PROMO else TOPIK_STAF)
+                messaging.unsubscribeFromTopic(TOPIK_STAF) // topik lama, sebelum dipisah per bengkel
+                // Pemilik menerima booking semua bengkel; petugas hanya bengkelnya
+                val topikStaf = when {
+                    !staf -> null
+                    role == "pemilik" -> TOPIK_STAF_SEMUA
+                    else -> dokumen.getString("workshopId").orEmpty().takeIf { it.isNotBlank() }
+                        ?.let { namaTopikBengkel(it) }
+                }
+                val prefs = context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+                val lama = prefs.getString(KEY_TOPIK_STAF, null)
+                if (lama != null && lama != topikStaf) messaging.unsubscribeFromTopic(lama)
+                if (topikStaf != null) messaging.subscribeToTopic(topikStaf)
+                prefs.edit().putString(KEY_TOPIK_STAF, topikStaf).apply()
+                if (staf) messaging.unsubscribeFromTopic(TOPIK_PROMO) else messaging.subscribeToTopic(TOPIK_PROMO)
             }
     }
 
@@ -85,6 +104,7 @@ object PushHelper {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
         val messaging = FirebaseMessaging.getInstance()
         messaging.unsubscribeFromTopic(TOPIK_STAF)
+        messaging.unsubscribeFromTopic(TOPIK_STAF_SEMUA)
         messaging.unsubscribeFromTopic(TOPIK_PROMO)
         messaging.token.addOnSuccessListener { token ->
             // Kalau sudah signOut, penghapusan dokumen ditolak rules; deleteToken() tetap berlaku.

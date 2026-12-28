@@ -177,6 +177,12 @@ class LoginActivity : AppCompatActivity() {
                         (roleDipilih == PILIHAN_STAF && role in ROLE_STAF)
 
                 when {
+                    doc.getBoolean("aktif") == false -> {
+                        auth.signOut()
+                        setLoading(false)
+                        toast("Akun ini dinonaktifkan. Hubungi pemilik bengkel.")
+                    }
+
                     !doc.exists() || role.isNullOrEmpty() -> {
                         auth.signOut()
                         setLoading(false)

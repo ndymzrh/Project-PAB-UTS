@@ -152,26 +152,62 @@ object BookingRepository {
                 onResult(bookings)
             }
 
+    /**
+     * Booking untuk layar staf. Pemilik menerima semua bengkel; petugas hanya bengkel yang
+     * ditetapkan padanya (filter ini juga yang diminta Firestore Rules).
+     */
     fun listenAllBookings(
         onResult: (List<BookingRecord>) -> Unit,
         onError: (Exception) -> Unit
-    ): ListenerRegistration =
-        db.collection(COLLECTION)
-            .addSnapshotListener { snapshot, error ->
-                if (error != null) {
-                    onError(error)
-                    return@addSnapshotListener
-                }
-                val bookings = snapshot?.documents.orEmpty()
-                    .mapNotNull { document ->
-                        runCatching { document.toBookingRecord() }.getOrNull()
-                    }
-                    .sortedWith(
-                        compareByDescending<BookingRecord> { it.isActive() }
-                            .thenByDescending { it.createdAt?.toDate()?.time ?: 0L }
-                    )
-                onResult(bookings)
+    ): ListenerRegistration {
+        var dalam: ListenerRegistration? = null
+        var dilepas = false
+        StaffRepository.muatScope { scope ->
+            if (dilepas) return@muatScope
+            if (scope == null) {
+                onError(Exception("Profil staf tidak terbaca"))
+                return@muatScope
             }
+            if (!scope.aktif) {
+                onError(Exception("Akun ini dinonaktifkan. Hubungi pemilik bengkel."))
+                return@muatScope
+            }
+            if (!scope.pemilik && scope.workshopId.isBlank()) {
+                onError(Exception("Akun Anda belum ditetapkan ke bengkel. Hubungi pemilik."))
+                return@muatScope
+            }
+            dalam = listenBookingBengkel(scope.filterBengkel, onResult, onError)
+        }
+        return ListenerRegistration {
+            dilepas = true
+            dalam?.remove()
+        }
+    }
+
+    /** [workshopId] null = semua bengkel. */
+    fun listenBookingBengkel(
+        workshopId: String?,
+        onResult: (List<BookingRecord>) -> Unit,
+        onError: (Exception) -> Unit
+    ): ListenerRegistration {
+        val query = if (workshopId == null) db.collection(COLLECTION)
+        else db.collection(COLLECTION).whereEqualTo("workshopId", workshopId)
+        return query.addSnapshotListener { snapshot, error ->
+            if (error != null) {
+                onError(error)
+                return@addSnapshotListener
+            }
+            val bookings = snapshot?.documents.orEmpty()
+                .mapNotNull { document ->
+                    runCatching { document.toBookingRecord() }.getOrNull()
+                }
+                .sortedWith(
+                    compareByDescending<BookingRecord> { it.isActive() }
+                        .thenByDescending { it.createdAt?.toDate()?.time ?: 0L }
+                )
+            onResult(bookings)
+        }
+    }
 
     fun updateStatus(
         bookingId: String,
@@ -504,7 +540,7 @@ object BookingRepository {
         else -> ""
     }
 
-    private fun DocumentSnapshot.toBookingRecord(): BookingRecord {
+    fun DocumentSnapshot.toBookingRecord(): BookingRecord {
         val details = (get("serviceDetails") as? List<*>).orEmpty().mapNotNull { raw ->
             val map = raw as? Map<*, *> ?: return@mapNotNull null
             BookingServiceLine(

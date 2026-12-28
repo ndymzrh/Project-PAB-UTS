@@ -71,7 +71,7 @@ class HomePetugasFragment : Fragment() {
         bookingListener?.remove()
         bookingListener = BookingRepository.listenAllBookings(
             onResult = { bookings -> if (_binding != null) renderBookings(bookings) },
-            onError = { toast("Gagal memuat booking") }
+            onError = { toast(it.message ?: "Gagal memuat booking") }
         )
     }
 

@@ -226,7 +226,7 @@ class AccountPetugasFragment : Fragment() {
                 }
                 namaUsers = snap?.getString("nama") ?: snap?.getString("name")
                 if (namaPetugas.isNullOrBlank()) tampilkanNama(namaUsers ?: user?.displayName ?: user?.email)
-                terapkanRole(snap?.getString("role"), uid)
+                terapkanRole(snap?.getString("role"), uid, snap?.getString("workshopId").orEmpty())
             }
 
         listeners += db.collection(COL_PETUGAS).document(uid)
@@ -263,9 +263,10 @@ class AccountPetugasFragment : Fragment() {
      * - Waktu terakhir mengonfirmasi booking (confirmedBy, confirmedAt)
      * Hanya filter 1 field di server (tanpa composite index); status disaring di aplikasi.
      */
-    private fun listenServisSelesai(uid: String) {
+    private fun listenServisSelesai(uid: String, workshopId: String) {
         regServis?.remove()
         regServis = db.collection(COL_BOOKING)
+            .whereEqualTo("workshopId", workshopId)
             .whereEqualTo(FIELD_PETUGAS, uid)
             .addSnapshotListener { snap, err ->
                 if (err != null) {
@@ -284,6 +285,7 @@ class AccountPetugasFragment : Fragment() {
 
         regKonfirmasi?.remove()
         regKonfirmasi = db.collection(COL_BOOKING)
+            .whereEqualTo("workshopId", workshopId)
             .whereEqualTo("confirmedBy", uid)
             .addSnapshotListener { snap, err ->
                 if (err != null) {
@@ -296,7 +298,7 @@ class AccountPetugasFragment : Fragment() {
             }
     }
 
-    private fun terapkanRole(roleRaw: String?, uid: String) {
+    private fun terapkanRole(roleRaw: String?, uid: String, workshopId: String) {
         val role = roleRaw?.trim()?.lowercase()
         if (role != "pemilik" && role != "admin" && role != "petugas") {
             toast("Akun ini bukan akun staf")
@@ -328,7 +330,7 @@ class AccountPetugasFragment : Fragment() {
             llStatServis.visibility = View.GONE
         } else {
             llStatServis.visibility = View.VISIBLE
-            listenServisSelesai(uid)
+            listenServisSelesai(uid, workshopId)
         }
     }
 
