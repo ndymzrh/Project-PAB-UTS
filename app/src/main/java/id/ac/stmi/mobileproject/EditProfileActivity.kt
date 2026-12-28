@@ -69,7 +69,8 @@ class EditProfileActivity : AppCompatActivity() {
         // mencari view dari include_top_bar yang tidak ada di halaman ini.
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            val kb = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, kb))
             insets
         }
 

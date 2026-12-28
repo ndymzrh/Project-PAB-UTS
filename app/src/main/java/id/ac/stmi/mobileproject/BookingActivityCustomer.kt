@@ -77,8 +77,9 @@ class BookingActivityCustomer : AppCompatActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val kb = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             binding.header.updatePadding(top = atasAwal + bars.top)
-            binding.main.updatePadding(bottom = bawahAwal + bars.bottom)
+            binding.main.updatePadding(bottom = bawahAwal + maxOf(bars.bottom, kb))
             insets
         }
 

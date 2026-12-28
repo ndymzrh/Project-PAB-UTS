@@ -70,7 +70,8 @@ class EditProfilPetugasActivity : AppCompatActivity() {
         // Jarak agar konten tidak tertutup status bar / navigation bar (edge-to-edge)
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            val kb = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, kb))
             insets
         }
 

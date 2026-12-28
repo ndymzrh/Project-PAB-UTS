@@ -81,8 +81,9 @@ class BengkelFormActivityPetugas : AppCompatActivity() {
         val panelBottom = binding.panelSimpan.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val kb = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             binding.header.updatePadding(top = headerTop + bars.top)
-            binding.panelSimpan.updatePadding(bottom = panelBottom + bars.bottom)
+            binding.panelSimpan.updatePadding(bottom = panelBottom + maxOf(bars.bottom, kb))
             insets
         }
 
