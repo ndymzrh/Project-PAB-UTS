@@ -79,7 +79,9 @@ data class BookingRecord(
     val completedAt: Timestamp?,
     val pointsAwardedAt: Timestamp?,
     val technicianId: String = "",
-    val technicianName: String = ""
+    val technicianName: String = "",
+    val confirmedAt: Timestamp? = null,
+    val inServiceAt: Timestamp? = null
 ) {
     val serviceNames: String
         get() = services.joinToString(", ") { it.name }
@@ -338,6 +340,10 @@ object BookingRepository {
             if (status == BookingStatus.DIKONFIRMASI && !petugasUid.isNullOrBlank()) {
                 updates["confirmedAt"] = FieldValue.serverTimestamp()
                 updates["confirmedBy"] = petugasUid
+            }
+
+            if (status == BookingStatus.SEDANG_DISERVIS) {
+                updates["inServiceAt"] = FieldValue.serverTimestamp()
             }
 
             if (status == BookingStatus.SELESAI) {
@@ -627,7 +633,9 @@ object BookingRepository {
             completedAt = getTimestamp("completedAt"),
             pointsAwardedAt = getTimestamp("pointsAwardedAt"),
             technicianId = getString("technicianId").orEmpty(),
-            technicianName = getString("technicianName").orEmpty()
+            technicianName = getString("technicianName").orEmpty(),
+            confirmedAt = getTimestamp("confirmedAt"),
+            inServiceAt = getTimestamp("inServiceAt")
         )
     }
 

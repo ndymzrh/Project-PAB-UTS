@@ -1,6 +1,12 @@
 package id.ac.stmi.mobileproject
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.content.Intent
+import android.view.View
+import android.view.ViewGroup
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -22,6 +28,10 @@ class BookingSuccessActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityBookingSuccessBinding
     private var listener: ListenerRegistration? = null
+    private var bookingSaatIni: BookingRecord? = null
+    private var langkahDipilih = -1
+    private var animDetail: ValueAnimator? = null
+    private var langkahTerakhirLama = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,11 +52,19 @@ class BookingSuccessActivity : AppCompatActivity() {
             return
         }
 
-        binding.btnBackHome.setOnClickListener {
-            startActivity(
-                Intent(this, MainCustomerActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            )
+        binding.trackBooking.onStepClick = { i ->
+            langkahDipilih = if (langkahDipilih == i) -1 else i
+            bookingSaatIni?.let { tampilkanDetailLangkah(it) }
+        }
+
+        val dariBuatBaru = intent.getBooleanExtra(EXTRA_DARI_BUAT_BARU, false)
+        binding.btnBack.setOnClickListener {
+            if (dariBuatBaru) {
+                startActivity(
+                    Intent(this, MainCustomerActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                )
+            }
             finish()
         }
         binding.btnViewPoints.setOnClickListener {
@@ -84,6 +102,12 @@ class BookingSuccessActivity : AppCompatActivity() {
 
     private fun render(booking: BookingRecord) = with(binding) {
         renderHeading(booking.status)
+        bookingSaatIni = booking
+        val akhir = booking.langkahTerakhir
+        if (akhir != langkahTerakhirLama) langkahDipilih = -1
+        langkahTerakhirLama = akhir
+        trackBooking.setState(akhir, booking.gagal, booking.labelGagal)
+        tampilkanDetailLangkah(booking)
 
         tvBookingId.text = booking.id
         tvVehicle.text = "${booking.vehicleName} • ${booking.plateNumber}"
@@ -121,6 +145,78 @@ class BookingSuccessActivity : AppCompatActivity() {
         btnViewPoints.isVisible = !booking.status.isFailed()
     }
 
+    private fun tampilkanDetailLangkah(booking: BookingRecord) = with(binding) {
+        trackBooking.selectedStep = langkahDipilih
+        val terbuka = langkahDipilih >= 0
+        if (terbuka) {
+            val (judul, waktu, ket) = booking.detailLangkah(langkahDipilih.coerceIn(0, 3))
+            tvTrackJudul.text = judul
+            tvTrackWaktu.text = waktu
+            tvTrackWaktu.isVisible = waktu.isNotBlank()
+            tvTrackKeterangan.text = ket
+        }
+        geserDetail(terbuka)
+    }
+
+    /**
+     * Buka/tutup detail dengan menganimasikan tingginya (bukan transisi bawaan), supaya kartu di
+     * bawahnya naik turun bersamaan dan tidak sempat bertumpuk dengan isi yang sedang menghilang.
+     */
+    private fun geserDetail(terbuka: Boolean) {
+        val v = binding.blokDetail
+        animDetail?.cancel()
+        val lp = v.layoutParams
+        if (!animatorsEnabled()) {
+            v.isVisible = terbuka
+            lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
+            v.alpha = 1f
+            v.layoutParams = lp
+            return
+        }
+        val dari: Int
+        val ke: Int
+        if (terbuka) {
+            if (v.isVisible && lp.height == ViewGroup.LayoutParams.WRAP_CONTENT) return
+            val induk = v.parent as View
+            val lebar = induk.width - induk.paddingLeft - induk.paddingRight
+            v.measure(
+                View.MeasureSpec.makeMeasureSpec(lebar.coerceAtLeast(1), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+            )
+            ke = v.measuredHeight
+            dari = if (v.isVisible) v.height else 0
+            if (!v.isVisible) { lp.height = 0; v.alpha = 0f; v.layoutParams = lp; v.isVisible = true }
+        } else {
+            if (!v.isVisible) return
+            dari = v.height
+            ke = 0
+        }
+        val alphaDari = v.alpha
+        val alphaKe = if (terbuka) 1f else 0f
+        animDetail = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = if (terbuka) 260L else 220L
+            interpolator = FastOutSlowInInterpolator()
+            addUpdateListener {
+                val f = it.animatedValue as Float
+                lp.height = (dari + (ke - dari) * f).toInt()
+                v.alpha = alphaDari + (alphaKe - alphaDari) * f
+                v.layoutParams = lp
+            }
+            addListener(object : AnimatorListenerAdapter() {
+                private var batal = false
+                override fun onAnimationCancel(a: Animator) { batal = true }
+                override fun onAnimationEnd(a: Animator) {
+                    if (batal) return
+                    lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
+                    v.alpha = 1f
+                    v.isVisible = terbuka
+                    v.layoutParams = lp
+                }
+            })
+            start()
+        }
+    }
+
     private fun renderHeading(status: BookingStatus) = with(binding) {
         val (judul, sub) = when (status) {
             BookingStatus.MENUNGGU_KONFIRMASI ->
@@ -140,6 +236,7 @@ class BookingSuccessActivity : AppCompatActivity() {
         tvSubheading.text = sub
 
         val gagal = status.isFailed()
+        ivStatusIcon.isVisible = gagal || status == BookingStatus.SELESAI
         if (gagal) {
             // Ikon silang sudah berwarna sendiri (lingkaran merah + silang putih): tanpa tint/filter
             ivStatusIcon.setImageResource(R.drawable.ic_status_cross)
@@ -161,5 +258,6 @@ class BookingSuccessActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_BOOKING_ID = "booking_id"
+        const val EXTRA_DARI_BUAT_BARU = "dari_buat_baru"
     }
 }

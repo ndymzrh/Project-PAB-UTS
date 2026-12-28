@@ -102,16 +102,11 @@
             android:textColor="@color/bk_text_secondary"
             android:textSize="13sp" />
 
-        <com.google.android.material.progressindicator.LinearProgressIndicator
-            android:id="@+id/progressStatus"
+        <id.ac.stmi.mobileproject.BookingTrackView
+            android:id="@+id/trackStatus"
             android:layout_width="match_parent"
-            android:layout_height="8dp"
-            android:layout_marginTop="14dp"
-            android:max="100"
-            app:indicatorColor="@color/bk_accent"
-            app:trackColor="@color/bk_track_grey"
-            app:trackCornerRadius="4dp"
-            app:trackThickness="8dp" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" />
 
         <LinearLayout
             android:layout_width="match_parent"

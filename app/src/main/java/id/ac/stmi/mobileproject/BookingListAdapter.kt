@@ -53,20 +53,8 @@ class BookingListAdapter(
                     }
                 )
             )
-            progressStatus.progress = when (booking.status) {
-                BookingStatus.MENUNGGU_KONFIRMASI -> 25
-                BookingStatus.DIKONFIRMASI -> 50
-                BookingStatus.SEDANG_DISERVIS -> 75
-                BookingStatus.SELESAI, BookingStatus.DITOLAK, BookingStatus.DIBATALKAN -> 100
-            }
-            // Ditolak/dibatalkan: bar penuh berwarna merah
-            progressStatus.setIndicatorColor(
-                ContextCompat.getColor(
-                    root.context,
-                    if (booking.status == BookingStatus.DITOLAK || booking.status == BookingStatus.DIBATALKAN)
-                        R.color.bk_red_dot else R.color.bk_accent
-                )
-            )
+            trackStatus.compact = true
+            trackStatus.setState(booking.langkahTerakhir, booking.gagal, booking.labelGagal)
             root.setOnClickListener { onClick(booking) }
         }
     }

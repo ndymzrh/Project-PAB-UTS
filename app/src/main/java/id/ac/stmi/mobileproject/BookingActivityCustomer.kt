@@ -86,6 +86,8 @@ class BookingActivityCustomer : AppCompatActivity() {
         bookingId = savedInstanceState?.getString(KEY_BOOKING_ID) ?: bookingId
         selectedDateIso = savedInstanceState?.getString(KEY_DATE)
         selectedTime = savedInstanceState?.getString(KEY_TIME)
+        selectedWorkshopId = savedInstanceState?.getString(KEY_WORKSHOP_ID)
+        selectedWorkshopName = savedInstanceState?.getString(KEY_WORKSHOP_NAME)
 
         if (auth.currentUser == null) {
             startActivity(Intent(this, LoginActivity::class.java))
@@ -116,6 +118,7 @@ class BookingActivityCustomer : AppCompatActivity() {
             binding.etUsePoints.setText(maxUsablePoints().toString())
         }
 
+        renderWorkshop()
         renderSelectedDateTime()
         loadServices()
         loadVehicles()
@@ -127,6 +130,8 @@ class BookingActivityCustomer : AppCompatActivity() {
         outState.putString(KEY_BOOKING_ID, bookingId)
         outState.putString(KEY_DATE, selectedDateIso)
         outState.putString(KEY_TIME, selectedTime)
+        outState.putString(KEY_WORKSHOP_ID, selectedWorkshopId)
+        outState.putString(KEY_WORKSHOP_NAME, selectedWorkshopName)
         super.onSaveInstanceState(outState)
     }
 
@@ -330,7 +335,10 @@ class BookingActivityCustomer : AppCompatActivity() {
     }
 
     private fun renderWorkshop() {
-        binding.tvWorkshop.text = selectedWorkshopName ?: "Belum memilih bengkel"
+        // Nama bengkel tampil di tombol (hal utama), judul kecil hanya menjelaskan statusnya
+        val nama = selectedWorkshopName
+        binding.tvWorkshop.text = if (nama == null) "Belum memilih bengkel" else "Bengkel dipilih, ketuk untuk mengganti"
+        binding.btnChooseWorkshop.text = nama ?: "Pilih bengkel"
     }
 
     private fun renderTotals() {
@@ -391,6 +399,7 @@ class BookingActivityCustomer : AppCompatActivity() {
                         startActivity(
                             Intent(this, BookingSuccessActivity::class.java)
                                 .putExtra(BookingSuccessActivity.EXTRA_BOOKING_ID, it)
+                                .putExtra(BookingSuccessActivity.EXTRA_DARI_BUAT_BARU, true)
                         )
                         finish()
                     },
@@ -414,5 +423,7 @@ class BookingActivityCustomer : AppCompatActivity() {
         private const val KEY_BOOKING_ID = "booking_id"
         private const val KEY_DATE = "booking_date"
         private const val KEY_TIME = "booking_time"
+        private const val KEY_WORKSHOP_ID = "booking_workshop_id"
+        private const val KEY_WORKSHOP_NAME = "booking_workshop_name"
     }
 }

@@ -22,4 +22,5 @@
     <color name="bk_btn_utama">#2F5F9E</color>
     <color name="bk_garis_pilih">#4A5A70</color>
     <color name="bk_naik">#6EE7A0</color>
+    <color name="bk_on_titik">#10151C</color>
 </resources>
