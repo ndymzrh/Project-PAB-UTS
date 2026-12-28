@@ -1,256 +1,391 @@
-/**
- * Server pengirim notifikasi Annova AutoCare (Cloudflare Workers).
- *
- * POST  Authorization: Bearer <Firebase ID token>, dengan salah satu body:
- *   {"bookingId":"BK-..."}              staf mengubah status  -> perangkat pelanggan
- *   {"bookingId":"BK-...","baru":true}  pelanggan baru booking -> topik "staf"
- *   {"promoId":"KODE"}                  staf menambah promo    -> topik "promo"
- *
- * Data dibaca dari Firestore memakai token pemanggil, jadi aturan keamanan Firestore tetap
- * berlaku dan token palsu ditolak. Teks notifikasi disusun di sini, bukan dikirim aplikasi.
- *
- * Secret yang wajib diisi di Cloudflare: FCM_SERVICE_ACCOUNT (isi file JSON service account).
- */
+    /**
+     * Server pengirim notifikasi Annova AutoCare (Cloudflare Workers).
+     *
+     * POST  Authorization: Bearer <Firebase ID token>, dengan salah satu body:
+     *   {"bookingId":"BK-..."}              staf mengubah status  -> perangkat pelanggan
+     *   {"bookingId":"BK-...","baru":true}  pelanggan baru booking -> topik "staf"
+     *   {"promoId":"KODE"}                  staf menambah promo    -> topik "promo"
+     *
+     * Data dibaca dari Firestore memakai token pemanggil, jadi aturan keamanan Firestore tetap
+     * berlaku dan token palsu ditolak. Teks notifikasi disusun di sini, bukan dikirim aplikasi.
+     *
+     * Selain push, worker juga menulis notifikasi dalam aplikasi (users/{uid}/notifications) memakai
+     * akun layanan, supaya riwayatnya sudah ada walau aplikasi penerima sedang tertutup. ID dokumennya
+     * sama dengan yang dibuat aplikasi (status_<booking>_<STATUS>, staf_baru_<booking>), jadi tidak dobel.
+     * Penulisan ini hanya berjalan setelah pemanggil lolos pemeriksaan di atas dan gagalnya tidak
+     * membatalkan push.
+     *
+     * Secret yang wajib diisi di Cloudflare: FCM_SERVICE_ACCOUNT (isi file JSON service account).
+     */
 
-const BATAS_UMUR_MS = 5 * 60 * 1000;
+    const BATAS_UMUR_MS = 5 * 60 * 1000;
 
-export default {
-  async fetch(request, env) {
-    if (request.method !== 'POST') return balas(405, 'Gunakan POST');
-    try {
-      return await kirimNotifikasi(request, env);
-    } catch (e) {
-      console.error(e);
-      return balas(500, 'Gagal mengirim notifikasi');
+    export default {
+      async fetch(request, env) {
+        if (request.method !== 'POST') return balas(405, 'Gunakan POST');
+        try {
+          return await kirimNotifikasi(request, env);
+        } catch (e) {
+          console.error(e);
+          return balas(500, 'Gagal mengirim notifikasi');
+        }
+      },
+    };
+
+    async function kirimNotifikasi(request, env) {
+      const akun = JSON.parse(env.FCM_SERVICE_ACCOUNT);
+      const idToken = (request.headers.get('Authorization') || '').replace(/^Bearer /, '');
+      const uid = uidDari(idToken);
+      if (!uid) return balas(401, 'Belum login');
+
+      const body = (await request.json().catch(() => null)) || {};
+      const dasar = `https://firestore.googleapis.com/v1/projects/${akun.project_id}/databases/(default)/documents`;
+      const baca = (path) =>
+        fetch(`${dasar}/${path}`, { headers: { Authorization: `Bearer ${idToken}` } });
+      const konteks = { akun, uid, baca, dasar };
+
+      if (idSah(body.promoId)) return promoBaru(konteks, body.promoId);
+      if (!idSah(body.bookingId)) return balas(400, 'Permintaan tidak valid');
+      return body.baru === true
+        ? bookingBaru(konteks, body.bookingId)
+        : statusBooking(konteks, body.bookingId);
     }
-  },
-};
 
-async function kirimNotifikasi(request, env) {
-  const akun = JSON.parse(env.FCM_SERVICE_ACCOUNT);
-  const idToken = (request.headers.get('Authorization') || '').replace(/^Bearer /, '');
-  const uid = uidDari(idToken);
-  if (!uid) return balas(401, 'Belum login');
+    async function staf({ uid, baca }) {
+      const res = await baca(`users/${encodeURIComponent(uid)}`);
+      if (!res.ok) return false;
+      const role = teks(await res.json(), 'role');
+      return role === 'petugas' || role === 'pemilik';
+    }
 
-  const body = (await request.json().catch(() => null)) || {};
-  const dasar = `https://firestore.googleapis.com/v1/projects/${akun.project_id}/databases/(default)/documents`;
-  const baca = (path) =>
-    fetch(`${dasar}/${path}`, { headers: { Authorization: `Bearer ${idToken}` } });
-  const konteks = { akun, uid, baca };
+    /** Perubahan status oleh staf, dikirim ke perangkat pelanggan pemilik booking. */
+    async function statusBooking(konteks, bookingId) {
+      if (!(await staf(konteks))) return balas(403, 'Hanya staf');
+      const { akun, baca } = konteks;
 
-  if (idSah(body.promoId)) return promoBaru(konteks, body.promoId);
-  if (!idSah(body.bookingId)) return balas(400, 'Permintaan tidak valid');
-  return body.baru === true
-    ? bookingBaru(konteks, body.bookingId)
-    : statusBooking(konteks, body.bookingId);
-}
+      const res = await baca(`bookings/${bookingId}`);
+      if (!res.ok) return balas(404, 'Booking tidak ditemukan');
+      const booking = await res.json();
+      if (!baruSaja(booking.fields?.updatedAt?.timestampValue)) {
+        return balas(409, 'Status tidak baru saja berubah');
+      }
 
-async function staf({ uid, baca }) {
-  const res = await baca(`users/${encodeURIComponent(uid)}`);
-  if (!res.ok) return false;
-  const role = teks(await res.json(), 'role');
-  return role === 'petugas' || role === 'pemilik';
-}
+      const pesan = isiPesan(booking, bookingId);
+      const customerId = teks(booking, 'customerId');
+      if (!pesan || !customerId) return balas(200, 'Tidak ada yang perlu dikirim');
 
-/** Perubahan status oleh staf, dikirim ke perangkat pelanggan pemilik booking. */
-async function statusBooking(konteks, bookingId) {
-  if (!(await staf(konteks))) return balas(403, 'Hanya staf');
-  const { akun, baca } = konteks;
+      // Riwayat di halaman Notifikasi pelanggan, walau aplikasinya sedang tertutup
+      const status = teks(booking, 'status');
+      await simpanNotifikasi(konteks, [customerId], `status_${bookingId}_${status}`, {
+        judul: pesan.judul,
+        isi: pesan.isi,
+        kategori: kategoriStatus(status),
+        aksi_label: aksiStatus(status).label,
+        aksi_target: aksiStatus(status).target,
+        booking_id: bookingId,
+      }, booking.fields?.updatedAt?.timestampValue);
 
-  const res = await baca(`bookings/${bookingId}`);
-  if (!res.ok) return balas(404, 'Booking tidak ditemukan');
-  const booking = await res.json();
-  if (!baruSaja(booking.fields?.updatedAt?.timestampValue)) {
-    return balas(409, 'Status tidak baru saja berubah');
-  }
+      const resToken = await baca(`users/${encodeURIComponent(customerId)}/fcmTokens`);
+      if (!resToken.ok) return balas(502, 'Gagal membaca token pelanggan');
+      const daftar = ((await resToken.json()).documents || []).map((d) => d.name.split('/').pop());
+      if (daftar.length === 0) return balas(200, 'Pelanggan belum punya perangkat terdaftar');
 
-  const pesan = isiPesan(booking, bookingId);
-  const customerId = teks(booking, 'customerId');
-  if (!pesan || !customerId) return balas(200, 'Tidak ada yang perlu dikirim');
+      // Paket gratis Cloudflare membatasi jumlah permintaan keluar, jadi perangkat dibatasi.
+      const terkirim = await kirimFcm(
+        akun, daftar.slice(0, 10).map((token) => ({ token })), pesan, bookingId, { bookingId },
+      );
+      return balas(200, `Terkirim ke ${terkirim} perangkat`);
+    }
 
-  const resToken = await baca(`users/${encodeURIComponent(customerId)}/fcmTokens`);
-  if (!resToken.ok) return balas(502, 'Gagal membaca token pelanggan');
-  const daftar = ((await resToken.json()).documents || []).map((d) => d.name.split('/').pop());
-  if (daftar.length === 0) return balas(200, 'Pelanggan belum punya perangkat terdaftar');
+    /** Pelanggan baru saja membuat booking, dikirim ke semua petugas. */
+    async function bookingBaru(konteks, bookingId) {
+      const { akun, uid, baca } = konteks;
+      const res = await baca(`bookings/${bookingId}`);
+      if (!res.ok) return balas(404, 'Booking tidak ditemukan');
+      const booking = await res.json();
+      if (teks(booking, 'customerId') !== uid) return balas(403, 'Bukan booking Anda');
+      if (teks(booking, 'status') !== 'MENUNGGU_KONFIRMASI' || !baruSaja(booking.createTime)) {
+        return balas(409, 'Bukan booking baru');
+      }
 
-  // Paket gratis Cloudflare membatasi jumlah permintaan keluar, jadi perangkat dibatasi.
-  const terkirim = await kirimFcm(
-    akun, daftar.slice(0, 10).map((token) => ({ token })), pesan, bookingId, { bookingId },
-  );
-  return balas(200, `Terkirim ke ${terkirim} perangkat`);
-}
+      // Topik bisa diikuti siapa saja yang memakai aplikasi, jadi nama dan plat tidak dicantumkan.
+      const pesan = {
+        judul: 'Booking baru masuk',
+        isi: `Jadwal ${teks(booking, 'bookingDate')}, ${teks(booking, 'bookingTime')} di ${teks(booking, 'workshopName')}. Menunggu konfirmasi.`,
+      };
+      // Pemilik mengikuti 'staf_semua'; petugas hanya mengikuti topik bengkelnya.
+      const tujuan = [{ topic: 'staf_semua' }];
+      const idBengkel = teks(booking, 'workshopId');
+      if (idBengkel) tujuan.push({ topic: topikBengkel(idBengkel) });
+      const terkirim = await kirimFcm(akun, tujuan, pesan, bookingId, {
+        bookingId, tujuan: 'booking_staf',
+      });
 
-/** Pelanggan baru saja membuat booking, dikirim ke semua petugas. */
-async function bookingBaru({ akun, uid, baca }, bookingId) {
-  const res = await baca(`bookings/${bookingId}`);
-  if (!res.ok) return balas(404, 'Booking tidak ditemukan');
-  const booking = await res.json();
-  if (teks(booking, 'customerId') !== uid) return balas(403, 'Bukan booking Anda');
-  if (teks(booking, 'status') !== 'MENUNGGU_KONFIRMASI' || !baruSaja(booking.createTime)) {
-    return balas(409, 'Bukan booking baru');
-  }
+      // Riwayat di halaman Notifikasi: semua pemilik aktif dan petugas aktif di bengkel itu
+      try {
+        const penerima = await stafPenerima(konteks, idBengkel);
+        const kendaraan = [teks(booking, 'vehicleName'), teks(booking, 'plateNumber')].filter(Boolean).join(' • ') || 'kendaraan';
+        await simpanNotifikasi(konteks, penerima, `staf_baru_${bookingId}`, {
+          judul: 'Booking Baru Menunggu Konfirmasi',
+          isi: `${teks(booking, 'customerName') || 'Pelanggan'} memesan ${namaLayanan(booking) || 'servis'} untuk ${kendaraan} di ${teks(booking, 'workshopName') || 'bengkel'}, jadwal ${teks(booking, 'bookingDate')}, ${teks(booking, 'bookingTime')}.`,
+          kategori: 'booking',
+          aksi_label: 'Buka Daftar Booking →',
+          aksi_target: 'booking_staf',
+          booking_id: bookingId,
+        }, booking.createTime);
+      } catch (e) {
+        console.warn('Notifikasi dalam aplikasi gagal', e);
+      }
+      return terkirim ? balas(200, 'Terkirim ke petugas') : balas(502, 'Gagal mengirim');
+    }
 
-  // Topik bisa diikuti siapa saja yang memakai aplikasi, jadi nama dan plat tidak dicantumkan.
-  const pesan = {
-    judul: 'Booking baru masuk',
-    isi: `Jadwal ${teks(booking, 'bookingDate')}, ${teks(booking, 'bookingTime')} di ${teks(booking, 'workshopName')}. Menunggu konfirmasi.`,
-  };
-  // Pemilik mengikuti 'staf_semua'; petugas hanya mengikuti topik bengkelnya.
-  const tujuan = [{ topic: 'staf_semua' }];
-  const idBengkel = teks(booking, 'workshopId');
-  if (idBengkel) tujuan.push({ topic: topikBengkel(idBengkel) });
-  const terkirim = await kirimFcm(akun, tujuan, pesan, bookingId, {
-    bookingId, tujuan: 'booking_staf',
-  });
-  return terkirim ? balas(200, 'Terkirim ke petugas') : balas(502, 'Gagal mengirim');
-}
+    /** Promo yang baru ditambahkan staf, dikirim ke semua pelanggan. */
+    async function promoBaru(konteks, promoId) {
+      if (!(await staf(konteks))) return balas(403, 'Hanya staf');
 
-/** Promo yang baru ditambahkan staf, dikirim ke semua pelanggan. */
-async function promoBaru(konteks, promoId) {
-  if (!(await staf(konteks))) return balas(403, 'Hanya staf');
+      const res = await konteks.baca(`promos/${encodeURIComponent(promoId)}`);
+      if (!res.ok) return balas(404, 'Promo tidak ditemukan');
+      const promo = await res.json();
+      if (!baruSaja(promo.createTime)) return balas(409, 'Bukan promo baru');
 
-  const res = await konteks.baca(`promos/${encodeURIComponent(promoId)}`);
-  if (!res.ok) return balas(404, 'Promo tidak ditemukan');
-  const promo = await res.json();
-  if (!baruSaja(promo.createTime)) return balas(409, 'Bukan promo baru');
+      const berakhir = Number(promo.fields?.berakhir?.integerValue || 0);
+      const sampai = berakhir
+        ? ` Berlaku sampai ${new Date(berakhir).toLocaleDateString('id-ID', {
+            day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta',
+          })}.`
+        : '';
+      const pesan = {
+        judul: `Promo baru: ${teks(promo, 'judul')}`,
+        isi: `Pakai kode ${teks(promo, 'kode')}.${sampai}`,
+      };
+      const terkirim = await kirimFcm(konteks.akun, [{ topic: 'promo' }], pesan, `promo-${promoId}`, {
+        tujuan: 'promo',
+      });
 
-  const berakhir = Number(promo.fields?.berakhir?.integerValue || 0);
-  const sampai = berakhir
-    ? ` Berlaku sampai ${new Date(berakhir).toLocaleDateString('id-ID', {
-        day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta',
-      })}.`
-    : '';
-  const pesan = {
-    judul: `Promo baru: ${teks(promo, 'judul')}`,
-    isi: `Pakai kode ${teks(promo, 'kode')}.${sampai}`,
-  };
-  const terkirim = await kirimFcm(konteks.akun, [{ topic: 'promo' }], pesan, `promo-${promoId}`, {
-    tujuan: 'promo',
-  });
-  return terkirim ? balas(200, 'Terkirim ke pelanggan') : balas(502, 'Gagal mengirim');
-}
+      try {
+        const pelanggan = await cariUid(konteks, { role: 'pengguna' }, 400);
+        await simpanNotifikasi(konteks, pelanggan, `promo_${promoId}`, {
+          judul: pesan.judul,
+          isi: pesan.isi,
+          kategori: 'promo',
+          aksi_label: 'Lihat Promo →',
+          aksi_target: 'promo',
+        }, promo.createTime, true);
+      } catch (e) {
+        console.warn('Notifikasi dalam aplikasi gagal', e);
+      }
+      return terkirim ? balas(200, 'Terkirim ke pelanggan') : balas(502, 'Gagal mengirim');
+    }
 
-async function kirimFcm(akun, tujuan, pesan, tag, data) {
-  const aksesGoogle = await tokenGoogle(akun);
-  let terkirim = 0;
-  for (const sasaran of tujuan) {
-    const res = await fetch(
-      `https://fcm.googleapis.com/v1/projects/${akun.project_id}/messages:send`,
-      {
+    /** Pemilik aktif dan petugas aktif di bengkel itu. */
+    async function stafPenerima(konteks, idBengkel) {
+      const pemilik = await cariUid(konteks, { role: 'pemilik' }, 50);
+      const petugas = idBengkel ? await cariUid(konteks, { role: 'petugas', workshopId: idBengkel }, 50) : [];
+      return [...new Set([...pemilik, ...petugas])];
+    }
+
+    /** uid pengguna yang cocok dengan semua pasangan field = nilai di [sama], tanpa yang nonaktif. */
+    async function cariUid({ akun, dasar }, sama, batas) {
+      const akses = await tokenGoogle(akun);
+      const filter = Object.entries(sama).map(([field, nilai]) => ({
+        fieldFilter: { field: { fieldPath: field }, op: 'EQUAL', value: { stringValue: nilai } },
+      }));
+      const res = await fetch(`${dasar}:runQuery`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${aksesGoogle}`, 'Content-Type': 'application/json' },
+        headers: { Authorization: `Bearer ${akses}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          message: {
-            ...sasaran,
-            notification: { title: pesan.judul, body: pesan.isi },
-            data,
-            android: { priority: 'HIGH', notification: { tag } },
+          structuredQuery: {
+            from: [{ collectionId: 'users' }],
+            where: filter.length === 1 ? filter[0] : { compositeFilter: { op: 'AND', filters: filter } },
+            select: { fields: [{ fieldPath: 'aktif' }] },
+            limit: batas,
           },
         }),
-      },
-    );
-    if (res.ok) terkirim++;
-    else console.warn('FCM', res.status, await res.text());
-  }
-  return terkirim;
-}
+      });
+      if (!res.ok) throw new Error(`Query ${res.status}: ${await res.text()}`);
+      return (await res.json())
+        .filter((baris) => baris.document && baris.document.fields?.aktif?.booleanValue !== false)
+        .map((baris) => baris.document.name.split('/').pop());
+    }
 
-/** Harus sama dengan namaTopikBengkel di PushHelper.kt. */
-function topikBengkel(idBengkel) {
-  return 'staf_' + idBengkel.replace(/[^A-Za-z0-9_-]/g, '_');
-}
+    /**
+     * Tulis satu notifikasi ke setiap uid. ID tetap, jadi tidak dobel dengan yang dibuat aplikasi.
+     * [timpa] true: satu permintaan commit untuk banyak penerima (promo). false: dibuat hanya bila
+     * belum ada, supaya yang sudah dibaca atau dihapus pengguna tidak muncul lagi.
+     */
+    async function simpanNotifikasi({ akun, dasar }, daftarUid, id, isi, waktu, timpa = false) {
+      if (daftarUid.length === 0) return;
+      const akses = await tokenGoogle(akun);
+      const fields = {};
+      for (const [k, v] of Object.entries(isi)) fields[k] = { stringValue: String(v) };
+      fields.waktu = { timestampValue: waktu || new Date().toISOString() };
+      fields.sumber = { stringValue: 'worker' }; // penanda: dibuat server, bukan aplikasi
+  fields.dibaca = { booleanValue: false };
+      fields.dihapus = { booleanValue: false };
+      const header = { Authorization: `Bearer ${akses}`, 'Content-Type': 'application/json' };
 
-function idSah(id) {
-  return typeof id === 'string' && /^[^/.]{1,64}$/.test(id);
-}
+      if (timpa) {
+        const akar = dasar.replace('https://firestore.googleapis.com/v1/', '');
+        for (let i = 0; i < daftarUid.length; i += 400) {
+          const writes = daftarUid.slice(i, i + 400).map((uid) => ({
+            update: { name: `${akar}/users/${uid}/notifications/${id}`, fields },
+          }));
+          const res = await fetch(`${dasar}:commit`, {
+            method: 'POST', headers: header, body: JSON.stringify({ writes }),
+          });
+          if (!res.ok) console.warn('Commit', res.status, await res.text());
+        }
+        return;
+      }
+      // Jumlah penerima kecil; batasi agar tidak melewati batas permintaan keluar paket gratis.
+      for (const uid of daftarUid.slice(0, 20)) {
+        const res = await fetch(
+          `${dasar}/users/${encodeURIComponent(uid)}/notifications?documentId=${encodeURIComponent(id)}`,
+          { method: 'POST', headers: header, body: JSON.stringify({ fields }) },
+        );
+        if (!res.ok && res.status !== 409) console.warn('Notifikasi', res.status, await res.text());
+      }
+    }
 
-function baruSaja(waktu) {
-  const t = Date.parse(waktu || '');
-  return !!t && Date.now() - t <= BATAS_UMUR_MS;
-}
+    /** Harus sama dengan BookingNotificationSync.kt. */
+    function kategoriStatus(status) {
+      return { SEDANG_DISERVIS: 'status_servis', SELESAI: 'servis_selesai' }[status] || 'booking';
+    }
 
-function isiPesan(booking, id) {
-  const nama = teks(booking, 'vehicleName') || 'Kendaraan Anda';
-  const plat = teks(booking, 'plateNumber');
-  const mobil = plat ? `${nama} (${plat})` : nama;
-  const jadwal = `${teks(booking, 'bookingDate')}, ${teks(booking, 'bookingTime')}`;
-  switch (teks(booking, 'status')) {
-    case 'DIKONFIRMASI':
-      return { judul: 'Booking servis dikonfirmasi', isi: `Jadwal ${mobil}: ${jadwal}. Kode #${id}.` };
-    case 'SEDANG_DISERVIS':
-      return { judul: 'Mobil sedang dikerjakan', isi: `${mobil} sedang diservis.` };
-    case 'SELESAI':
-      return { judul: 'Servis selesai', isi: `${mobil} siap diambil.${poin(booking)}` };
-    case 'DITOLAK':
-      return { judul: 'Booking ditolak', isi: `Booking #${id} untuk ${mobil} tidak dapat diproses.` };
-    case 'DIBATALKAN':
-      return { judul: 'Booking dibatalkan', isi: `Booking #${id} untuk ${mobil} dibatalkan.` };
-    default:
-      return null;
-  }
-}
+    function aksiStatus(status) {
+      return {
+        DIKONFIRMASI: { label: 'Lihat Detail Booking →', target: 'booking' },
+        SEDANG_DISERVIS: { label: 'Lihat Status Servis →', target: 'status_servis' },
+        SELESAI: { label: 'Rincian Tagihan & Garansi →', target: 'riwayat' },
+      }[status] || { label: '', target: '' };
+    }
 
-function poin(booking) {
-  const jumlah = Number(booking.fields?.awardedPoints?.integerValue || 0);
-  return jumlah > 0 ? ` Anda mendapat ${jumlah.toLocaleString('id-ID')} poin.` : '';
-}
+    function namaLayanan(booking) {
+      const daftar = booking.fields?.serviceDetails?.arrayValue?.values || [];
+      return daftar.map((x) => x.mapValue?.fields?.nama?.stringValue).filter(Boolean).join(', ');
+    }
 
-/** Ambil uid dari ID token. Keaslian token diperiksa Firestore saat token dipakai membaca. */
-function uidDari(idToken) {
-  try {
-    const bagian = idToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    return JSON.parse(atob(bagian)).user_id || null;
-  } catch {
-    return null;
-  }
-}
+    async function kirimFcm(akun, tujuan, pesan, tag, data) {
+      const aksesGoogle = await tokenGoogle(akun);
+      let terkirim = 0;
+      for (const sasaran of tujuan) {
+        const res = await fetch(
+          `https://fcm.googleapis.com/v1/projects/${akun.project_id}/messages:send`,
+          {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${aksesGoogle}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: {
+                ...sasaran,
+                notification: { title: pesan.judul, body: pesan.isi },
+                data,
+                android: { priority: 'HIGH', notification: { tag } },
+              },
+            }),
+          },
+        );
+        if (res.ok) terkirim++;
+        else console.warn('FCM', res.status, await res.text());
+      }
+      return terkirim;
+    }
 
-/** Tukar kunci service account menjadi access token untuk FCM. */
-async function tokenGoogle(akun) {
-  const sekarang = Math.floor(Date.now() / 1000);
-  const isi = `${b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))}.${b64url(
-    JSON.stringify({
-      iss: akun.client_email,
-      scope: 'https://www.googleapis.com/auth/firebase.messaging',
-      aud: 'https://oauth2.googleapis.com/token',
-      iat: sekarang,
-      exp: sekarang + 3600,
-    }),
-  )}`;
+    /** Harus sama dengan namaTopikBengkel di PushHelper.kt. */
+    function topikBengkel(idBengkel) {
+      return 'staf_' + idBengkel.replace(/[^A-Za-z0-9_-]/g, '_');
+    }
 
-  const der = Uint8Array.from(
-    atob(akun.private_key.replace(/-----[^-]+-----|\s/g, '')),
-    (c) => c.charCodeAt(0),
-  );
-  const kunci = await crypto.subtle.importKey(
-    'pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign'],
-  );
-  const tanda = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', kunci, new TextEncoder().encode(isi));
-  const jwt = `${isi}.${b64url(new Uint8Array(tanda))}`;
+    function idSah(id) {
+      return typeof id === 'string' && /^[^/.]{1,64}$/.test(id);
+    }
 
-  const res = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    body: new URLSearchParams({
-      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-      assertion: jwt,
-    }),
-  });
-  if (!res.ok) throw new Error(`OAuth ${res.status}: ${await res.text()}`);
-  return (await res.json()).access_token;
-}
+    function baruSaja(waktu) {
+      const t = Date.parse(waktu || '');
+      return !!t && Date.now() - t <= BATAS_UMUR_MS;
+    }
 
-function b64url(data) {
-  const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
-  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
+    function isiPesan(booking, id) {
+      const nama = teks(booking, 'vehicleName') || 'Kendaraan Anda';
+      const plat = teks(booking, 'plateNumber');
+      const mobil = plat ? `${nama} (${plat})` : nama;
+      const jadwal = `${teks(booking, 'bookingDate')}, ${teks(booking, 'bookingTime')}`;
+      switch (teks(booking, 'status')) {
+        case 'DIKONFIRMASI':
+          return { judul: 'Booking servis dikonfirmasi', isi: `Jadwal ${mobil}: ${jadwal}. Kode #${id}.` };
+        case 'SEDANG_DISERVIS':
+          return { judul: 'Mobil sedang dikerjakan', isi: `${mobil} sedang diservis.` };
+        case 'SELESAI':
+          return { judul: 'Servis selesai', isi: `${mobil} siap diambil.${poin(booking)}` };
+        case 'DITOLAK':
+          return { judul: 'Booking ditolak', isi: `Booking #${id} untuk ${mobil} tidak dapat diproses.` };
+        case 'DIBATALKAN':
+          return { judul: 'Booking dibatalkan', isi: `Booking #${id} untuk ${mobil} dibatalkan.` };
+        default:
+          return null;
+      }
+    }
 
-function teks(dokumen, field) {
-  return dokumen.fields?.[field]?.stringValue || '';
-}
+    function poin(booking) {
+      const jumlah = Number(booking.fields?.awardedPoints?.integerValue || 0);
+      return jumlah > 0 ? ` Anda mendapat ${jumlah.toLocaleString('id-ID')} poin.` : '';
+    }
 
-function balas(status, pesan) {
-  return new Response(JSON.stringify({ pesan }), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
+    /** Ambil uid dari ID token. Keaslian token diperiksa Firestore saat token dipakai membaca. */
+    function uidDari(idToken) {
+      try {
+        const bagian = idToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        return JSON.parse(atob(bagian)).user_id || null;
+      } catch {
+        return null;
+      }
+    }
+
+    /** Tukar kunci service account menjadi access token untuk FCM. */
+    async function tokenGoogle(akun) {
+      const sekarang = Math.floor(Date.now() / 1000);
+      const isi = `${b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))}.${b64url(
+        JSON.stringify({
+          iss: akun.client_email,
+          scope: 'https://www.googleapis.com/auth/firebase.messaging https://www.googleapis.com/auth/datastore',
+          aud: 'https://oauth2.googleapis.com/token',
+          iat: sekarang,
+          exp: sekarang + 3600,
+        }),
+      )}`;
+
+      const der = Uint8Array.from(
+        atob(akun.private_key.replace(/-----[^-]+-----|\s/g, '')),
+        (c) => c.charCodeAt(0),
+      );
+      const kunci = await crypto.subtle.importKey(
+        'pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign'],
+      );
+      const tanda = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', kunci, new TextEncoder().encode(isi));
+      const jwt = `${isi}.${b64url(new Uint8Array(tanda))}`;
+
+      const res = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        body: new URLSearchParams({
+          grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+          assertion: jwt,
+        }),
+      });
+      if (!res.ok) throw new Error(`OAuth ${res.status}: ${await res.text()}`);
+      return (await res.json()).access_token;
+    }
+
+    function b64url(data) {
+      const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
+      return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function teks(dokumen, field) {
+      return dokumen.fields?.[field]?.stringValue || '';
+    }
+
+    function balas(status, pesan) {
+      return new Response(JSON.stringify({ pesan }), {
+        status,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }

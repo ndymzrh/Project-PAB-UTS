@@ -52,6 +52,18 @@ class BengkelListAdapter(
 
         v.btnNavigasi.setOnClickListener { onNavigasi(b) }
 
+        // Peta kecil di kotak gambar; selama belum termuat, kotak hanya berisi pin
+        v.imgPeta.visibility = View.GONE
+        v.imgPeta.tag = b.id
+        val ctx = v.root.context
+        val px = (84 * ctx.resources.displayMetrics.density / 2).toInt().coerceIn(100, 300)
+        PetaStatis.muat(ctx, b.lat, b.lng, px, ctx.modeGelap()) { bmp ->
+            if (v.imgPeta.tag == b.id) {
+                v.imgPeta.setImageBitmap(bmp)
+                v.imgPeta.visibility = View.VISIBLE
+            }
+        }
+
         v.btnPilih.visibility = if (modePilih) View.VISIBLE else View.GONE
         v.btnPilih.setOnClickListener { onPilih(b) }
     }

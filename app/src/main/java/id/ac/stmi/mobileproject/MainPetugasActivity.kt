@@ -78,6 +78,7 @@ class MainPetugasActivity : AppCompatActivity() {
         binding.bottomNav.updatePadding(bottom = 0)
         // Penanda tab terpilih diganti gelembung sendiri
         binding.bottomNav.isItemActiveIndicatorEnabled = false
+        aturRuangBawahNav(binding.navContainer)
         ViewCompat.requestApplyInsets(binding.main)
 
         val awal = savedInstanceState?.getInt(KEY_TAB)

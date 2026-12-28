@@ -88,7 +88,7 @@ class AccountPetugasFragment : Fragment() {
         pasangInsetAtas(view)
 
         bindViews(view)
-        setupTopBar(showNotificationDot = false) // Mengikuti HomePetugasFragment
+        setupTopBar(showNotificationDot = false, tampilkanBantuan = false) // Mengikuti HomePetugasFragment
         buildMenu()
         setupClicks()
     }

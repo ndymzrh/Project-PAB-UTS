@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Satu Activity untuk empat tab pelanggan. Bilah bawah tetap di sini, hanya isi di atasnya yang berganti. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
@@ -8,20 +8,19 @@
     android:layout_height="match_parent"
     android:background="@color/bk_bg_screen"
     android:clipChildren="false"
-    android:orientation="vertical"
     tools:context=".MainCustomerActivity">
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/fragmentContainer"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_height="match_parent" />
 
     <!-- Bilah bawah melayang: kapsul dengan jarak dari tepi layar. Padding bawah = inset sistem + jarak. -->
     <FrameLayout
         android:id="@+id/navContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
         android:clipChildren="false"
         android:clipToPadding="false"
         android:paddingStart="14dp"
@@ -84,4 +83,4 @@
             app:elevation="16dp"
             app:tint="@android:color/white" />
     </FrameLayout>
-</LinearLayout>
+</FrameLayout>

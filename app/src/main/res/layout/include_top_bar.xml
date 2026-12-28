@@ -5,7 +5,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@color/bk_surface"
-    app:elevation="0dp">
+    app:elevation="0dp"
+    app:liftOnScroll="false"
+    app:liftOnScrollColor="@color/bk_surface">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/topBar"

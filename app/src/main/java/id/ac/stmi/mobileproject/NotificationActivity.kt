@@ -290,6 +290,7 @@ class NotificationActivity : AppCompatActivity() {
     private fun openAction(item: NotificationItem) {
         markRead(item)
         when (item.aksiTarget) {
+            "booking_staf" -> startActivity(MainPetugasActivity.intent(this, R.id.nav_booking))
             "promo" -> startActivity(MainCustomerActivity.intent(this, R.id.nav_promo))
             "booking", "status_servis" -> bukaBooking(
                 item.bookingId, BookingSuccessActivity::class.java, BookingSuccessActivity.EXTRA_BOOKING_ID

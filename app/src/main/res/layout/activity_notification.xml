@@ -94,24 +94,35 @@
             android:layout_height="1dp"
             android:layout_weight="1" />
 
-        <TextView
+        <LinearLayout
             android:id="@+id/btnMarkAll"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="40dp"
             android:background="@drawable/bg_status_chip"
             android:clickable="true"
-            android:drawableStart="@drawable/ic_svc_check"
-            android:drawablePadding="6dp"
-            android:drawableTint="@color/bk_primary"
             android:focusable="true"
-            android:paddingStart="12dp"
-            android:paddingTop="8dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="8dp"
-            android:text="Tandai Semua Dibaca"
-            android:textColor="@color/bk_primary"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="16dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_svc_check"
+                app:tint="@color/bk_primary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:includeFontPadding="false"
+                android:text="Tandai Semua Dibaca"
+                android:textColor="@color/bk_primary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- ============ FILTER CHIP (geser kanan-kiri) ============ -->

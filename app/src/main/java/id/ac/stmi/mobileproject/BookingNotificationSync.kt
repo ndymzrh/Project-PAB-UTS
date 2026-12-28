@@ -35,13 +35,59 @@ object BookingNotificationSync {
         val db = FirebaseFirestore.getInstance()
         PushHelper.daftarkan(activity.applicationContext)
 
-        (activity as? androidx.lifecycle.LifecycleOwner)?.observeWhileStarted {
-            db.collection(BookingRepository.COLLECTION)
-                .whereEqualTo("customerId", uid)
-                .addSnapshotListener { snap, error ->
-                    if (error != null || snap == null) return@addSnapshotListener
-                    snap.documents.forEach { sync(db, uid, it) }
+        // Staf (petugas dan pemilik) menerima notifikasi booking baru di bengkelnya;
+        // pelanggan menerima kabar perubahan status bookingnya sendiri.
+        StaffRepository.muatScope { scope ->
+            val owner = activity as? androidx.lifecycle.LifecycleOwner ?: return@muatScope
+            val staf = scope != null && scope.aktif && (scope.pemilik || scope.workshopId.isNotBlank())
+            if (staf) {
+                owner.observeWhileStarted {
+                    BookingRepository.listenBookingBengkel(
+                        scope!!.filterBengkel,
+                        onResult = { daftar -> daftar.forEach { syncStaf(db, uid, it) } },
+                        onError = { }
+                    )
                 }
+            } else if (scope == null || !scope.pemilik) {
+                owner.observeWhileStarted {
+                    db.collection(BookingRepository.COLLECTION)
+                        .whereEqualTo("customerId", uid)
+                        .addSnapshotListener { snap, error ->
+                            if (error != null || snap == null) return@addSnapshotListener
+                            snap.documents.forEach { sync(db, uid, it) }
+                        }
+                }
+            }
+        }
+    }
+
+    /** Booking baru yang menunggu konfirmasi jadi notifikasi di akun staf bengkel itu. */
+    private fun syncStaf(db: FirebaseFirestore, uid: String, b: BookingRecord) {
+        if (b.status != BookingStatus.MENUNGGU_KONFIRMASI) return
+        val dibuat = b.createdAt
+        if (dibuat != null && System.currentTimeMillis() - dibuat.toDate().time > MAX_AGE_MS) return
+
+        val kendaraan = listOf(b.vehicleName, b.plateNumber).filter { it.isNotBlank() }
+            .joinToString(" • ").ifBlank { "kendaraan" }
+        val ref = db.collection("users").document(uid)
+            .collection("notifications").document("staf_baru_${b.id}")
+        val data = hashMapOf<String, Any>(
+            "judul" to "Booking Baru Menunggu Konfirmasi",
+            "isi" to "${b.customerName.ifBlank { "Pelanggan" }} memesan ${b.serviceNames.ifBlank { "servis" }} " +
+                "untuk $kendaraan di ${b.workshopName.ifBlank { "bengkel" }}, jadwal ${b.scheduleText}.",
+            "kategori" to "booking",
+            "aksi_label" to "Buka Daftar Booking →",
+            "aksi_target" to "booking_staf",
+            "booking_id" to b.id,
+            "sumber" to "aplikasi",
+            "waktu" to (dibuat ?: FieldValue.serverTimestamp()),
+            "dibaca" to false,
+            "dihapus" to false
+        )
+        db.runTransaction { tx ->
+            // Sudah ada (termasuk yang sudah dibaca atau dihapus) -> jangan dibuat lagi
+            if (!tx.get(ref).exists()) tx.set(ref, data)
+            null
         }
     }
 

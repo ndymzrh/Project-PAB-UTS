@@ -37,6 +37,7 @@ fun Activity.setupTopBar(
 /** Versi untuk Fragment: top bar dicari di view fragment, listener mengikuti siklus view-nya. */
 fun androidx.fragment.app.Fragment.setupTopBar(
     showNotificationDot: Boolean = false,
+    tampilkanBantuan: Boolean = true,
     onSupport: () -> Unit = {
         requireContext().bukaWhatsAppCS("Halo Annova AutoCare, saya butuh bantuan.")
     },
@@ -48,6 +49,7 @@ fun androidx.fragment.app.Fragment.setupTopBar(
     activity = requireActivity(),
     root = requireView(),
     owner = viewLifecycleOwner,
+    tampilkanBantuan = tampilkanBantuan,
     onSupport = onSupport,
     onNotification = onNotification,
     onLogout = onLogout
@@ -58,12 +60,16 @@ private fun pasangTopBar(
     activity: Activity,
     root: View,
     owner: LifecycleOwner?,
+    tampilkanBantuan: Boolean = true,
     onSupport: () -> Unit,
     onNotification: () -> Unit,
     onLogout: () -> Unit
 ): BadgeDrawable? {
 
     val toolbar = root.findViewById<MaterialToolbar>(R.id.topBar) ?: return null
+
+    // Staf tidak butuh tombol bantuan ke CS; menunya milik pelanggan
+    toolbar.menu.findItem(R.id.action_support)?.isVisible = tampilkanBantuan
 
     toolbar.setOnMenuItemClickListener { item ->
         when (item.itemId) {

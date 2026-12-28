@@ -50,19 +50,19 @@ class BengkelCardAdapter(
         v.tvNama.text = b.nama
 
         v.tvJam.text = b.jamOperasional
-        v.tvJam.visibility = if (b.jamOperasional.isBlank()) View.GONE else View.VISIBLE
+        v.tvJam.visibility = if (b.jamOperasional.isBlank()) View.INVISIBLE else View.VISIBLE
 
         v.tvAlamat.text = b.alamat.ifBlank { "Alamat belum diisi" }
 
         v.tvTelepon.text = b.telepon
-        v.tvTelepon.visibility = if (b.telepon.isBlank()) View.GONE else View.VISIBLE
+        v.tvTelepon.visibility = if (b.telepon.isBlank()) View.INVISIBLE else View.VISIBLE
 
         val l = lokasi
         if (l != null) {
             v.tvJarak.text = Jarak.format(Jarak.meter(l.latitude, l.longitude, b.lat, b.lng))
             v.tvJarak.visibility = View.VISIBLE
         } else {
-            v.tvJarak.visibility = View.GONE
+            v.tvJarak.visibility = View.INVISIBLE
         }
 
         v.btnNavigasi.setOnClickListener { onNavigasi(b) }

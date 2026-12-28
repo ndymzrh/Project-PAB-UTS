@@ -46,7 +46,7 @@ class HomePetugasFragment : Fragment() {
 
         val uid = auth.currentUser?.uid ?: return
 
-        setupTopBar(showNotificationDot = false)
+        setupTopBar(showNotificationDot = false, tampilkanBantuan = false)
         setupClicks()
         loadStaff(uid)
     }

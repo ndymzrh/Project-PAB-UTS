@@ -6,6 +6,10 @@ Mengirim push notification:
 - booking baru: ke petugas
 - promo baru: ke pelanggan
 
+Selain push, worker menulis notifikasi dalam aplikasi (halaman Notifikasi) untuk pelanggan,
+petugas, dan pemilik, jadi riwayatnya ada walau aplikasi penerima tertutup.
+Akun layanan perlu izin Firestore (akun Firebase Admin SDK sudah punya).
+
 Tidak memakai Cloud Functions, jadi proyek Firebase tetap di paket Spark.
 
 ## Pemasangan

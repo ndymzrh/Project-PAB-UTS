@@ -30,6 +30,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="@color/bk_primary_text"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:textSize="17sp"
                     android:textStyle="bold" />
 
@@ -85,12 +87,12 @@
             android:orientation="horizontal">
 
             <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:layout_marginTop="1dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_map_pin"
-                app:tint="@color/bk_text_secondary" />
+                android:src="@drawable/ic_pin_custom" />
+
 
             <TextView
                 android:id="@+id/tvAlamat"
@@ -99,7 +101,8 @@
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
-                android:maxLines="3"
+                android:maxLines="2"
+                android:minLines="2"
                 android:textColor="@color/bk_text_secondary"
                 android:textSize="13sp" />
         </LinearLayout>

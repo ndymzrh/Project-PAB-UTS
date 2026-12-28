@@ -131,7 +131,7 @@ class BengkelFragment : Fragment() {
             binding.barAtas.updatePadding(top = atasAwal + bars.top)
             // Tab: bilah bawah ada di Activity pemilik tab, sisakan ruang untuk tombol Booking.
             // Mode pilih: tidak ada bilah bawah, jadi panel mengikuti inset navigasi sistem.
-            val bawah = if (berdiriSendiri) bars.bottom else dp(28)
+            val bawah = if (berdiriSendiri) bars.bottom else 0
             binding.panelBawah.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = bawah }
             insets
         }
@@ -181,7 +181,7 @@ class BengkelFragment : Fragment() {
 
         // Logo dan atribusi Mapbox wajib terlihat: angkat ke atas panel kartu
         binding.panelBawah.addOnLayoutChangeListener { panel, _, _, _, _, _, _, _, _ ->
-            val dariBawah = (binding.map.height - panel.top + dp(4)).coerceAtLeast(0).toFloat()
+            val dariBawah = (binding.map.height - (panel.top + binding.rvBengkel.top) + dp(4)).coerceAtLeast(0).toFloat()
             binding.map.logo.updateSettings { marginBottom = dariBawah }
             binding.map.attribution.updateSettings { marginBottom = dariBawah }
         }
