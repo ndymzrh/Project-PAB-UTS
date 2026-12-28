@@ -31,6 +31,8 @@ class PelangganDetailActivity : AppCompatActivity() {
     private lateinit var binding: ActivityPelangganDetailBinding
     private val db by lazy { FirebaseFirestore.getInstance() }
     private var listenerBooking: ListenerRegistration? = null
+    private val mobilMasuk by lazy { ListEntrance(binding.containerMobil) }
+    private val bookingMasuk by lazy { ListEntrance(binding.containerBooking) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -109,6 +111,7 @@ class PelangganDetailActivity : AppCompatActivity() {
                         .ifEmpty { "-" }
                     tambahBaris(binding.containerMobil, judul, sub)
                 }
+                mobilMasuk.onDataShown(urut.isNotEmpty())
             }
             .addOnFailureListener { gagal(it) }
     }
@@ -129,6 +132,7 @@ class PelangganDetailActivity : AppCompatActivity() {
                         "${booking.scheduleText} • Status: ${booking.status.label}"
                     )
                 }
+                bookingMasuk.onDataShown(bookings.isNotEmpty())
             },
             onError = { gagal(it) }
         )

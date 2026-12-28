@@ -1,6 +1,31 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.MobileProject" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Peran warna Material diisi palet aplikasi supaya tidak ada ungu bawaan -->
+        <item name="colorPrimary">@color/bk_primary_text</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/bk_chip_bg</item>
+        <item name="colorOnPrimaryContainer">@color/bk_primary</item>
+        <item name="colorSecondary">@color/bk_primary_text</item>
+        <item name="colorOnSecondary">@android:color/white</item>
+        <item name="colorSecondaryContainer">@color/bk_chip_bg</item>
+        <item name="colorOnSecondaryContainer">@color/bk_primary</item>
+        <item name="colorTertiary">@color/bk_accent</item>
+        <item name="colorOnTertiary">@android:color/white</item>
+        <item name="colorTertiaryContainer">@color/bk_chip_bg</item>
+        <item name="colorOnTertiaryContainer">@color/bk_primary</item>
+        <item name="colorSurface">@color/bk_surface</item>
+        <item name="colorOnSurface">@color/bk_text_primary</item>
+        <item name="colorSurfaceVariant">@color/bk_chip_neutral</item>
+        <item name="colorOnSurfaceVariant">@color/bk_text_secondary</item>
+        <item name="colorSurfaceContainerLowest">@color/bk_surface</item>
+        <item name="colorSurfaceContainerLow">@color/bk_surface</item>
+        <item name="colorSurfaceContainer">@color/bk_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/bk_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/bk_chip_neutral</item>
+        <item name="colorOutline">@color/bk_text_secondary</item>
+        <item name="colorOutlineVariant">@color/bk_stroke_soft</item>
+        <item name="android:colorBackground">@color/bk_bg_screen</item>
         <item name="materialCardViewStyle">@style/Widget.Annova.Card</item>
         <item name="android:windowAnimationStyle">@style/Annova.Transisi</item>
         <item name="android:windowBackground">@color/bk_bg_screen</item>

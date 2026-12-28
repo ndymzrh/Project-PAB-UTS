@@ -50,6 +50,7 @@ class KelolaStaffActivity : AppCompatActivity() {
     private var staf: List<StaffMember>? = null
     private var bengkel: List<Bengkel> = emptyList()
     private var filter = Filter.SEMUA
+    private val listEntrance by lazy { ListEntrance(binding.rvStaff) }
     private var kata = ""
     private var sibuk = false
 
@@ -137,6 +138,7 @@ class KelolaStaffActivity : AppCompatActivity() {
     }
 
     private fun pilihFilter(baru: Filter) {
+        if (filter != baru) listEntrance.replayOnNextData(if (baru.ordinal >= filter.ordinal) 1 else -1)
         filter = baru
         tampilkan()
         binding.rvStaff.scrollToPosition(0)
@@ -168,6 +170,7 @@ class KelolaStaffActivity : AppCompatActivity() {
             kata.isEmpty() || listOf(it.nama, it.email, it.nip).any { t -> t.lowercase().contains(kata) }
         }
         adapter.tampilkan(hasil) { namaBengkel(it) }
+        listEntrance.onDataShown(hasil.isNotEmpty())
         binding.progress.isVisible = false
         binding.tvTotal.text = "${hasil.size} staf ditampilkan"
         binding.tvEmpty.text = if (kata.isNotEmpty()) "Tidak ada staf yang cocok" else filter.teksKosong
@@ -175,7 +178,12 @@ class KelolaStaffActivity : AppCompatActivity() {
     }
 
     private fun aturChip(chip: TextView, aktif: Boolean) {
-        chip.setBackgroundResource(if (aktif) R.drawable.bg_filter_chip_on else R.drawable.bg_filter_chip_off)
+        if (aktif) {
+            chip.background = null // pil yang bergeser (PenggeserChip) menjadi latarnya
+            PenggeserChip.pilih(chip)
+        } else {
+            chip.setBackgroundResource(R.drawable.bg_chip_garis)
+        }
         chip.setTextColor(
             ContextCompat.getColor(this, if (aktif) android.R.color.white else R.color.bk_text_secondary)
         )

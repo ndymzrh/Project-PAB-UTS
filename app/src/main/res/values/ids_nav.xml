@@ -2,4 +2,5 @@
 <resources>
     <item name="tag_padding_asli" type="id" />
     <item name="tag_clip_terpasang" type="id" />
+    <item name="tag_pil_chip" type="id" />
 </resources>

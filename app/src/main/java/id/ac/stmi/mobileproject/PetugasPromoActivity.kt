@@ -22,6 +22,7 @@ import id.ac.stmi.mobileproject.databinding.ActivityPromoPetugasBinding
 class PetugasPromoActivity : AppCompatActivity() {
 
     private val listEntrance by lazy { ListEntrance(rvPromo) }
+    private var chipTerpilih = 0
 
     private lateinit var binding: ActivityPromoPetugasBinding
     private lateinit var adapter: PetugasPromoAdapter
@@ -93,6 +94,7 @@ class PetugasPromoActivity : AppCompatActivity() {
         }
 
         chipGroup.check(R.id.chipSemua)
+        chipTerpilih = 0
         chipGroup.setOnCheckedStateChangeListener { group, ids ->
             filter = when (ids.firstOrNull()) {
                 R.id.chipServis -> KategoriPromo.SERVIS
@@ -101,7 +103,9 @@ class PetugasPromoActivity : AppCompatActivity() {
                 else -> null // chipSemua
             }
             warnaiChip(group)
-            listEntrance.replayOnNextData()
+            val posisi = group.indexOfChild(group.findViewById(ids.first()))
+            listEntrance.replayOnNextData(if (posisi >= chipTerpilih) 1 else -1)
+            chipTerpilih = posisi
             render()
         }
         warnaiChip(chipGroup)
@@ -112,7 +116,8 @@ class PetugasPromoActivity : AppCompatActivity() {
         val navy = ContextCompat.getColor(this, R.color.bk_primary)
         for (i in 0 until group.childCount) {
             val c = group.getChildAt(i) as Chip
-            c.chipBackgroundColor = ColorStateList.valueOf(if (c.isChecked) navy else ContextCompat.getColor(this, R.color.bk_surface))
+            c.chipBackgroundColor = ColorStateList.valueOf(Color.TRANSPARENT)
+            if (c.isChecked) PenggeserChip.pilih(c)
             c.setTextColor(if (c.isChecked) Color.WHITE else ContextCompat.getColor(this, R.color.bk_primary_text))
         }
     }

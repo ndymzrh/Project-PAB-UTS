@@ -116,6 +116,7 @@ class DetailLayananActivity : AppCompatActivity() {
             row.tvStepDesc.text = langkah.deskripsi
             binding.layoutSteps.addView(row.root)
         }
+        ListEntrance(binding.layoutSteps).onDataShown(l.langkah.isNotEmpty())
 
         binding.tvTotal.text = l.hargaTampil
     }

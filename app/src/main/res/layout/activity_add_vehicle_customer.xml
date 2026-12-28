@@ -254,7 +254,8 @@
                             android:layout_height="wrap_content"
                             android:checked="true"
                             android:text="@string/manual"
-                            android:textColor="@color/bk_text_primary"
+                            android:textColor="@color/bk_chip_text_selector"
+                            app:checkedIconTint="@color/bk_primary"
                             app:chipBackgroundColor="@color/bk_chip_selector"
                             app:chipStrokeColor="@color/bk_stroke_soft" />
 
@@ -264,7 +265,8 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/otomatis"
-                            android:textColor="@color/bk_text_primary"
+                            android:textColor="@color/bk_chip_text_selector"
+                            app:checkedIconTint="@color/bk_primary"
                             app:chipBackgroundColor="@color/bk_chip_selector"
                             app:chipStrokeColor="@color/bk_stroke_soft" />
                     </com.google.android.material.chip.ChipGroup>
@@ -292,7 +294,8 @@
                             android:layout_height="wrap_content"
                             android:checked="true"
                             android:text="@string/bensin"
-                            android:textColor="@color/bk_text_primary"
+                            android:textColor="@color/bk_chip_text_selector"
+                            app:checkedIconTint="@color/bk_primary"
                             app:chipBackgroundColor="@color/bk_chip_selector"
                             app:chipStrokeColor="@color/bk_stroke_soft" />
 
@@ -302,7 +305,8 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/diesel"
-                            android:textColor="@color/bk_text_primary"
+                            android:textColor="@color/bk_chip_text_selector"
+                            app:checkedIconTint="@color/bk_primary"
                             app:chipBackgroundColor="@color/bk_chip_selector"
                             app:chipStrokeColor="@color/bk_stroke_soft" />
 
@@ -312,7 +316,8 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/hybrid"
-                            android:textColor="@color/bk_text_primary"
+                            android:textColor="@color/bk_chip_text_selector"
+                            app:checkedIconTint="@color/bk_primary"
                             app:chipBackgroundColor="@color/bk_chip_selector"
                             app:chipStrokeColor="@color/bk_stroke_soft" />
 
@@ -322,7 +327,8 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/listrik"
-                            android:textColor="@color/bk_text_primary"
+                            android:textColor="@color/bk_chip_text_selector"
+                            app:checkedIconTint="@color/bk_primary"
                             app:chipBackgroundColor="@color/bk_chip_selector"
                             app:chipStrokeColor="@color/bk_stroke_soft" />
                     </com.google.android.material.chip.ChipGroup>

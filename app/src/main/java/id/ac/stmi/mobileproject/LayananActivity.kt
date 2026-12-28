@@ -39,6 +39,8 @@ class LayananActivity : AppCompatActivity() {
     private var kataKunci = ""                          // isi kolom cari
     private val dipilih = linkedSetOf<String>()         // id layanan yang dipilih
     private val tombolBooking = mutableMapOf<String, MaterialButton>() // id -> tombol di kartunya
+    private val listEntrance by lazy { ListEntrance(binding.listServices) }
+    private var chipTerpilih = 0
     private var sudahMuat = false                       // true setelah data Firestore pertama tiba
 
     // Menerima hasil dari halaman Detail: kalau user menekan "Booking Layanan Ini",
@@ -181,6 +183,9 @@ class LayananActivity : AppCompatActivity() {
                 else -> null
             }
             warnaiChip(id)
+            val posisi = binding.chipGroupKategori.indexOfChild(binding.chipGroupKategori.findViewById(id))
+            listEntrance.replayOnNextData(if (posisi >= chipTerpilih) 1 else -1)
+            chipTerpilih = posisi
             tampilkanDaftar()
         }
     }
@@ -190,7 +195,8 @@ class LayananActivity : AppCompatActivity() {
         val primary = ContextCompat.getColor(this, R.color.bk_primary)
         semuaChip().forEach { chip ->
             val aktif = chip.id == idTerpilih
-            chip.chipBackgroundColor = ColorStateList.valueOf(if (aktif) primary else ContextCompat.getColor(this, R.color.bk_surface))
+            chip.chipBackgroundColor = ColorStateList.valueOf(Color.TRANSPARENT)
+            if (aktif) PenggeserChip.pilih(chip)
             chip.setTextColor(if (aktif) Color.WHITE else ContextCompat.getColor(this, R.color.bk_primary_text))
         }
     }
@@ -204,6 +210,7 @@ class LayananActivity : AppCompatActivity() {
         binding.listServices.removeAllViews()
         tombolBooking.clear()
         hasil.forEach { binding.listServices.addView(buatKartu(it)) }
+        listEntrance.onDataShown(hasil.isNotEmpty())
 
         // Beda pesan: petugas belum input layanan sama sekali vs hasil cari/filter kosong
         binding.tvKosong.setText(

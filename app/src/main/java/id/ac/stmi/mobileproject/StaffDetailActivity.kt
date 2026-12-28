@@ -54,6 +54,7 @@ class StaffDetailActivity : AppCompatActivity() {
     private val tanggal = SimpleDateFormat("d MMM yyyy, HH:mm", Locale("id", "ID"))
 
     private val uid by lazy { intent.getStringExtra(EXTRA_UID).orEmpty() }
+    private val riwayatMasuk by lazy { ListEntrance(binding.listRiwayat) }
     private var pemilik = false
     private var semuaStaf: List<StaffMember>? = null
     private var bengkel: List<Bengkel> = emptyList()
@@ -262,6 +263,7 @@ class StaffDetailActivity : AppCompatActivity() {
             item.tvTanggal.text = waktu(w)
             binding.listRiwayat.addView(item.root)
         }
+        riwayatMasuk.onDataShown(terbaru.isNotEmpty())
         binding.tvRiwayatKosong.isVisible = terbaru.isEmpty()
     }
 }

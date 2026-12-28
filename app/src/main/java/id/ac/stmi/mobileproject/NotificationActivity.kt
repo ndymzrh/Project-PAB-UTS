@@ -242,7 +242,10 @@ class NotificationActivity : AppCompatActivity() {
     }
 
     private fun setFilter(value: String) {
-        if (value != filter) listEntrance.replayOnNextData()
+        if (value != filter) {
+            val urut = listOf(FILTER_ALL, FILTER_SERVIS, FILTER_BOOKING, FILTER_INFO)
+            listEntrance.replayOnNextData(if (urut.indexOf(value) >= urut.indexOf(filter)) 1 else -1)
+        }
         filter = value
         styleChip(binding.chipAll, value == FILTER_ALL)
         styleChip(binding.chipServis, value == FILTER_SERVIS)
@@ -252,7 +255,12 @@ class NotificationActivity : AppCompatActivity() {
     }
 
     private fun styleChip(chip: TextView, selected: Boolean) {
-        chip.setBackgroundResource(if (selected) R.drawable.bg_ep_pill else R.drawable.bg_ep_chip_off)
+        if (selected) {
+            chip.background = null // pil yang bergeser (PenggeserChip) menjadi latarnya
+            PenggeserChip.pilih(chip, R.color.bk_chip_neutral)
+        } else {
+            chip.background = null
+        }
         chip.setTextColor(
             if (selected) ContextCompat.getColor(this, android.R.color.white)
             else ContextCompat.getColor(this, R.color.bk_text_secondary)

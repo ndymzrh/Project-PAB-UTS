@@ -22,6 +22,7 @@ class RiwayatPoinCustActivity : AppCompatActivity() {
     private val format = NumberFormat.getIntegerInstance(Locale("id", "ID"))
     private var listener: ListenerRegistration? = null
     private var allTransactions: List<PointsTransaction> = emptyList()
+    private val listEntrance by lazy { ListEntrance(binding.riwayatContainer) }
     private var selectedTab = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,6 +33,7 @@ class RiwayatPoinCustActivity : AppCompatActivity() {
         binding.btnBack.setOnClickListener { finish() }
         binding.tabFilter.addOnTabSelectedListener(object : com.google.android.material.tabs.TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: com.google.android.material.tabs.TabLayout.Tab) {
+                listEntrance.replayOnNextData(if (tab.position >= selectedTab) 1 else -1)
                 selectedTab = tab.position
                 render()
             }
@@ -92,6 +94,7 @@ class RiwayatPoinCustActivity : AppCompatActivity() {
             )
             binding.riwayatContainer.addView(row.root)
         }
+        listEntrance.onDataShown(filtered.isNotEmpty())
         binding.tvKosong.isVisible = filtered.isEmpty()
     }
 

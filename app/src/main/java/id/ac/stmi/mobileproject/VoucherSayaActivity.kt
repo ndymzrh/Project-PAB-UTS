@@ -65,8 +65,8 @@ class VoucherSayaActivity : AppCompatActivity() {
 
         binding.tabFilter.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
+                listEntrance.replayOnNextData(if (tab.position >= selectedTab) 1 else -1)
                 selectedTab = tab.position
-                listEntrance.replayOnNextData()
                 render()
             }
             override fun onTabUnselected(tab: TabLayout.Tab) {}

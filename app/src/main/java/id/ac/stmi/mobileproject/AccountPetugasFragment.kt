@@ -170,6 +170,7 @@ class AccountPetugasFragment : Fragment() {
                 })
             }
         }
+        ListEntrance(llMenuContainer).onDataShown(items.isNotEmpty())
     }
 
     private fun setupClicks() {

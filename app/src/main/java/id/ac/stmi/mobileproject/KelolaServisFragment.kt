@@ -141,8 +141,9 @@ class KelolaServisFragment : Fragment() {
 
     private fun pilihFilter(baru: Filter) {
         if (filter == baru) return
+        val arah = if (baru.ordinal >= (filter?.ordinal ?: 0)) 1 else -1
         filter = baru
-        listEntrance.replayOnNextData()
+        listEntrance.replayOnNextData(arah)
         tampilkan { binding.rvServis.scrollToPosition(0) }
     }
 
@@ -190,7 +191,12 @@ class KelolaServisFragment : Fragment() {
     }
 
     private fun aturChip(chip: TextView, aktif: Boolean) {
-        chip.setBackgroundResource(if (aktif) R.drawable.bg_filter_chip_on else R.drawable.bg_filter_chip_off)
+        if (aktif) {
+            chip.background = null // pil yang bergeser (PenggeserChip) menjadi latarnya
+            PenggeserChip.pilih(chip)
+        } else {
+            chip.setBackgroundResource(R.drawable.bg_chip_garis)
+        }
         chip.setTextColor(
             ContextCompat.getColor(requireContext(), if (aktif) android.R.color.white else R.color.bk_text_secondary)
         )

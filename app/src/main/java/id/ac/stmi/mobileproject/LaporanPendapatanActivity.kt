@@ -71,6 +71,8 @@ class LaporanPendapatanActivity : AppCompatActivity() {
     private var awal = 0L
     private var akhir = 0L
     private var chipAktif = R.id.chipBulanIni
+    private val harianMasuk by lazy { ListEntrance(llHarian) }
+    private val rincianMasuk by lazy { ListEntrance(llRows) }
     private var data: List<TransaksiPendapatan> = emptyList()
     private var requestKe = 0
 
@@ -188,6 +190,10 @@ class LaporanPendapatanActivity : AppCompatActivity() {
 
     private fun pasangChip(id: Int) {
         findViewById<TextView>(id).setOnClickListener {
+            val urut = listOf(R.id.chipHariIni, R.id.chip7Hari, R.id.chipBulanIni)
+            val arah = if (urut.indexOf(id) >= urut.indexOf(chipAktif)) 1 else -1
+            harianMasuk.replayOnNextData(arah)
+            rincianMasuk.replayOnNextData(arah)
             chipAktif = id
             aturStatusChip(id)
             terapkanPreset(id)
@@ -203,10 +209,11 @@ class LaporanPendapatanActivity : AppCompatActivity() {
             val chip = chips[i]
             val isSelected = (ids[i] == idAktif)
             if (isSelected) {
-                chip.setBackgroundResource(R.drawable.bg_filter_chip_on)
+                chip.background = null // pil yang bergeser (PenggeserChip) menjadi latarnya
+                PenggeserChip.pilih(chip)
                 chip.setTextColor(warna(android.R.color.white))
             } else {
-                chip.setBackgroundResource(R.drawable.bg_filter_chip_off)
+                chip.setBackgroundResource(R.drawable.bg_chip_garis)
                 chip.setTextColor(warna(R.color.bk_text_secondary))
             }
         }
@@ -327,6 +334,7 @@ class LaporanPendapatanActivity : AppCompatActivity() {
         tvJudulHarian.text = if (perBulan()) "PENDAPATAN PER BULAN" else "PENDAPATAN PER HARI"
 
         bangunRekap()
+        harianMasuk.onDataShown(llHarian.childCount > 0)
         bangunRincian()
     }
 
@@ -427,6 +435,7 @@ class LaporanPendapatanActivity : AppCompatActivity() {
                 })
             }
         }
+        rincianMasuk.onDataShown(llRows.childCount > 0)
         tvCatatan.text = if (data.size > MAX_PREVIEW)
             "Menampilkan $MAX_PREVIEW transaksi terbaru dari ${data.size}. File download berisi semuanya."
         else ""

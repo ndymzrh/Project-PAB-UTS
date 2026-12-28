@@ -31,6 +31,7 @@ class HomeFragment : Fragment() {
     private val auth by lazy { FirebaseAuth.getInstance() }
     private val db by lazy { FirebaseFirestore.getInstance() }
 
+    private val promoMasuk by lazy { ListEntrance(binding.promoContainer) }
     private var currentVehicle: Vehicle? = null
     private var userReg: ListenerRegistration? = null
     private var vehiclesReg: ListenerRegistration? = null
@@ -164,6 +165,7 @@ class HomeFragment : Fragment() {
             }
             wadah.addView(kartu)
         }
+        promoMasuk.onDataShown(aktif.isNotEmpty())
     }
 
     /** Nama + poin dari dokumen users/{uid} (realtime) */

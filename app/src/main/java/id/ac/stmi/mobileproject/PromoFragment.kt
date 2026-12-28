@@ -21,6 +21,7 @@ import java.util.Locale
 class PromoFragment : Fragment() {
 
     private val listEntrance by lazy { ListEntrance(binding.rvPromo) }
+    private var chipTerpilih = 0
 
     private var _binding: ActivityPromoCustomerBinding? = null
     private val binding get() = _binding!!
@@ -189,7 +190,7 @@ class PromoFragment : Fragment() {
         }
 
         binding.chipGroupKategori
-            .setOnCheckedStateChangeListener { _, checkedIds ->
+            .setOnCheckedStateChangeListener { grup, checkedIds ->
 
                 val checkedId = checkedIds.firstOrNull()
                     ?: return@setOnCheckedStateChangeListener
@@ -205,7 +206,9 @@ class PromoFragment : Fragment() {
                     else -> null // chipSemua
                 }
 
-                listEntrance.replayOnNextData()
+                val posisi = grup.indexOfChild(grup.findViewById(checkedId))
+                listEntrance.replayOnNextData(if (posisi >= chipTerpilih) 1 else -1)
+                chipTerpilih = posisi
                 render()
             }
     }
@@ -214,7 +217,8 @@ class PromoFragment : Fragment() {
         val primary = ContextCompat.getColor(requireContext(), R.color.bk_primary)
 
         chip.chipBackgroundColor =
-            ColorStateList.valueOf(if (selected) primary else ContextCompat.getColor(requireContext(), R.color.bk_surface))
+            ColorStateList.valueOf(Color.TRANSPARENT)
+        if (selected) PenggeserChip.pilih(chip)
 
         chip.setTextColor(if (selected) Color.WHITE else ContextCompat.getColor(requireContext(), R.color.bk_primary_text))
     }

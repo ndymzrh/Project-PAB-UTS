@@ -34,6 +34,7 @@ class KelolaTeknisiActivity : AppCompatActivity() {
     private var bookings: List<BookingRecord> = emptyList()
     private var bengkel: List<Bengkel> = emptyList()
     private var filter = Filter.SEMUA
+    private val listEntrance by lazy { ListEntrance(binding.rvTeknisi) }
 
     private enum class Filter(val label: String, val teksKosong: String) {
         SEMUA("Semua", "Belum ada teknisi. Tekan Tambah Teknisi."),
@@ -107,6 +108,7 @@ class KelolaTeknisiActivity : AppCompatActivity() {
     }
 
     private fun pilihFilter(baru: Filter) {
+        if (filter != baru) listEntrance.replayOnNextData(if (baru.ordinal >= filter.ordinal) 1 else -1)
         filter = baru
         tampilkan()
         binding.rvTeknisi.scrollToPosition(0)
@@ -132,6 +134,7 @@ class KelolaTeknisiActivity : AppCompatActivity() {
 
         val hasil = daftar(filter)
         adapter.tampilkan(hasil, tugas)
+        listEntrance.onDataShown(hasil.isNotEmpty())
         binding.progress.isVisible = false
         binding.tvTotal.text = "${hasil.size} teknisi ditampilkan"
         binding.tvEmpty.text = filter.teksKosong
@@ -139,7 +142,12 @@ class KelolaTeknisiActivity : AppCompatActivity() {
     }
 
     private fun aturChip(chip: TextView, aktif: Boolean) {
-        chip.setBackgroundResource(if (aktif) R.drawable.bg_filter_chip_on else R.drawable.bg_filter_chip_off)
+        if (aktif) {
+            chip.background = null // pil yang bergeser (PenggeserChip) menjadi latarnya
+            PenggeserChip.pilih(chip)
+        } else {
+            chip.setBackgroundResource(R.drawable.bg_chip_garis)
+        }
         chip.setTextColor(
             ContextCompat.getColor(this, if (aktif) android.R.color.white else R.color.bk_text_secondary)
         )
