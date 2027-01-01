@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nova, maskot AskNova: robot bertopi pelindung bengkel di lingkaran oranye. Warna tetap di kedua tema. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:fillColor="#FF7A1A"
+        android:pathData="M50,0a50,50 0 1,0 0.001,0z" />
+    <path
+        android:fillColor="#14263F"
+        android:pathData="M39,42H61A10,10 0 0 1 71,52V65A10,10 0 0 1 61,75H39A10,10 0 0 1 29,65V52A10,10 0 0 1 39,42Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M29,42Q29,21 50,21Q71,21 71,42Z" />
+    <path
+        android:fillColor="#2614263F"
+        android:pathData="M44,21H56V38H44Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M26,39H74A3,3 0 0 1 74,45H26A3,3 0 0 1 26,39Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,52a5,5 0 1,0 0.001,0zM60,52a5,5 0 1,0 0.001,0z" />
+    <path
+        android:fillColor="#14263F"
+        android:pathData="M41,53a2,2 0 1,0 0.001,0zM61,53a2,2 0 1,0 0.001,0z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M42,66Q50,71 58,66"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3" />
+</vector>

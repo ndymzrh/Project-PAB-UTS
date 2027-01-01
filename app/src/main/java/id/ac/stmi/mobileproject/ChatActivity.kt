@@ -144,7 +144,7 @@ class ChatActivity : AppCompatActivity() {
         binding.rvChat.layoutManager = LinearLayoutManager(this).apply { stackFromEnd = true }
         binding.rvChat.adapter = adapter
         binding.rvChat.itemAnimator = null
-        binding.rvChat.background = latarBengkel()
+        binding.main.background = latarBengkel()
 
         binding.btnBack.setOnClickListener { finish() }
         binding.btnCs.setOnClickListener { bukaWhatsAppCS(PESAN_CS) }

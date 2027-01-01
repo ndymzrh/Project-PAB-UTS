@@ -78,14 +78,25 @@ private fun pasangTopBar(
         }
     }
 
-    // Titik merah pada ikon notifikasi; tampil bila ada notifikasi yang belum dibaca
+    // Lencana merah pada ikon notifikasi; angkanya jumlah notifikasi yang belum dibaca
     val badge = BadgeDrawable.create(activity).apply {
         backgroundColor = Color.parseColor("#D32F2F")
+        badgeTextColor = Color.WHITE
+        maxCharacterCount = 3
         isVisible = false
     }
-    toolbar.post {
+    // Posisi titik dihitung dari ukuran ikon saat dipasang. Tab yang dibuat dalam keadaan
+    // tersembunyi (mis. setelah layar dibuat ulang karena ganti tema) belum punya ukuran saat itu,
+    // jadi titiknya nyasar dan tidak tampil ketika tab dibuka. Karena itu dipasang ulang setiap
+    // ukuran toolbar berubah.
+    fun pasangTitik() {
+        BadgeUtils.detachBadgeDrawable(badge, toolbar, R.id.action_notification)
         BadgeUtils.attachBadgeDrawable(badge, toolbar, R.id.action_notification)
     }
+    toolbar.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
+        if (r - l != or - ol || b - t != ob - ot) toolbar.post { pasangTitik() }
+    }
+    toolbar.post { pasangTitik() }
 
     // Pemantau dipasang lagi SETIAP halaman kembali tampil (setelah kembali dari Notifikasi
     // titik merah ikut diperbarui) dan dilepas saat tidak tampil.
@@ -97,7 +108,11 @@ private fun pasangTopBar(
                 .whereEqualTo("dibaca", false)
                 .addSnapshotListener { snap, error ->
                     if (error != null) return@addSnapshotListener
-                    badge.isVisible = (snap?.size() ?: 0) > 0
+                    val jumlah = snap?.size() ?: 0
+                    // Angka menampilkan jumlah yang belum dibaca; ukuran titiknya berubah, jadi dipasang ulang
+                    if (jumlah > 0) badge.number = jumlah else badge.clearNumber()
+                    badge.isVisible = jumlah > 0
+                    toolbar.post { pasangTitik() }
                 }
         }
     }

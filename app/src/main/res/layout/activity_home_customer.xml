@@ -506,11 +506,11 @@
             android:focusable="true">
 
             <ImageView
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_chat" />
+                android:src="@drawable/ic_nova" />
         </FrameLayout>
 
         <FrameLayout

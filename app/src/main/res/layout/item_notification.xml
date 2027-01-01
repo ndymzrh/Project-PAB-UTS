@@ -22,7 +22,7 @@
             android:id="@+id/viewAccent"
             android:layout_width="4dp"
             android:layout_height="match_parent"
-            android:background="@color/bk_primary_text" />
+            android:background="@color/bk_accent" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -74,7 +74,8 @@
                         android:layout_width="8dp"
                         android:layout_height="8dp"
                         android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_ep_dot" />
+                        android:background="@drawable/bg_ep_dot"
+                        android:backgroundTint="@color/bk_accent" />
 
                     <TextView
                         android:id="@+id/tvTime"

@@ -55,7 +55,7 @@ object AsistenClient {
 
         val user = FirebaseAuth.getInstance().currentUser
         if (user == null) {
-            lapor(HasilAsisten.Gagal("Silakan masuk dulu untuk memakai asisten."))
+            lapor(HasilAsisten.Gagal("Silakan masuk dulu untuk memakai AskNova."))
             return
         }
         user.getIdToken(false)
@@ -75,7 +75,7 @@ object AsistenClient {
             }
     }
 
-    private const val PESAN_JARINGAN = "Tidak bisa terhubung ke asisten. Periksa koneksi internet Anda."
+    private const val PESAN_JARINGAN = "Tidak bisa terhubung ke Nova. Periksa koneksi internet Anda."
 
     @Throws(IOException::class)
     private fun panggil(idToken: String, riwayat: List<Pair<Boolean, String>>): HasilAsisten {
@@ -101,7 +101,7 @@ object AsistenClient {
             if (kode in 200..299) {
                 val jawaban = json?.optString("jawaban").orEmpty().trim()
                 return if (jawaban.isNotEmpty()) HasilAsisten.Jawaban(jawaban)
-                else HasilAsisten.Gagal("Asisten tidak memberi jawaban. Coba tanyakan dengan kalimat lain.")
+                else HasilAsisten.Gagal("Nova tidak memberi jawaban. Coba tanyakan dengan kalimat lain.")
             }
             Log.w(TAG, "Server membalas $kode")
             return HasilAsisten.Gagal(
@@ -109,8 +109,8 @@ object AsistenClient {
                     401 -> "Sesi Anda berakhir. Silakan masuk lagi."
                     429 -> json?.optString("pesan").orEmpty()
                         .ifBlank { "Terlalu banyak pertanyaan, coba lagi nanti." }
-                    503 -> "Asisten belum aktif. Silakan hubungi CS."
-                    else -> "Asisten sedang tidak tersedia. Silakan coba lagi atau hubungi CS."
+                    503 -> "Nova belum aktif. Silakan hubungi CS."
+                    else -> "Nova sedang tidak tersedia. Silakan coba lagi atau hubungi CS."
                 }
             )
         } finally {

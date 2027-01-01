@@ -1,5 +1,7 @@
 package id.ac.stmi.mobileproject
 
+import androidx.core.view.WindowCompat
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -148,9 +150,15 @@ class NotificationActivity : AppCompatActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            v.setPadding(bars.left, 0, bars.right, bars.bottom)
+            binding.header.setPadding(
+                binding.header.paddingLeft, bars.top + (12 * resources.displayMetrics.density).toInt(),
+                binding.header.paddingRight, binding.header.paddingBottom
+            )
             insets
         }
+        // Header navy, jadi ikon status bar selalu terang
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
 
         val currentUid = auth.currentUser?.uid
         if (currentUid == null) {
@@ -174,6 +182,7 @@ class NotificationActivity : AppCompatActivity() {
     private fun setupClicks() {
         binding.btnBack.setOnClickListener { finish() }
         binding.btnMarkAll.setOnClickListener { markAllRead() }
+        binding.btnClearAll.setOnClickListener { konfirmasiKosongkan() }
 
         binding.chipAll.setOnClickListener { setFilter(FILTER_ALL) }
         binding.chipServis.setOnClickListener { setFilter(FILTER_SERVIS) }
@@ -220,6 +229,9 @@ class NotificationActivity : AppCompatActivity() {
         binding.tvUnread.visibility = if (unread > 0) View.VISIBLE else View.GONE
         binding.tvUnread.text = "$unread belum dibaca"
         binding.btnMarkAll.visibility = if (unread > 0) View.VISIBLE else View.GONE
+        // "Kosongkan" menggantikan "Tandai semua dibaca" begitu semuanya sudah terbaca
+        binding.btnClearAll.visibility =
+            if (unread == 0 && allItems.isNotEmpty()) View.VISIBLE else View.GONE
 
         // Terapkan filter
         val shown = allItems.filter { filter == FILTER_ALL || metaOf(it.kategori).filter == filter }
@@ -283,6 +295,27 @@ class NotificationActivity : AppCompatActivity() {
         val batch = db.batch()
         unread.forEach { batch.update(notifRef(it.id), "dibaca", true) }
         batch.commit().addOnFailureListener { toast("Gagal: ${it.message}") }
+    }
+
+    private fun konfirmasiKosongkan() {
+        if (allItems.isEmpty()) return
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Kosongkan notifikasi?")
+            .setMessage("Semua ${allItems.size} notifikasi akan dihapus dari daftar ini.")
+            .setNegativeButton("Batal", null)
+            .setPositiveButton("Kosongkan") { _, _ -> kosongkan() }
+            .show()
+    }
+
+    private fun kosongkan() {
+        val semua = allItems.toList()
+        if (semua.isEmpty()) return
+        // Satu batch Firestore menampung maksimal 500 operasi
+        semua.chunked(400).forEach { bagian ->
+            val batch = db.batch()
+            bagian.forEach { batch.update(notifRef(it.id), mapOf("dihapus" to true, "dibaca" to true)) }
+            batch.commit().addOnFailureListener { toast("Gagal mengosongkan: ${it.message}") }
+        }
     }
 
     /**
@@ -413,10 +446,11 @@ private class NotifAdapter(
         b.tvBody.text = n.isi
         b.tvTime.text = timeLabel(n.waktu)
 
-        // Belum dibaca: garis biru di kiri + titik biru
+        // Belum dibaca: garis jingga di kiri + titik jingga; yang sudah dibaca dibuat lebih pudar
         val unread = if (!n.dibaca) View.VISIBLE else View.GONE
         b.viewAccent.visibility = unread
         b.viewDot.visibility = unread
+        b.root.alpha = if (n.dibaca) 0.78f else 1f
 
         // INVISIBLE (bukan GONE) supaya tombol hapus tetap di kanan
         b.tvAction.visibility = if (n.aksiLabel.isBlank()) View.INVISIBLE else View.VISIBLE
