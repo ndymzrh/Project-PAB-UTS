@@ -249,7 +249,7 @@ class HomeFragment : Fragment() {
         if (booking != null) {
             binding.tvBookingTitle.text = booking.serviceNames.ifBlank { "Booking servis" }
             binding.tvBookingSchedule.text = "${booking.workshopName} - ${booking.scheduleText}"
-            binding.tvBookingStatus.text = booking.status.label
+            binding.tvBookingStatus.text = booking.labelStatus
         }
     }
 

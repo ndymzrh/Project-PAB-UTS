@@ -42,7 +42,7 @@ class BookingListAdapter(
                 BookingStatus.DITOLAK, BookingStatus.DIBATALKAN -> "Tidak ada points"
                 else -> "Estimasi ${booking.estimatedPoints} points"
             }
-            tvStatus.text = booking.status.label
+            tvStatus.text = booking.labelStatus
             tvStatus.setTextColor(
                 ContextCompat.getColor(
                     root.context,

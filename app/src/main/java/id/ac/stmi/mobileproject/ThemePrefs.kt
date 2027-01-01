@@ -103,6 +103,7 @@ class AnnovaApp : Application() {
     override fun onCreate() {
         super.onCreate()
         ThemePrefs.terapkan(this)
+        NetworkMonitor.mulai(this)
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityResumed(activity: Activity) {
                 ikonStatusBarTerang(activity)

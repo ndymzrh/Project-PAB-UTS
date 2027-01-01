@@ -305,7 +305,16 @@ val BookingRecord.langkahTerakhir: Int
     }
 
 val BookingRecord.labelGagal: String
-    get() = if (status == BookingStatus.DIBATALKAN) "Dibatalkan" else "Ditolak"
+    get() = when {
+        status == BookingStatus.DIBATALKAN -> "Dibatalkan"
+        // Ditolak setelah sempat dikonfirmasi: dari sisi pelanggan bengkel yang membatalkan
+        confirmedAt != null -> "Dibatalkan bengkel"
+        else -> "Ditolak"
+    }
+
+/** Label status untuk pelanggan; beda dari [BookingStatus.label] hanya pada booking yang dibatalkan bengkel. */
+val BookingRecord.labelStatus: String
+    get() = if (status == BookingStatus.DITOLAK) labelGagal else status.label
 
 /** Judul, waktu, dan keterangan untuk langkah [i] saat diketuk. */
 fun BookingRecord.detailLangkah(i: Int): Triple<String, String, String> {

@@ -120,7 +120,7 @@ class BookingSuccessActivity : AppCompatActivity() {
         tvSchedule.text = booking.scheduleText
         tvTotal.text = booking.totalPriceText
 
-        tvStatus.text = booking.status.label
+        tvStatus.text = booking.labelStatus
         tvStatus.setTextColor(
             getColor(if (booking.status.isFailed()) R.color.bk_red_dot else R.color.bk_accent)
         )

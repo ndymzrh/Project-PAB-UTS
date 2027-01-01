@@ -357,7 +357,7 @@ object BookingRepository {
             }
 
             if (beriPoin && userRef != null) {
-                tx.update(userRef, "points", saldo + estimasi)
+                tx.update(userRef, mapOf("points" to saldo + estimasi, "lastAwardBookingId" to bookingId))
                 tx.set(
                     db.collection("points_transactions").document("earn_$bookingId"),
                     hashMapOf(
@@ -375,7 +375,7 @@ object BookingRepository {
             }
 
             if (kembalikanPoin && userRef != null) {
-                tx.update(userRef, "points", saldo + poinDipakai)
+                tx.update(userRef, mapOf("points" to saldo + poinDipakai, "lastRefundBookingId" to bookingId))
                 tx.set(
                     db.collection("points_transactions").document("refund_$bookingId"),
                     hashMapOf(

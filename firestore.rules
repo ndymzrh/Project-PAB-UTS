@@ -56,6 +56,24 @@ service cloud.firestore {
           && getAfter(path).data.status == 'DIBATALKAN';
     }
 
+    // Booking pelanggan `uid` baru saja diselesaikan dalam transaksi yang sama, dan belum pernah diberi poin.
+    function diberiPoinPetugas(uid, bookingId) {
+      let path = /databases/$(database)/documents/bookings/$(bookingId);
+      return get(path).data.customerId == uid
+          && get(path).data.status == 'SEDANG_DISERVIS'
+          && get(path).data.awardedPoints == 0
+          && getAfter(path).data.status == 'SELESAI'
+          && getAfter(path).data.pointsStatus == 'AWARDED';
+    }
+
+    // Booking pelanggan `uid` baru saja ditolak/dibatalkan petugas dalam transaksi yang sama.
+    function dikembalikanPetugas(uid, bookingId) {
+      let path = /databases/$(database)/documents/bookings/$(bookingId);
+      return get(path).data.customerId == uid
+          && !(get(path).data.status in ['SELESAI', 'DITOLAK', 'DIBATALKAN'])
+          && getAfter(path).data.status in ['DITOLAK', 'DIBATALKAN'];
+    }
+
     match /promos/{promoId} {
       allow read: if signedIn();
       allow create, update, delete: if isStaf();
@@ -142,8 +160,24 @@ service cloud.firestore {
           && request.resource.data.points == resource.data.points
                + get(/databases/$(database)/documents/bookings/$(request.resource.data.lastRefundBookingId)).data.pointsUsed)
         ||
+        // Petugas memberi poin saat servis selesai: persis sebesar awardedPoints booking,
+        // dan booking itu berubah ke SELESAI dalam transaksi yang sama (belum pernah diberi poin)
         (isPetugas()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points']))
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['points', 'lastAwardBookingId'])
+          && 'lastAwardBookingId' in request.resource.data
+          && diberiPoinPetugas(uid, request.resource.data.lastAwardBookingId)
+          && request.resource.data.points == resource.data.points
+               + getAfter(/databases/$(database)/documents/bookings/$(request.resource.data.lastAwardBookingId)).data.awardedPoints)
+        ||
+        // Petugas menolak/membatalkan booking: poin yang dipakai kembali, persis sebesar pointsUsed
+        (isPetugas()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['points', 'lastRefundBookingId'])
+          && 'lastRefundBookingId' in request.resource.data
+          && dikembalikanPetugas(uid, request.resource.data.lastRefundBookingId)
+          && request.resource.data.points == resource.data.points
+               + get(/databases/$(database)/documents/bookings/$(request.resource.data.lastRefundBookingId)).data.pointsUsed)
         ||
         // Pemilik mengatur staf lain: peran, bengkel, status aktif
         (isPemilik()

@@ -42,6 +42,14 @@ class BookingTrackTest {
     }
 
     @Test
+    fun ditolakSetelahDikonfirmasiTampilSebagaiDibatalkanBengkel() {
+        assertEquals("Dibatalkan bengkel", booking(BookingStatus.DITOLAK, confirmedAt = ada).labelStatus)
+        assertEquals("Ditolak", booking(BookingStatus.DITOLAK).labelStatus)
+        assertEquals("Dikonfirmasi", booking(BookingStatus.DIKONFIRMASI, confirmedAt = ada).labelStatus)
+        assertEquals("Dibatalkan", booking(BookingStatus.DIBATALKAN, confirmedAt = ada).labelStatus)
+    }
+
+    @Test
     fun labelGagalMembedakanDitolakDanDibatalkan() {
         assertEquals("Ditolak", booking(BookingStatus.DITOLAK).labelGagal)
         assertEquals("Dibatalkan", booking(BookingStatus.DIBATALKAN).labelGagal)
