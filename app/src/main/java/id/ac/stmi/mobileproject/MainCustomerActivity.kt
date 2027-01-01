@@ -3,6 +3,7 @@ package id.ac.stmi.mobileproject
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.Window
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -13,6 +14,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
+import com.google.android.material.transition.platform.MaterialContainerTransformSharedElementCallback
 import com.google.firebase.auth.FirebaseAuth
 import id.ac.stmi.mobileproject.databinding.ActivityMainCustomerBinding
 
@@ -44,6 +46,10 @@ class MainCustomerActivity : AppCompatActivity() {
     private var tabAktif = R.id.nav_home
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Diperlukan agar chip member di tab Akun bisa "membesar" menjadi halaman Member
+        window.requestFeature(Window.FEATURE_ACTIVITY_TRANSITIONS)
+        setExitSharedElementCallback(MaterialContainerTransformSharedElementCallback())
+        window.sharedElementsUseOverlay = false
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         binding = ActivityMainCustomerBinding.inflate(layoutInflater)

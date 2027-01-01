@@ -211,6 +211,7 @@
             android:name=".EditProfilPetugasActivity"
             android:exported="false" />
         <activity android:name=".PengaturanActivity" android:exported="false" />
+        <activity android:name=".MemberActivity" android:exported="false" />
         <activity
             android:name=".NotificationActivity"
             android:exported="false"

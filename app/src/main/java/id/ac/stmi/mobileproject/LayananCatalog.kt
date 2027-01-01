@@ -14,6 +14,9 @@ const val EXTRA_LAYANAN_ID = "layanan_id"
 /** Nama transisi bersama: kartu di daftar Layanan membesar menjadi halaman Detail. */
 const val TRANSISI_LAYANAN = "transisi_layanan"
 
+/** Nama transisi bersama: chip member di Akun membesar menjadi halaman Member. */
+const val TRANSISI_MEMBER = "transisi_member"
+
 /** Kategori layanan = isi chip di halaman Layanan. Di Firestore disimpan sebagai nama enum (mis. "BERKALA"). */
 enum class LayananKategori(val label: String) {
     BERKALA("Servis Berkala"),

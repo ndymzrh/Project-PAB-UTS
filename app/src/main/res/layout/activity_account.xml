@@ -97,10 +97,13 @@
 
                             <!-- Chip "Member Loyal" : ikon bintang dipasang lewat drawableStart -->
                             <TextView
+                                android:id="@+id/tvTier"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:background="@drawable/bg_status_chip"
+                                android:clickable="true"
+                                android:focusable="true"
                                 android:drawablePadding="4dp"
                                 android:drawableStart="@drawable/ic_star"
                                 android:drawableTint="@color/bk_accent"
@@ -109,7 +112,7 @@
                                 android:paddingTop="3dp"
                                 android:paddingEnd="10dp"
                                 android:paddingBottom="3dp"
-                                android:text="@string/member_loyal"
+                                android:text="Member Baru"
                                 android:textColor="@color/bk_accent"
                                 android:textSize="11sp"
                                 android:textStyle="bold" />

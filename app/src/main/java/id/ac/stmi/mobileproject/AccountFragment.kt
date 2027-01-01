@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.app.ActivityOptionsCompat
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -53,6 +54,13 @@ class AccountFragment : Fragment() {
         setupTopBar(showNotificationDot = true)
         setupMenus()
         setupClicks()
+        binding.tvTier.transitionName = TRANSISI_MEMBER
+        binding.tvTier.setOnClickListener {
+            startActivity(
+                Intent(requireContext(), MemberActivity::class.java),
+                ActivityOptionsCompat.makeSceneTransitionAnimation(requireActivity(), binding.tvTier, TRANSISI_MEMBER).toBundle()
+            )
+        }
 
         listenUser(uid)
         listenVehicles(uid)
@@ -154,7 +162,10 @@ class AccountFragment : Fragment() {
         bookingListener?.remove()
         bookingListener = BookingRepository.listenCustomerBookings(
             uid = uid,
-            onResult = { bookings -> showActiveService(bookings.filter { !it.status.isFinal }) },
+            onResult = { bookings ->
+                showActiveService(bookings.filter { !it.status.isFinal })
+                _binding?.tvTier?.text = TierMember.untuk(TierMember.hitungSelesai(bookings)).label + " \u203A"
+            },
             onError = { showActiveService(emptyList()) }
         )
     }
