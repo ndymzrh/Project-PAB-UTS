@@ -11,6 +11,9 @@ import java.util.Locale
 /** Kunci Intent untuk mengirim id layanan antar halaman. */
 const val EXTRA_LAYANAN_ID = "layanan_id"
 
+/** Nama transisi bersama: kartu di daftar Layanan membesar menjadi halaman Detail. */
+const val TRANSISI_LAYANAN = "transisi_layanan"
+
 /** Kategori layanan = isi chip di halaman Layanan. Di Firestore disimpan sebagai nama enum (mis. "BERKALA"). */
 enum class LayananKategori(val label: String) {
     BERKALA("Servis Berkala"),
@@ -52,7 +55,7 @@ data class LayananItem(
     /** Drawable untuk ikon (dipetakan dari ikonKey). */
     @get:DrawableRes
     val ikon: Int
-        get() = IkonLayanan.resOf(ikonKey)
+        get() = IkonLayanan.untuk(judul, ikonKey)
 
     /**
      * Bentuk Map untuk ditulis ke Firestore. Field nama layanan memakai "nama"
@@ -92,6 +95,26 @@ object IkonLayanan {
 
     @DrawableRes
     fun resOf(key: String): Int = peta[key] ?: R.drawable.ic_build
+
+    /**
+     * Form petugas tidak punya pilihan ikon, jadi layanan baru selalu bernilai "build".
+     * Kalau ikon masih bawaan itu, tebak dari nama layanan supaya tiap layanan tampil berbeda.
+     * Ikon yang dipilih eksplisit di Firestore (selain "build") tetap dihormati.
+     */
+    @DrawableRes
+    fun untuk(judul: String, key: String): Int {
+        if (key.isNotBlank() && key != "build") return resOf(key)
+        val nama = judul.lowercase()
+        val tebakan = when {
+            listOf("oli", "pelumas", "minyak").any { it in nama } -> "drop"
+            Regex("\\bac\\b").containsMatchIn(nama) || "pendingin" in nama || "freon" in nama -> "snow"
+            listOf("rem", "garansi", "aki", "baterai", "perlindungan").any { Regex("\\b$it\\b").containsMatchIn(nama) } -> "shield"
+            listOf("spooring", "spooling", "balancing", "tune", "tuning").any { it in nama } ||
+                listOf("ban", "velg").any { Regex("\\b$it\\b").containsMatchIn(nama) } -> "tune"
+            else -> "build"
+        }
+        return resOf(tebakan)
+    }
 }
 
 /** 850000 -> "Rp 850.000" */

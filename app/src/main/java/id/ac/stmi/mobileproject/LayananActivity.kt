@@ -6,11 +6,14 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.os.Bundle
 import android.view.View
+import android.view.Window
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.result.ActivityResultLauncher
+import androidx.core.app.ActivityOptionsCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -18,6 +21,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.transition.platform.MaterialContainerTransformSharedElementCallback
 import com.google.firebase.auth.FirebaseAuth
 import id.ac.stmi.mobileproject.databinding.ActivityLayananBinding
 import id.ac.stmi.mobileproject.databinding.ItemSvcServiceBinding
@@ -56,6 +60,10 @@ class LayananActivity : AppCompatActivity() {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Diperlukan agar kartu bisa "membesar" menjadi halaman Detail
+        window.requestFeature(Window.FEATURE_ACTIVITY_TRANSITIONS)
+        setExitSharedElementCallback(MaterialContainerTransformSharedElementCallback())
+        window.sharedElementsUseOverlay = false
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         binding = ActivityLayananBinding.inflate(layoutInflater)
@@ -264,9 +272,11 @@ class LayananActivity : AppCompatActivity() {
 
         // Tombol Detail -> halaman DetailLayananActivity
         row.btnDetail.setOnClickListener {
+            row.root.transitionName = TRANSISI_LAYANAN
             launcherDetail.launch(
                 Intent(this, DetailLayananActivity::class.java)
-                    .putExtra(EXTRA_LAYANAN_ID, s.id)
+                    .putExtra(EXTRA_LAYANAN_ID, s.id),
+                ActivityOptionsCompat.makeSceneTransitionAnimation(this, row.root, TRANSISI_LAYANAN)
             )
         }
 

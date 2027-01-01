@@ -29,7 +29,7 @@
         android:id="@+id/headerBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bk_surface"
+        android:background="@color/bk_primary"
         android:elevation="0dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -46,7 +46,7 @@
             android:contentDescription="@string/svc_kembali"
             android:padding="10dp"
             android:src="@drawable/ic_arrow_back"
-            app:tint="@color/bk_text_primary" />
+            app:tint="@android:color/white" />
 
         <TextView
             android:layout_width="0dp"
@@ -54,7 +54,7 @@
             android:layout_marginStart="4dp"
             android:layout_weight="1"
             android:text="@string/svc_detail_judul"
-            android:textColor="@color/bk_text_primary"
+            android:textColor="@android:color/white"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -66,32 +66,7 @@
             android:contentDescription="@string/svc_bagikan"
             android:padding="9dp"
             android:src="@drawable/ic_svc_share"
-            app:tint="@color/bk_text_primary" />
-
-        <ImageView
-            android:id="@+id/btnBookmark"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/svc_simpan"
-            android:padding="9dp"
-            android:src="@drawable/ic_svc_bookmark"
-            app:tint="@color/bk_text_primary" />
-
-        <FrameLayout
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:layout_marginStart="4dp"
-            android:background="@drawable/bg_avatar">
-
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:layout_gravity="center"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_person"
-                app:tint="@android:color/white" />
-        </FrameLayout>
+            app:tint="@android:color/white" />
     </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -110,48 +85,23 @@
             <!-- Ganti ivHero dengan foto asli (misalnya pakai Glide) kalau sudah ada gambarnya -->
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="210dp"
+                android:layout_height="150dp"
                 android:background="@drawable/bg_banner_blue">
 
-                <ImageView
-                    android:id="@+id/ivHero"
-                    android:layout_width="110dp"
-                    android:layout_height="110dp"
+                <FrameLayout
+                    android:layout_width="88dp"
+                    android:layout_height="88dp"
                     android:layout_gravity="center"
-                    android:alpha="0.25"
-                    android:importantForAccessibility="no"
-                    app:tint="@android:color/white" />
+                    android:background="@drawable/bg_hero_ikon">
 
-                <TextView
-                    android:id="@+id/tvHeroCaption"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="#33000000"
-                    android:paddingStart="12dp"
-                    android:paddingTop="4dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="4dp"
-                    android:textColor="@android:color/white"
-                    android:textSize="10sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="bottom|start"
-                    android:layout_margin="16dp"
-                    android:background="@drawable/bg_svc_chip_white"
-                    android:drawablePadding="6dp"
-                    android:drawableStart="@drawable/ic_star"
-                    android:drawableTint="@color/bk_accent"
-                    android:gravity="center_vertical"
-                    android:paddingStart="12dp"
-                    android:paddingTop="6dp"
-                    android:paddingEnd="14dp"
-                    android:paddingBottom="6dp"
-                    android:text="@string/svc_layanan_unggulan"
-                    android:textColor="@color/bk_primary_text"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                    <ImageView
+                        android:id="@+id/ivHero"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        app:tint="@android:color/white" />
+                </FrameLayout>
             </FrameLayout>
 
             <!-- ============ JUDUL + DESKRIPSI + CHIP ============ -->
@@ -180,37 +130,65 @@
                     android:textColor="@color/bk_text_secondary"
                     android:textSize="14sp" />
 
-                <LinearLayout
+                <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="-16dp"
                     android:layout_marginTop="14dp"
-                    android:orientation="horizontal">
+                    android:layout_marginEnd="-16dp"
+                    android:clipToPadding="false"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:scrollbars="none">
 
-                    <TextView
-                        android:id="@+id/tvChipGaransi"
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_svc_chip_soft"
-                        android:drawablePadding="6dp"
-                        android:drawableStart="@drawable/ic_shield"
-                        android:drawableTint="@color/bk_primary_text"
-                        android:gravity="center_vertical"
-                        android:paddingStart="10dp"
-                        android:paddingTop="6dp"
-                        android:paddingEnd="12dp"
-                        android:paddingBottom="6dp"
-                        android:textColor="@color/bk_text_primary"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvChipGaransi"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_svc_chip_soft"
+                            android:drawablePadding="6dp"
+                            android:drawableStart="@drawable/ic_shield"
+                            android:drawableTint="@color/bk_primary_text"
+                            android:gravity="center_vertical"
+                            android:paddingStart="10dp"
+                            android:paddingTop="6dp"
+                            android:paddingEnd="12dp"
+                            android:paddingBottom="6dp"
+                            android:textColor="@color/bk_text_primary"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvChipPart"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_svc_chip_soft"
+                            android:drawablePadding="6dp"
+                            android:drawableStart="@drawable/ic_verified"
+                            android:drawableTint="@color/bk_primary_text"
+                            android:gravity="center_vertical"
+                            android:paddingStart="10dp"
+                            android:paddingTop="6dp"
+                            android:paddingEnd="12dp"
+                            android:paddingBottom="6dp"
+                            android:textColor="@color/bk_text_primary"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/tvChipPart"
+                        android:id="@+id/tvChipEstimasi"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:background="@drawable/bg_svc_chip_soft"
                         android:drawablePadding="6dp"
-                        android:drawableStart="@drawable/ic_verified"
+                        android:drawableStart="@drawable/ic_svc_schedule"
                         android:drawableTint="@color/bk_primary_text"
                         android:gravity="center_vertical"
                         android:paddingStart="10dp"
@@ -220,25 +198,8 @@
                         android:textColor="@color/bk_text_primary"
                         android:textSize="11sp"
                         android:textStyle="bold" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/tvChipEstimasi"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_svc_chip_soft"
-                    android:drawablePadding="6dp"
-                    android:drawableStart="@drawable/ic_svc_schedule"
-                    android:drawableTint="@color/bk_primary_text"
-                    android:gravity="center_vertical"
-                    android:paddingStart="10dp"
-                    android:paddingTop="6dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="6dp"
-                    android:textColor="@color/bk_text_primary"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
+                    </LinearLayout>
+                </HorizontalScrollView>
             </LinearLayout>
 
             <!-- ============ KENDARAAN TERPILIH ============ -->
@@ -352,18 +313,6 @@
                                     android:textSize="11sp"
                                     android:textStyle="bold" />
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="8dp"
-                                    android:drawablePadding="4dp"
-                                    android:drawableStart="@drawable/ic_svc_check_circle"
-                                    android:drawableTint="@color/bk_primary_text"
-                                    android:gravity="center_vertical"
-                                    android:text="@string/svc_sesuai_mesin"
-                                    android:textColor="@color/bk_primary_text"
-                                    android:textSize="11sp"
-                                    android:textStyle="bold" />
                             </LinearLayout>
                         </LinearLayout>
                     </LinearLayout>
@@ -372,6 +321,7 @@
 
             <!-- ============ RINCIAN PENGERJAAN ============ -->
             <LinearLayout
+                android:id="@+id/headerTahapan"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
@@ -417,6 +367,7 @@
             </LinearLayout>
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardTahapan"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
@@ -470,6 +421,7 @@
 
             <!-- ============ JAMINAN BENGKEL ============ -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardJaminan"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
@@ -520,6 +472,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:id="@+id/tvJaminanIsi"
                             android:layout_marginTop="2dp"
                             android:text="@string/svc_jaminan_isi"
                             android:textColor="@color/bk_text_secondary"

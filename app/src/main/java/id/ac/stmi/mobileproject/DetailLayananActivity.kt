@@ -1,14 +1,19 @@
 package id.ac.stmi.mobileproject
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
+import android.view.Window
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.transition.platform.MaterialContainerTransform
+import com.google.android.material.transition.platform.MaterialContainerTransformSharedElementCallback
 import com.google.firebase.auth.FirebaseAuth
 import id.ac.stmi.mobileproject.databinding.ActivityDetailLayananBinding
 import id.ac.stmi.mobileproject.databinding.ItemSvcStepBinding
@@ -16,13 +21,29 @@ import id.ac.stmi.mobileproject.databinding.ItemSvcStepBinding
 class DetailLayananActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityDetailLayananBinding
-    private var tersimpan = false // status ikon bookmark
+
+    private var transisiDimulai = false
+
+    /** Membiarkan animasi masuk berjalan begitu isi layar siap (atau setelah batas waktu). */
+    private fun mulaiTransisi() {
+        if (transisiDimulai) return
+        transisiDimulai = true
+        startPostponedEnterTransition()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Kartu layanan di daftar membesar menjadi layar ini (container transform)
+        window.requestFeature(Window.FEATURE_ACTIVITY_TRANSITIONS)
+        setEnterSharedElementCallback(MaterialContainerTransformSharedElementCallback())
+        window.sharedElementEnterTransition = transisiKontainer()
+        window.sharedElementReturnTransition = transisiKontainer()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         binding = ActivityDetailLayananBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        findViewById<View>(android.R.id.content).transitionName = TRANSISI_LAYANAN
+        postponeEnterTransition()
+        binding.root.postDelayed({ mulaiTransisi() }, 500)
         setupInsets()
 
         // Ambil layanan dari Firestore berdasarkan id yang dikirim lewat Intent
@@ -38,7 +59,7 @@ class DetailLayananActivity : AppCompatActivity() {
 
         LayananCatalog.listenSatu(
             this, id,
-            onError = { toast("Gagal memuat layanan: ${it.message}") }
+            onError = { toast("Gagal memuat layanan: ${it.message}"); mulaiTransisi() }
         ) { layanan ->
             if (layanan == null) {
                 toast("Layanan tidak ditemukan")
@@ -47,6 +68,7 @@ class DetailLayananActivity : AppCompatActivity() {
                 tampilkan(layanan)
                 setupKlik(layanan)
                 binding.btnBook.isEnabled = true
+                binding.root.post { mulaiTransisi() }
             }
         }
 
@@ -71,8 +93,9 @@ class DetailLayananActivity : AppCompatActivity() {
      * bawah setinggi navigation bar, supaya isinya tidak tertutup.
      */
     private fun setupInsets() {
+        // Header navy: ikon status bar selalu terang supaya jam dan baterai terbaca
         WindowCompat.getInsetsController(window, window.decorView)
-            .isAppearanceLightStatusBars = !modeGelap() // ikon status bar gelap (latar putih)
+            .isAppearanceLightStatusBars = false
 
         // Simpan padding awal supaya tidak menumpuk saat listener dipanggil berulang
         val headerTop = binding.headerBar.paddingTop
@@ -95,11 +118,16 @@ class DetailLayananActivity : AppCompatActivity() {
     /** Mengisi seluruh tampilan dengan data layanan. */
     private fun tampilkan(l: LayananItem) {
         binding.ivHero.setImageResource(l.ikon)
-        binding.tvHeroCaption.text = "Detail Layanan - ${l.judul}"
         binding.tvTitle.text = l.judul
         binding.tvDesc.text = l.deskripsiDetail
+        binding.tvDesc.visibility = if (l.deskripsiDetail.isBlank()) View.GONE else View.VISIBLE
         binding.tvChipGaransi.text = l.garansi
+        binding.tvChipGaransi.visibility = if (l.garansi.isBlank()) View.GONE else View.VISIBLE
         binding.tvChipPart.text = l.sparepart
+        binding.tvChipPart.visibility = if (l.sparepart.isBlank()) View.GONE else View.VISIBLE
+        // Kartu jaminan mengikuti garansi layanan ini, bukan teks tetap
+        binding.tvJaminanIsi.text = "${l.garansi}. Jika terjadi kendala pasca-servis, pengecekan ulang bebas biaya jasa."
+        binding.cardJaminan.visibility = if (l.garansi.isBlank()) View.GONE else View.VISIBLE
         binding.tvChipEstimasi.text = "Estimasi ${l.durasi}"
         binding.tvChipEstimasi.visibility = if (l.durasi.isBlank()) View.GONE else View.VISIBLE
 
@@ -117,6 +145,10 @@ class DetailLayananActivity : AppCompatActivity() {
             binding.layoutSteps.addView(row.root)
         }
         ListEntrance(binding.layoutSteps).onDataShown(l.langkah.isNotEmpty())
+        // Tidak ada tahapan diisi petugas: sembunyikan seluruh bagian, jangan tampilkan "0 tahapan"
+        val adaLangkah = l.langkah.isNotEmpty()
+        binding.headerTahapan.visibility = if (adaLangkah) View.VISIBLE else View.GONE
+        binding.cardTahapan.visibility = if (adaLangkah) View.VISIBLE else View.GONE
 
         binding.tvTotal.text = l.hargaTampil
     }
@@ -130,14 +162,6 @@ class DetailLayananActivity : AppCompatActivity() {
             startActivity(Intent.createChooser(kirim, getString(R.string.svc_bagikan)))
         }
 
-        binding.btnBookmark.setOnClickListener {
-            tersimpan = !tersimpan
-            binding.btnBookmark.setImageResource(
-                if (tersimpan) R.drawable.ic_svc_bookmark_filled else R.drawable.ic_svc_bookmark
-            )
-            toast(if (tersimpan) "Layanan disimpan" else "Simpanan dihapus")
-        }
-
         binding.btnChangeCar.setOnClickListener {
             startActivity(Intent(this, MyVehiclesActivityCustomer::class.java))
         }
@@ -147,6 +171,13 @@ class DetailLayananActivity : AppCompatActivity() {
             setResult(RESULT_OK, Intent().putExtra(EXTRA_LAYANAN_ID, l.id))
             finish()
         }
+    }
+
+    private fun transisiKontainer() = MaterialContainerTransform().apply {
+        addTarget(android.R.id.content)
+        setAllContainerColors(ContextCompat.getColor(this@DetailLayananActivity, R.color.bk_bg_screen))
+        scrimColor = Color.TRANSPARENT
+        duration = 350
     }
 
     private fun toast(msg: String) =
