@@ -29,7 +29,7 @@ import kotlin.concurrent.thread
 object PushHelper {
 
     /** URL Cloudflare Worker. Selama kosong, notifikasi tidak dikirim. */
-    private const val SERVER_URL = "https://annova-notifikasi.adriyanfrx.workers.dev"
+    const val SERVER_URL = "https://annova-notifikasi.adriyanfrx.workers.dev"
 
     const val CHANNEL_ID = "status_servis"
     private const val MAKS_PERCOBAAN = 3

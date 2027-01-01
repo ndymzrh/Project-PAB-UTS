@@ -17,4 +17,19 @@
     <string name="welcome_whatsapp">Butuh bantuan cepat? Konsultasi via WhatsApp</string>
     <string name="welcome_daftar">Daftar Akun</string>
     <string name="welcome_masuk">Masuk</string>
+    <string name="bantuan_judul">Butuh bantuan?</string>
+    <string name="bantuan_asisten">Asisten Annova</string>
+    <string name="bantuan_asisten_ket">Tanya layanan, harga, jam buka, booking</string>
+    <string name="bantuan_whatsapp">Hubungi CS lewat WhatsApp</string>
+    <string name="bantuan_whatsapp_ket">Bicara langsung dengan petugas kami</string>
+    <string name="chat_coba_tanya">Coba tanyakan</string>
+    <string name="chat_sub">Hanya untuk bertanya</string>
+    <string name="chat_cs">Hubungi CS</string>
+    <string name="chat_hubungi_cs">Hubungi CS lewat WhatsApp</string>
+    <string name="chat_hint">Tulis pertanyaan Anda</string>
+    <string name="chat_kirim">Kirim pertanyaan</string>
+    <string name="chat_gelembung">Tanya Asisten Annova</string>
+    <string name="chat_tutup_gelembung">Tutup gelembung asisten</string>
+    <string name="chat_sapaan">Halo! Saya asisten Annova AutoCare. Saya bisa menjawab soal layanan dan harga, jam buka bengkel, poin, dan status booking Anda. Untuk membuat atau mengubah booking, gunakan menu Booking di aplikasi.</string>
+    <string name="chat_mengetik">Asisten sedang menulis jawaban…</string>
 </resources>

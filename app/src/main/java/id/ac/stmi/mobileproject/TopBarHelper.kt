@@ -19,7 +19,7 @@ import com.google.android.material.badge.BadgeUtils
 import com.google.android.material.badge.ExperimentalBadgeUtils
 fun Activity.setupTopBar(
     showNotificationDot: Boolean = false,
-    onSupport: () -> Unit = { bukaWhatsAppCS("Halo Annova AutoCare, saya butuh bantuan.") },
+    onSupport: () -> Unit = { tampilkanPilihanBantuan() },
     // DIUBAH: dulu toast("Notifikasi"), sekarang membuka halaman Notifikasi
     onNotification: () -> Unit = {
         startActivity(Intent(this@setupTopBar, NotificationActivity::class.java))
@@ -38,9 +38,7 @@ fun Activity.setupTopBar(
 fun androidx.fragment.app.Fragment.setupTopBar(
     showNotificationDot: Boolean = false,
     tampilkanBantuan: Boolean = true,
-    onSupport: () -> Unit = {
-        requireContext().bukaWhatsAppCS("Halo Annova AutoCare, saya butuh bantuan.")
-    },
+    onSupport: () -> Unit = { requireContext().tampilkanPilihanBantuan() },
     onNotification: () -> Unit = {
         startActivity(Intent(requireContext(), NotificationActivity::class.java))
     },

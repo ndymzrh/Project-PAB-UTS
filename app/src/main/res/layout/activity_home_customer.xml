@@ -484,4 +484,54 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
+    <!-- Gelembung asisten: hanya di Beranda, bisa ditutup. Jarak bawahnya diatur HomeFragment mengikuti bilah bawah. -->
+    <FrameLayout
+        android:id="@+id/chatBubble"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="8dp"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:id="@+id/chatBubbleBuka"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="bottom|start"
+            android:background="@drawable/bg_chat_gelembung"
+            android:clickable="true"
+            android:contentDescription="@string/chat_gelembung"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_chat" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/chatBubbleTutup"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_gravity="top|end"
+            android:clickable="true"
+            android:contentDescription="@string/chat_tutup_gelembung"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_chat_tutup"
+                android:importantForAccessibility="no"
+                android:padding="5dp"
+                android:src="@drawable/ic_ep_close"
+                app:tint="@color/bk_text_secondary" />
+        </FrameLayout>
+    </FrameLayout>
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -215,6 +215,10 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".ChatActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".InvoiceBookingActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

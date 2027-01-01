@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="bk_pola_chat">#22A9C1E6</color>
     <color name="bk_bg_screen">#10151C</color>
     <color name="bk_surface">#19202A</color>
     <color name="bk_stroke_soft">#242D39</color>

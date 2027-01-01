@@ -38,6 +38,7 @@ class HomeFragment : Fragment() {
     private var bookingsReg: ListenerRegistration? = null
     private var promoListener: PromoListener? = null
     private var activeBookingId: String? = null
+    private var pantauBilahBawah: View.OnLayoutChangeListener? = null
     private val idFormat = NumberFormat.getIntegerInstance(Locale("id", "ID"))
 
     override fun onCreateView(
@@ -71,11 +72,38 @@ class HomeFragment : Fragment() {
             }
         )
         showActiveBooking(null)
+        pasangGelembungAsisten()
 
         // Isi promo contoh sekali saja bila belum ada
         PromoStore.seedSekali(requireContext())
 
         setupClicks()
+    }
+
+    /** Gelembung asisten di kanan bawah, tepat di atas bilah bawah; tertutup sampai aplikasi dibuka lagi. */
+    private fun pasangGelembungAsisten() {
+        val b = binding
+        b.chatBubble.visibility = if (ChatGelembung.ditutup) View.GONE else View.VISIBLE
+        b.chatBubbleBuka.setOnClickListener {
+            startActivity(Intent(requireContext(), ChatActivity::class.java))
+        }
+        b.chatBubbleTutup.setOnClickListener {
+            ChatGelembung.ditutup = true
+            b.chatBubble.visibility = View.GONE
+        }
+        val bilah = requireActivity().findViewById<View>(R.id.navContainer) ?: return
+        val jarak = (4 * resources.displayMetrics.density).toInt()
+        fun sesuaikan() {
+            val params = b.chatBubble.layoutParams as ViewGroup.MarginLayoutParams
+            val baru = bilah.height + jarak
+            if (params.bottomMargin != baru) {
+                params.bottomMargin = baru
+                b.chatBubble.layoutParams = params
+            }
+        }
+        sesuaikan()
+        pantauBilahBawah = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> sesuaikan() }
+            .also { bilah.addOnLayoutChangeListener(it) }
     }
 
     // Listener dipasang tiap layar tampil & dilepas saat tersembunyi,
@@ -110,6 +138,8 @@ class HomeFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        pantauBilahBawah?.let { requireActivity().findViewById<View>(R.id.navContainer)?.removeOnLayoutChangeListener(it) }
+        pantauBilahBawah = null
         _binding = null
     }
 
