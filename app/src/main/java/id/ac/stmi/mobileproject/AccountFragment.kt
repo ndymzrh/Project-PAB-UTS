@@ -184,13 +184,9 @@ class AccountFragment : Fragment() {
             R.string.menu_alamat_title, R.string.menu_alamat_sub) {
             startActivity(Intent(requireContext(), AlamatActivity::class.java))
         }
-        bindMenu(binding.menuPayment, R.drawable.ic_wallet,
-            R.string.menu_bayar_title, R.string.menu_bayar_sub) {
-            toast("Metode pembayaran")
-        }
-        bindMenu(binding.menuSettings, R.drawable.ic_shield,
+        bindMenu(binding.menuSettings, R.drawable.ic_notification,
             R.string.menu_setting_title, R.string.menu_setting_sub) {
-            toast("Pengaturan & notifikasi")
+            startActivity(Intent(requireContext(), PengaturanActivity::class.java))
         }
 
         bindMenu(binding.menuTema, R.drawable.ic_theme,

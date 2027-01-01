@@ -38,10 +38,8 @@
     <string name="menu_alamat_title">Alamat &amp; Lokasi Tersimpan</string>
     <string name="menu_alamat_sub">Rumah, kantor, &amp; radius towing</string>
     <string name="menu_tema_title">Tampilan</string>
-    <string name="menu_bayar_title">Metode Pembayaran</string>
-    <string name="menu_bayar_sub">QRIS, Virtual Account, &amp; Kartu Debit</string>
     <string name="menu_setting_title">Pengaturan &amp; Notifikasi</string>
-    <string name="menu_setting_sub">Pengingat servis berkala &amp; ganti PIN</string>
+    <string name="menu_setting_sub">Push status booking, promo, &amp; pengingat servis</string>
 
     <!-- Menu: Bantuan & Informasi -->
     <string name="menu_cs_title">Customer Care Bengkel</string>

@@ -89,7 +89,8 @@ object PushHelper {
                 if (lama != null && lama != topikStaf) messaging.unsubscribeFromTopic(lama)
                 if (topikStaf != null) messaging.subscribeToTopic(topikStaf)
                 prefs.edit().putString(KEY_TOPIK_STAF, topikStaf).apply()
-                if (staf) messaging.unsubscribeFromTopic(TOPIK_PROMO) else messaging.subscribeToTopic(TOPIK_PROMO)
+                val promoAktif = !staf && dokumen.getBoolean("notifPromo") != false
+                if (promoAktif) messaging.subscribeToTopic(TOPIK_PROMO) else messaging.unsubscribeFromTopic(TOPIK_PROMO)
             }
     }
 

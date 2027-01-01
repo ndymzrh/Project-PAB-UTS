@@ -18,6 +18,13 @@
      * POST /chat  Authorization: Bearer <Firebase ID token>, body {"pesan":[{"peran":"user|model","teks":"..."}]}
      *   Asisten tanya jawab untuk pelanggan (Gemini). Hanya membaca; tidak mengubah data apa pun.
      *
+     * Terjadwal (Cron Trigger, sekali sehari): pengingat servis berkala. Mobil yang sisa jarak menuju
+     *   servis berikutnya (servis terakhir + interval - odometer) tinggal 500 km atau kurang diingatkan
+     *   sekali per siklus servis, kecuali pelanggan mematikan "Pengingat servis berkala" di Pengaturan.
+     *
+     * Pelanggan bisa mematikan push "Status booking" (users/{uid}.notifStatus = false). Riwayat di halaman
+     * Notifikasi tetap ditulis.
+     *
      * Secret yang wajib diisi di Cloudflare:
      *   FCM_SERVICE_ACCOUNT  isi file JSON service account (notifikasi)
      *   GEMINI_API_KEY       kunci dari Google AI Studio (asisten /chat)
@@ -36,6 +43,11 @@
           console.error(e);
           return balas(500, 'Gagal mengirim notifikasi');
         }
+      },
+
+      /** Cron Trigger (sekali sehari): pengingat servis berkala. */
+      async scheduled(event, env, ctx) {
+        ctx.waitUntil(pengingatServis(env).catch((e) => console.error('Pengingat servis', e)));
       },
     };
 
@@ -261,6 +273,80 @@ Aturan:
       return role === 'petugas' || role === 'pemilik';
     }
 
+    // ===================== Pengingat servis berkala (terjadwal) =====================
+
+    const AMBANG_KM = 500;
+    /** Paket gratis Cloudflare membatasi jumlah permintaan keluar per eksekusi; sisanya menunggu esok hari. */
+    const MAKS_PENGINGAT = 8;
+
+    async function pengingatServis(env) {
+      const akun = JSON.parse(env.FCM_SERVICE_ACCOUNT);
+      const dasar = `https://firestore.googleapis.com/v1/projects/${akun.project_id}/databases/(default)/documents`;
+      const akses = await tokenGoogle(akun);
+      const header = { Authorization: `Bearer ${akses}`, 'Content-Type': 'application/json' };
+      const angka = (d, f) => Number(d.fields?.[f]?.integerValue || d.fields?.[f]?.doubleValue || 0);
+
+      const res = await fetch(`${dasar}:runQuery`, {
+        method: 'POST',
+        headers: header,
+        body: JSON.stringify({
+          structuredQuery: { from: [{ collectionId: 'vehicles', allDescendants: true }], limit: 300 },
+        }),
+      });
+      if (!res.ok) throw new Error(`Query mobil ${res.status}: ${await res.text()}`);
+
+      const jatuhTempo = (await res.json()).map((b) => b.document).filter(Boolean).flatMap((d) => {
+        const bagian = d.name.split('/');
+        const odo = angka(d, 'odometer');
+        const berikut = angka(d, 'lastServiceOdometer') + (angka(d, 'serviceIntervalKm') || 5000);
+        const sisa = berikut - odo;
+        // pengingatUntuk = target servis yang sudah diingatkan, jadi satu kali per siklus
+        if (!odo || sisa > AMBANG_KM || angka(d, 'pengingatUntuk') === berikut) return [];
+        return [{ uid: bagian[bagian.length - 3], idMobil: bagian[bagian.length - 1], d, berikut, sisa }];
+      });
+
+      const km = (n) => Number(n).toLocaleString('id-ID') + ' km';
+      const konteks = { akun, dasar };
+      let diproses = 0;
+      for (const m of jatuhTempo) {
+        if (diproses >= MAKS_PENGINGAT) break;
+        const resUser = await fetch(`${dasar}/users/${encodeURIComponent(m.uid)}`, { headers: header });
+        if (!resUser.ok) continue;
+        const user = await resUser.json();
+        if (teks(user, 'role') !== 'pengguna' || user.fields?.aktif?.booleanValue === false) continue;
+        if (user.fields?.notifServis?.booleanValue === false) continue; // dicoba lagi bila diaktifkan nanti
+        diproses++;
+
+        const nama = [teks(m.d, 'brand'), teks(m.d, 'model')].filter(Boolean).join(' ') || 'Mobil Anda';
+        const plat = teks(m.d, 'plateNumber');
+        const mobil = plat ? `${nama} (${plat})` : nama;
+        const pesan = m.sisa > 0
+          ? { judul: 'Saatnya servis berkala', isi: `${mobil} tinggal ${km(m.sisa)} lagi menuju servis berikutnya di ${km(m.berikut)}. Booking servis dari sekarang.` }
+          : { judul: 'Servis berkala terlewat', isi: `${mobil} sudah melewati jadwal servis di ${km(m.berikut)} sejauh ${km(-m.sisa)}. Segera booking servis.` };
+
+        try {
+          await simpanNotifikasi(konteks, [m.uid], `servis_${m.idMobil}_${m.berikut}`, {
+            judul: pesan.judul, isi: pesan.isi, kategori: 'pengingat', aksi_label: '', aksi_target: '',
+          });
+          const resToken = await fetch(`${dasar}/users/${encodeURIComponent(m.uid)}/fcmTokens`, { headers: header });
+          const token = resToken.ok
+            ? ((await resToken.json()).documents || []).map((t) => t.name.split('/').pop()).slice(0, 3)
+            : [];
+          if (token.length) {
+            await kirimFcm(akun, token.map((t) => ({ token: t })), pesan, `servis-${m.idMobil}`, {});
+          }
+          // Tandai, supaya tidak diingatkan lagi untuk target servis yang sama
+          await fetch(
+            `${dasar}/users/${encodeURIComponent(m.uid)}/vehicles/${encodeURIComponent(m.idMobil)}?updateMask.fieldPaths=pengingatUntuk`,
+            { method: 'PATCH', headers: header, body: JSON.stringify({ fields: { pengingatUntuk: { integerValue: String(m.berikut) } } }) },
+          );
+        } catch (e) {
+          console.warn('Pengingat gagal', m.uid, m.idMobil, e);
+        }
+      }
+      console.log(`Pengingat servis: ${jatuhTempo.length} mobil jatuh tempo, ${diproses} diproses`);
+    }
+
     /** Perubahan status oleh staf, dikirim ke perangkat pelanggan pemilik booking. */
     async function statusBooking(konteks, bookingId) {
       if (!(await staf(konteks))) return balas(403, 'Hanya staf');
@@ -287,6 +373,12 @@ Aturan:
         aksi_target: aksiStatus(status).target,
         booking_id: bookingId,
       }, booking.fields?.updatedAt?.timestampValue);
+
+      // Pelanggan mematikan push status booking di Pengaturan: riwayat tetap ada, push tidak dikirim
+      const resPelanggan = await baca(`users/${encodeURIComponent(customerId)}`);
+      if (resPelanggan.ok && (await resPelanggan.json()).fields?.notifStatus?.booleanValue === false) {
+        return balas(200, 'Pelanggan mematikan notifikasi status booking');
+      }
 
       const resToken = await baca(`users/${encodeURIComponent(customerId)}/fcmTokens`);
       if (!resToken.ok) return balas(502, 'Gagal membaca token pelanggan');

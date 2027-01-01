@@ -648,12 +648,6 @@
                     <View style="@style/AccountDivider" />
 
                     <include
-                        android:id="@+id/menuPayment"
-                        layout="@layout/item_menu_row" />
-
-                    <View style="@style/AccountDivider" />
-
-                    <include
                         android:id="@+id/menuSettings"
                         layout="@layout/item_menu_row" />
 

@@ -5,6 +5,7 @@ Mengirim push notification:
 - status booking berubah: ke pelanggan
 - booking baru: ke petugas
 - promo baru: ke pelanggan
+- pengingat servis berkala: ke pelanggan (terjadwal, lihat bagian "Pengingat servis")
 
 Selain push, worker menulis notifikasi dalam aplikasi (halaman Notifikasi) untuk pelanggan,
 petugas, dan pemilik, jadi riwayatnya ada walau aplikasi penerima tertutup.
@@ -58,3 +59,20 @@ tidak dikirim. Data dibaca dengan token pelanggan, jadi aturan Firestore tetap b
 
 Batas: 10 pesan terakhir per permintaan, 500 huruf per pesan, 20 pertanyaan per jam per pengguna
 (penghitung kasar di memori Worker). Kuota harian sebenarnya diatur Google.
+
+## Pengingat servis dan pengaturan notifikasi
+
+Pelanggan mengatur tiga saklar di Akun > Pengaturan & Notifikasi (disimpan di `users/{uid}`:
+`notifStatus`, `notifPromo`, `notifServis`; kosong dianggap aktif). Worker melewatkan push status booking
+bila `notifStatus` false, dan pengingat servis bila `notifServis` false. Promo memakai topik FCM,
+jadi saklarnya berhenti berlangganan dari topik di perangkat. Riwayat di halaman Notifikasi tetap ditulis.
+
+Pengingat servis berjalan dari Cron Trigger:
+
+1. Di Worker: **Settings** > **Trigger Events** > **Add** > **Cron Triggers**, isi `0 1 * * *`
+   (sekali sehari, 08.00 WIB), lalu simpan.
+2. Tempel ulang isi `worker.js` yang baru di **Edit code**, lalu **Deploy**.
+
+Mobil yang sisa jarak menuju servis berikutnya (servis terakhir + interval - odometer) tinggal 500 km atau
+kurang diingatkan satu kali per target servis; penandanya field `pengingatUntuk` di dokumen mobil.
+Paling banyak 8 pengingat per hari (batas permintaan keluar paket gratis), sisanya dikirim hari berikutnya.
