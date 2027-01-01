@@ -47,6 +47,8 @@ class BookingTrackTest {
         assertEquals("Ditolak", booking(BookingStatus.DITOLAK).labelStatus)
         assertEquals("Dikonfirmasi", booking(BookingStatus.DIKONFIRMASI, confirmedAt = ada).labelStatus)
         assertEquals("Dibatalkan", booking(BookingStatus.DIBATALKAN, confirmedAt = ada).labelStatus)
+        assertEquals("Dibatalkan", booking(BookingStatus.DITOLAK, confirmedAt = ada).labelGagalSingkat)
+        assertEquals("Ditolak", booking(BookingStatus.DITOLAK).labelGagalSingkat)
     }
 
     @Test

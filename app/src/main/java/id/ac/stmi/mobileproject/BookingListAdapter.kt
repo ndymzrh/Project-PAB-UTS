@@ -54,7 +54,7 @@ class BookingListAdapter(
                 )
             )
             trackStatus.compact = true
-            trackStatus.setState(booking.langkahTerakhir, booking.gagal, booking.labelGagal)
+            trackStatus.setState(booking.langkahTerakhir, booking.gagal, booking.labelGagalSingkat)
             root.setOnClickListener { onClick(booking) }
         }
     }

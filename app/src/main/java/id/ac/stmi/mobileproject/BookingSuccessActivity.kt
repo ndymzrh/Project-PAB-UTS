@@ -109,7 +109,7 @@ class BookingSuccessActivity : AppCompatActivity() {
         val akhir = booking.langkahTerakhir
         if (akhir != langkahTerakhirLama) langkahDipilih = -1
         langkahTerakhirLama = akhir
-        trackBooking.setState(akhir, booking.gagal, booking.labelGagal)
+        trackBooking.setState(akhir, booking.gagal, booking.labelGagalSingkat)
         tampilkanDetailLangkah(booking)
 
         tvBookingId.text = booking.id

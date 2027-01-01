@@ -312,6 +312,10 @@ val BookingRecord.labelGagal: String
         else -> "Ditolak"
     }
 
+/** Label pendek untuk titik di garis waktu, yang sempit dan menimpa label tetangga bila panjang. */
+val BookingRecord.labelGagalSingkat: String
+    get() = if (labelGagal == "Ditolak") "Ditolak" else "Dibatalkan"
+
 /** Label status untuk pelanggan; beda dari [BookingStatus.label] hanya pada booking yang dibatalkan bengkel. */
 val BookingRecord.labelStatus: String
     get() = if (status == BookingStatus.DITOLAK) labelGagal else status.label
