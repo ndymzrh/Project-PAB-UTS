@@ -314,6 +314,12 @@ object BookingRepository {
                 (tx.get(userRef).get("points") as? Number)?.toLong() ?: 0L
             } else 0L
 
+            // Booking ditolak/dibatalkan: jam yang dipesannya kembali tersedia
+            val slotRef = if (status == BookingStatus.DIBATALKAN || status == BookingStatus.DITOLAK) {
+                slotRefDari(booking)
+            } else null
+            val slotSnap = slotRef?.let { tx.get(it) }
+
             // ===== WRITE =====
             val updates = hashMapOf<String, Any>(
                 "status" to status.name,
@@ -391,6 +397,10 @@ object BookingRepository {
                 )
             }
 
+            if (slotRef != null && slotSnap != null && slotSnap.exists()) {
+                tx.update(slotRef, "terisi", maxOf(0L, (slotSnap.getLong("terisi") ?: 0L) - 1L))
+            }
+
             tx.update(bookingRef, updates)
             null
         }.addOnSuccessListener {
@@ -415,6 +425,8 @@ object BookingRepository {
         val redeemRef = db.collection("points_transactions").document("redeem_$bookingId")
         val voucherRef = draft.voucherId?.takeIf { it.isNotBlank() }
             ?.let { db.collection("vouchers").document(it) }
+        val slotRef = db.collection(SlotRepository.COLLECTION)
+            .document(SlotRepository.idSlot(draft.workshopId, draft.bookingDate, draft.bookingTime))
 
         db.runTransaction { transaction ->
             // ===== SEMUA READ DULU =====
@@ -441,6 +453,12 @@ object BookingRepository {
             }
 
             val voucherSnap = voucherRef?.let { transaction.get(it) }
+
+            val slotSnap = transaction.get(slotRef)
+            val terisi = slotSnap.getLong("terisi") ?: 0L
+            require(!SlotRepository.penuh(terisi.toInt())) {
+                "Jam ${draft.bookingTime} sudah penuh. Pilih jam lain."
+            }
 
             val lines = serviceSnapshots.map { service ->
                 mapOf(
@@ -529,6 +547,7 @@ object BookingRepository {
 
             // ===== SEMUA WRITE (atomic) =====
             transaction.set(bookingRef, data)
+            naikkanSlot(transaction, slotRef, slotSnap, draft.workshopId, draft.bookingDate, draft.bookingTime)
 
             // Voucher langsung berpindah ke tab "Terpakai" (atomic bersama booking)
             if (voucherRef != null) {
@@ -561,6 +580,150 @@ object BookingRepository {
                 PushHelper.kirimBookingBaru(bookingId)
                 onSuccess(bookingId)
             }
+            .addOnFailureListener(onError)
+    }
+
+    private fun slotRefDari(booking: DocumentSnapshot) = db.collection(SlotRepository.COLLECTION).document(
+        SlotRepository.idSlot(
+            booking.getString("workshopId").orEmpty(),
+            booking.getString("bookingDate").orEmpty(),
+            booking.getString("bookingTime").orEmpty()
+        )
+    )
+
+    private fun naikkanSlot(
+        tx: com.google.firebase.firestore.Transaction,
+        slotRef: com.google.firebase.firestore.DocumentReference,
+        slotSnap: DocumentSnapshot,
+        workshopId: String,
+        tanggal: String,
+        jam: String
+    ) {
+        if (slotSnap.exists()) {
+            tx.update(slotRef, "terisi", (slotSnap.getLong("terisi") ?: 0L) + 1L)
+        } else {
+            tx.set(slotRef, hashMapOf("workshopId" to workshopId, "tanggal" to tanggal, "jam" to jam, "terisi" to 1L))
+        }
+    }
+
+    private val statusBisaDiubahPelanggan =
+        setOf(BookingStatus.MENUNGGU_KONFIRMASI.name, BookingStatus.DIKONFIRMASI.name)
+
+    /**
+     * Pelanggan membatalkan booking miliknya selama belum diservis. Dalam satu transaksi: status
+     * jadi DIBATALKAN, voucher dan poin yang terpakai dikembalikan, dan jamnya dilepas.
+     */
+    fun batalkanOlehPelanggan(
+        bookingId: String,
+        onSuccess: () -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+        if (uid == null) {
+            onError(IllegalStateException("Belum login."))
+            return
+        }
+        val bookingRef = db.collection(COLLECTION).document(bookingId)
+        val userRef = db.collection("users").document(uid)
+
+        db.runTransaction { tx ->
+            val booking = tx.get(bookingRef)
+            check(booking.exists() && booking.getString("customerId") == uid) { "Booking tidak ditemukan." }
+            check(booking.getString("status") in statusBisaDiubahPelanggan) {
+                "Booking ini sudah tidak bisa dibatalkan."
+            }
+            val voucherId = booking.getString("voucherId")?.takeIf { it.isNotBlank() }
+            val poinDipakai = (booking.get("pointsUsed") as? Number)?.toLong() ?: 0L
+            val saldo = if (poinDipakai > 0L) (tx.get(userRef).get("points") as? Number)?.toLong() ?: 0L else 0L
+            val slotRef = slotRefDari(booking)
+            val slotSnap = tx.get(slotRef)
+
+            tx.update(
+                bookingRef,
+                mapOf(
+                    "status" to BookingStatus.DIBATALKAN.name,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            )
+            if (voucherId != null) tx.update(db.collection("vouchers").document(voucherId), "dipakai", false)
+            if (poinDipakai > 0L) {
+                tx.update(userRef, mapOf("points" to saldo + poinDipakai, "lastRefundBookingId" to bookingId))
+                tx.set(
+                    db.collection("points_transactions").document("refund_$bookingId"),
+                    hashMapOf(
+                        "customerId" to uid,
+                        "bookingId" to bookingId,
+                        "type" to "REFUND",
+                        "points" to poinDipakai,
+                        "description" to "Poin dikembalikan, booking dibatalkan",
+                        "createdAt" to FieldValue.serverTimestamp()
+                    )
+                )
+            }
+            if (slotSnap.exists()) {
+                tx.update(slotRef, "terisi", maxOf(0L, (slotSnap.getLong("terisi") ?: 0L) - 1L))
+            }
+            null
+        }.addOnSuccessListener { onSuccess() }
+            .addOnFailureListener(onError)
+    }
+
+    /**
+     * Pelanggan memindahkan jadwal booking yang belum diservis. Jadwal baru perlu dikonfirmasi
+     * bengkel lagi, jadi status kembali ke MENUNGGU_KONFIRMASI.
+     */
+    fun ubahJadwal(
+        bookingId: String,
+        tanggalBaru: String,
+        jamBaru: String,
+        onSuccess: () -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+        if (uid == null) {
+            onError(IllegalStateException("Belum login."))
+            return
+        }
+        val bookingRef = db.collection(COLLECTION).document(bookingId)
+
+        db.runTransaction { tx ->
+            val booking = tx.get(bookingRef)
+            check(booking.exists() && booking.getString("customerId") == uid) { "Booking tidak ditemukan." }
+            check(booking.getString("status") in statusBisaDiubahPelanggan) {
+                "Jadwal booking ini sudah tidak bisa diubah."
+            }
+            require(jamBaru in SlotRepository.JAM_KEDATANGAN) { "Jam tidak valid." }
+            val hariIni = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(java.util.Date())
+            require(Regex("""\d{4}-\d{2}-\d{2}""").matches(tanggalBaru) && tanggalBaru >= hariIni) {
+                "Tanggal tidak valid."
+            }
+            val workshopId = booking.getString("workshopId").orEmpty()
+            val lamaRef = slotRefDari(booking)
+            val baruRef = db.collection(SlotRepository.COLLECTION)
+                .document(SlotRepository.idSlot(workshopId, tanggalBaru, jamBaru))
+            check(lamaRef.id != baruRef.id) { "Jadwal baru sama dengan jadwal sekarang." }
+
+            val lamaSnap = tx.get(lamaRef)
+            val baruSnap = tx.get(baruRef)
+            check(!SlotRepository.penuh((baruSnap.getLong("terisi") ?: 0L).toInt())) {
+                "Jam $jamBaru sudah penuh. Pilih jam lain."
+            }
+
+            tx.update(
+                bookingRef,
+                mapOf(
+                    "bookingDate" to tanggalBaru,
+                    "bookingTime" to jamBaru,
+                    "status" to BookingStatus.MENUNGGU_KONFIRMASI.name,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            )
+            if (lamaSnap.exists()) {
+                tx.update(lamaRef, "terisi", maxOf(0L, (lamaSnap.getLong("terisi") ?: 0L) - 1L))
+            }
+            naikkanSlot(tx, baruRef, baruSnap, workshopId, tanggalBaru, jamBaru)
+            null
+        }.addOnSuccessListener { onSuccess() }
             .addOnFailureListener(onError)
     }
 

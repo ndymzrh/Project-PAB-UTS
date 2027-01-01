@@ -163,6 +163,8 @@ class PelangganDetailActivity : AppCompatActivity() {
     }
 
     private fun gagal(e: Exception) {
-        Toast.makeText(this, "Gagal memuat: ${e.message}", Toast.LENGTH_LONG).show()
+        // Setelah keluar akun aturan menolak baca: bukan galat bagi pengguna
+        if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser == null) return
+        Toast.makeText(this, "Gagal memuat data pelanggan. Periksa koneksi lalu coba lagi.", Toast.LENGTH_LONG).show()
     }
 }

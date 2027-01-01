@@ -32,6 +32,7 @@ class BookingSuccessActivity : AppCompatActivity() {
     private var langkahDipilih = -1
     private var animDetail: ValueAnimator? = null
     private var langkahTerakhirLama = -1
+    private var sedangMengubah = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,6 +68,8 @@ class BookingSuccessActivity : AppCompatActivity() {
             }
             finish()
         }
+        binding.btnBatalkan.setOnClickListener { bookingSaatIni?.let { mintaBatalkan(it) } }
+        binding.btnUbahJadwal.setOnClickListener { bookingSaatIni?.let { mintaUbahJadwal(it) } }
         binding.btnViewPoints.setOnClickListener {
             startActivity(Intent(this, RiwayatPoinCustActivity::class.java))
         }
@@ -143,6 +146,57 @@ class BookingSuccessActivity : AppCompatActivity() {
         val selesai = booking.status == BookingStatus.SELESAI
         btnInvoice.isVisible = selesai
         btnViewPoints.isVisible = !booking.status.isFailed()
+
+        // Jadwal dan pembatalan hanya selama booking belum diservis
+        val bisaDiubah = booking.status == BookingStatus.MENUNGGU_KONFIRMASI ||
+                booking.status == BookingStatus.DIKONFIRMASI
+        btnUbahJadwal.isVisible = bisaDiubah
+        btnBatalkan.isVisible = bisaDiubah
+    }
+
+    private fun mintaBatalkan(booking: BookingRecord) {
+        if (sedangMengubah) return
+        val pengembalian = buildList {
+            if (booking.voucherId != null) add("voucher")
+            add("poin yang dipakai")
+        }.joinToString(" dan ")
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("Batalkan booking?")
+            .setMessage("Booking ${booking.id} akan dibatalkan dan tidak bisa diaktifkan lagi. Jika ada, $pengembalian dikembalikan.")
+            .setPositiveButton("Batalkan booking") { _, _ ->
+                sedangMengubah = true
+                BookingRepository.batalkanOlehPelanggan(
+                    booking.id,
+                    onSuccess = {
+                        sedangMengubah = false
+                        toast("Booking dibatalkan")
+                    },
+                    onError = {
+                        sedangMengubah = false
+                        toast(it.message ?: "Gagal membatalkan booking")
+                    }
+                )
+            }
+            .setNegativeButton("Tidak", null)
+            .show()
+    }
+
+    private fun mintaUbahJadwal(booking: BookingRecord) {
+        if (sedangMengubah) return
+        tampilkanUbahJadwal(booking) { tanggal, jam ->
+            sedangMengubah = true
+            BookingRepository.ubahJadwal(
+                booking.id, tanggal, jam,
+                onSuccess = {
+                    sedangMengubah = false
+                    toast("Jadwal diubah. Menunggu konfirmasi bengkel lagi.")
+                },
+                onError = {
+                    sedangMengubah = false
+                    toast(it.message ?: "Gagal mengubah jadwal")
+                }
+            )
+        }
     }
 
     private fun tampilkanDetailLangkah(booking: BookingRecord) = with(binding) {

@@ -1,7 +1,6 @@
 package id.ac.stmi.mobileproject
 
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
@@ -34,6 +33,8 @@ class BookingActivityCustomer : AppCompatActivity() {
     private val jadwalFormat = SimpleDateFormat("EEEE, d MMMM yyyy", Locale("id", "ID"))
     private val idFormat = NumberFormat.getIntegerInstance(Locale("id", "ID"))
     private val timeChips = linkedMapOf<String, Chip>()
+    private var slotListener: ListenerRegistration? = null
+    private var terisiPerJam: Map<String, Int> = emptyMap()
 
     private var vehicleListener: ListenerRegistration? = null
     private var pointsListener: ListenerRegistration? = null
@@ -61,6 +62,7 @@ class BookingActivityCustomer : AppCompatActivity() {
             selectedWorkshopId = result.data?.getStringExtra(BengkelActivityCustomer.RESULT_ID)
             selectedWorkshopName = result.data?.getStringExtra(BengkelActivityCustomer.RESULT_NAMA)
             renderWorkshop()
+            pantauSlot()
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -139,6 +141,7 @@ class BookingActivityCustomer : AppCompatActivity() {
         vehicleListener?.remove()
         voucherListener?.remove()
         pointsListener?.remove()
+        slotListener?.remove()
         super.onDestroy()
     }
 
@@ -268,46 +271,39 @@ class BookingActivityCustomer : AppCompatActivity() {
         binding.calendarView.setSelectedDate(selectedDateIso) // pulihkan setelah layar diputar
         binding.calendarView.onDateSelected = { iso ->
             selectedDateIso = iso
-            refreshJamTersedia()
+            pantauSlot()
             renderSelectedDateTime()
         }
 
-        val primary = ContextCompat.getColor(this, R.color.bk_primary)
-        val abu = ContextCompat.getColor(this, R.color.bk_text_secondary)
-        val states = arrayOf(
-            intArrayOf(-android.R.attr.state_enabled),
-            intArrayOf(android.R.attr.state_checked),
-            intArrayOf()
-        )
-        val warnaLatar = ColorStateList(states, intArrayOf(ContextCompat.getColor(this, R.color.bk_track_bg), primary, ContextCompat.getColor(this, R.color.bk_surface)))
-        val warnaGaris = ColorStateList(states, intArrayOf(ContextCompat.getColor(this, R.color.bk_stroke_soft), primary, primary))
-        val warnaTeks = ColorStateList(states, intArrayOf(abu, Color.WHITE, ContextCompat.getColor(this, R.color.bk_primary_text)))
-
-        JAM_TERSEDIA.forEach { jam ->
-            val chip = Chip(this).apply {
-                id = View.generateViewId()
-                text = jam
-                isCheckable = true
-                isCheckedIconVisible = false
-                chipBackgroundColor = warnaLatar
-                chipStrokeColor = warnaGaris
-                chipStrokeWidth = resources.displayMetrics.density
-                setTextColor(warnaTeks)
-                setOnCheckedChangeListener { _, checked ->
-                    if (checked) {
-                        selectedTime = jam
-                        renderSelectedDateTime()
-                    }
-                }
+        SlotRepository.JAM_KEDATANGAN.forEach { jam ->
+            val chip = buatChipJam(jam) {
+                selectedTime = jam
+                renderSelectedDateTime()
             }
             timeChips[jam] = chip
             binding.chipGroupJam.addView(chip)
         }
         selectedTime?.let { timeChips[it]?.isChecked = true }
+        pantauSlot()
+    }
+
+    /** Ikuti kuota jam untuk bengkel dan tanggal terpilih, supaya jam yang penuh tidak bisa dipilih. */
+    private fun pantauSlot() {
+        slotListener?.remove()
+        slotListener = null
+        terisiPerJam = emptyMap()
+        val bengkel = selectedWorkshopId
+        val tanggal = selectedDateIso
+        if (bengkel != null && tanggal != null) {
+            slotListener = SlotRepository.listenHari(bengkel, tanggal) {
+                terisiPerJam = it
+                refreshJamTersedia()
+            }
+        }
         refreshJamTersedia()
     }
 
-    /** Kalau tanggalnya hari ini, jam yang sudah lewat tidak bisa dipilih. */
+    /** Jam yang sudah lewat (hari ini) atau sudah penuh tidak bisa dipilih. */
     private fun refreshJamTersedia() {
         val sekarang = Calendar.getInstance()
         val hariIni = dateStoreFormat.format(sekarang.time) == selectedDateIso
@@ -315,8 +311,9 @@ class BookingActivityCustomer : AppCompatActivity() {
         timeChips.forEach { (jam, chip) ->
             val menit = jam.substring(0, 2).toInt() * 60 + jam.substring(3).toInt()
             val lewat = hariIni && menit <= menitSekarang
-            chip.isEnabled = !lewat
-            if (lewat && chip.isChecked) {
+            val tidakTersedia = lewat || SlotRepository.penuh(terisiPerJam[jam] ?: 0)
+            chip.isEnabled = !tidakTersedia
+            if (tidakTersedia && chip.isChecked) {
                 binding.chipGroupJam.clearCheck()
                 selectedTime = null
             }
@@ -419,7 +416,6 @@ class BookingActivityCustomer : AppCompatActivity() {
     companion object {
         const val EXTRA_SERVICE_IDS = "service_ids"
         /** Pilihan jam kedatangan. Ubah daftar ini sesuai jam buka bengkel. */
-        private val JAM_TERSEDIA = listOf("08:00", "09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00")
         private const val KEY_BOOKING_ID = "booking_id"
         private const val KEY_DATE = "booking_date"
         private const val KEY_TIME = "booking_time"

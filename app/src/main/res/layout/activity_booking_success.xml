@@ -249,6 +249,39 @@
             app:backgroundTint="@color/bk_primary"
             app:cornerRadius="16dp" />
 
+        <!-- Muncul selama booking belum diservis -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnUbahJadwal"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="18dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Ubah jadwal"
+            android:textAllCaps="false"
+            android:textColor="@android:color/white"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:backgroundTint="@color/bk_primary"
+            app:cornerRadius="16dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBatalkan"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Batalkan booking"
+            android:textAllCaps="false"
+            android:textColor="@color/bk_red_dot"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:backgroundTint="@color/bk_surface"
+            app:cornerRadius="16dp"
+            app:strokeColor="@color/bk_red_dot"
+            app:strokeWidth="1dp" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnViewPoints"
             android:layout_width="match_parent"

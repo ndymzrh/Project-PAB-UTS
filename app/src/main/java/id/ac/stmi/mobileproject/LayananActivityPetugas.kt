@@ -8,6 +8,7 @@ import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -129,7 +130,7 @@ class LayananActivityPetugas : AppCompatActivity() {
             form.swAktif.isChecked = true
         }
 
-        val dialog = AlertDialog.Builder(this)
+        val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(if (layanan == null) "Tambah Layanan" else "Edit Layanan")
             .setView(form.root)
             .setPositiveButton("Simpan", null) // diatur di bawah agar dialog tidak menutup saat input salah
@@ -206,7 +207,7 @@ class LayananActivityPetugas : AppCompatActivity() {
      */
     private fun ubahStatusAktif(layanan: Layanan) {
         if (layanan.aktif) {
-            AlertDialog.Builder(this)
+            MaterialAlertDialogBuilder(this)
                 .setTitle("Nonaktifkan layanan?")
                 .setMessage(
                     "\"${layanan.nama}\" tidak akan tampil lagi di aplikasi customer. " +

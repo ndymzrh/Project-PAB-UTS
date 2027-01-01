@@ -47,6 +47,15 @@ service cloud.firestore {
           == get(userPath(request.auth.uid)).data.points - jumlah;
     }
 
+    // Booking milik pengguna yang sedang login dibatalkan olehnya dalam transaksi yang sama
+    // (status sebelumnya masih bisa dibatalkan). Dipakai untuk mengembalikan voucher dan poin.
+    function dibatalkanPelanggan(bookingId) {
+      let path = /databases/$(database)/documents/bookings/$(bookingId);
+      return get(path).data.customerId == request.auth.uid
+          && get(path).data.status in ['MENUNGGU_KONFIRMASI', 'DIKONFIRMASI']
+          && getAfter(path).data.status == 'DIBATALKAN';
+    }
+
     match /promos/{promoId} {
       allow read: if signedIn();
       allow create, update, delete: if isStaf();
@@ -86,6 +95,13 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys()
                .hasOnly(['dipakai', 'bookingId', 'tglDipakai']))
         ||
+        // Pelanggan membatalkan booking miliknya: voucher yang terpakai kembali tersedia
+        (resource.data.pemilik == request.auth.uid
+          && resource.data.dipakai == true
+          && request.resource.data.dipakai == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dipakai'])
+          && dibatalkanPelanggan(resource.data.bookingId))
+        ||
         // Petugas mengembalikan voucher saat booking ditolak/dibatalkan
         (isPetugas()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dipakai']))
@@ -116,6 +132,15 @@ service cloud.firestore {
           && request.resource.data.get('aktif', true) == resource.data.get('aktif', true)
           && request.resource.data.get('points', 0) <= resource.data.get('points', 0)
           && request.resource.data.get('points', 0) >= 0)
+        ||
+        // Pelanggan membatalkan booking: poin yang dipakai kembali, persis sebesar pointsUsed
+        (isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['points', 'lastRefundBookingId'])
+          && 'lastRefundBookingId' in request.resource.data
+          && dibatalkanPelanggan(request.resource.data.lastRefundBookingId)
+          && request.resource.data.points == resource.data.points
+               + get(/databases/$(database)/documents/bookings/$(request.resource.data.lastRefundBookingId)).data.pointsUsed)
         ||
         (isPetugas()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points']))
@@ -213,7 +238,53 @@ service cloud.firestore {
             ? request.resource.data.discount == request.resource.data.pointsUsed
             : voucherSah());
 
-      allow update: if isPetugas() && resource.data.workshopId == bengkelSaya();
+      function masihBisaDiubah() {
+        return resource.data.status in ['MENUNGGU_KONFIRMASI', 'DIKONFIRMASI'];
+      }
+
+      allow update: if
+        // Petugas bengkelnya: hanya kolom progres, dan tidak setelah status akhir.
+        // Harga, poin yang diperkirakan, dan data pelanggan tidak boleh diubah.
+        (isPetugas() && resource.data.workshopId == bengkelSaya()
+          && !(resource.data.status in ['SELESAI', 'DITOLAK', 'DIBATALKAN'])
+          && request.resource.data.status in
+               ['MENUNGGU_KONFIRMASI', 'DIKONFIRMASI', 'SEDANG_DISERVIS', 'SELESAI', 'DITOLAK', 'DIBATALKAN']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+               'status', 'updatedAt', 'technicianId', 'technicianName', 'petugasId',
+               'confirmedAt', 'confirmedBy', 'inServiceAt', 'completedAt',
+               'awardedPoints', 'pointsStatus', 'pointsAwardedAt'])
+          && request.resource.data.awardedPoints in
+               [resource.data.awardedPoints, resource.data.estimatedPoints])
+        ||
+        // Pelanggan membatalkan booking miliknya selama belum diservis
+        (resource.data.customerId == request.auth.uid
+          && masihBisaDiubah()
+          && request.resource.data.status == 'DIBATALKAN'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']))
+        ||
+        // Pelanggan memindahkan jadwal: perlu dikonfirmasi bengkel lagi
+        (resource.data.customerId == request.auth.uid
+          && masihBisaDiubah()
+          && request.resource.data.status == 'MENUNGGU_KONFIRMASI'
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['bookingDate', 'bookingTime', 'status', 'updatedAt']));
+      allow delete: if false;
+    }
+
+    // Kuota booking per bengkel, tanggal, dan jam (lihat SlotRepository). Batas 3 harus sama
+    // dengan SlotRepository.KAPASITAS. Angka hanya boleh berubah satu per tulis.
+    match /slots/{slotId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['workshopId', 'tanggal', 'jam', 'terisi'])
+        && request.resource.data.terisi == 1
+        && slotId == request.resource.data.workshopId + '_' + request.resource.data.tanggal
+             + '_' + request.resource.data.jam.replace(':', '');
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['terisi'])
+        && request.resource.data.terisi >= 0
+        && request.resource.data.terisi <= 3
+        && math.abs(request.resource.data.terisi - resource.data.terisi) <= 1;
       allow delete: if false;
     }
 
@@ -226,6 +297,13 @@ service cloud.firestore {
         || (request.resource.data.customerId == request.auth.uid
             && request.resource.data.type == 'REDEEM'
             && request.resource.data.points < 0)
+        // Pelanggan membatalkan booking: poin yang dipakai dikembalikan, persis sebesar pointsUsed
+        || (request.resource.data.customerId == request.auth.uid
+            && request.resource.data.type == 'REFUND'
+            && transactionId == 'refund_' + request.resource.data.bookingId
+            && dibatalkanPelanggan(request.resource.data.bookingId)
+            && request.resource.data.points
+                 == get(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.pointsUsed)
       );
 
       allow update, delete: if false;

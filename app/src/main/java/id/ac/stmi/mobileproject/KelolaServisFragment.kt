@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -216,7 +217,7 @@ class KelolaServisFragment : Fragment() {
         if (dialog?.isShowing == true) return
         val pilihan = TeknisiRepository.tersediaUntuk(booking, teknisi, semua)
         if (pilihan.isEmpty()) {
-            dialog = AlertDialog.Builder(requireContext())
+            dialog = MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Tidak ada teknisi tersedia")
                 .setMessage("Semua teknisi di ${booking.workshopName} sedang bertugas atau belum didaftarkan.")
                 .setPositiveButton("Kelola Teknisi") { _, _ ->
@@ -227,7 +228,7 @@ class KelolaServisFragment : Fragment() {
             return
         }
         var posisi = pilihan.indexOfFirst { it.id == booking.technicianId }.coerceAtLeast(0)
-        dialog = AlertDialog.Builder(requireContext())
+        dialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle("Pilih teknisi")
             .setSingleChoiceItems(pilihan.map { it.nama }.toTypedArray(), posisi) { _, i -> posisi = i }
             .setPositiveButton("Mulai Servis") { _, _ ->
@@ -241,7 +242,7 @@ class KelolaServisFragment : Fragment() {
     private fun mintaSelesaikan(booking: BookingRecord) {
         if (dialog?.isShowing == true) return
         val nama = booking.customerName.ifBlank { "customer" }
-        dialog = AlertDialog.Builder(requireContext())
+        dialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle("Selesaikan servis?")
             .setMessage(
                 "Points ${booking.estimatedPointsText} akan langsung ditambahkan ke $nama " +

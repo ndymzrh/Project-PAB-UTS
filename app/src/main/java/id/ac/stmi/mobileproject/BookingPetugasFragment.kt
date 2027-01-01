@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -227,16 +228,15 @@ class BookingPetugasFragment : Fragment() {
                     "Points ${booking.estimatedPointsText} akan langsung ditambahkan ke $nama " +
                     "dan status tidak bisa diubah lagi."
             BookingStatus.DITOLAK -> "Tolak booking?" to
-                    "Booking ${booking.id} akan ditolak dan status tidak bisa diubah lagi."
-            BookingStatus.DIBATALKAN -> "Batalkan booking?" to
-                    "Booking ${booking.id} akan dibatalkan dan status tidak bisa diubah lagi."
+                    "Booking ${booking.id} akan ditolak, voucher dan poin pelanggan dikembalikan, " +
+                    "dan status tidak bisa diubah lagi."
             else -> null
         }
 
         if (konfirmasi == null) {
             ubahStatus(booking, status, ditugaskan)
         } else {
-            AlertDialog.Builder(requireContext())
+            MaterialAlertDialogBuilder(requireContext())
                 .setTitle(konfirmasi.first)
                 .setMessage(konfirmasi.second)
                 .setPositiveButton("Ya") { _, _ -> ubahStatus(booking, status, ditugaskan) }

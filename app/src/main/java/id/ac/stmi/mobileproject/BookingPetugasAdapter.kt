@@ -82,8 +82,7 @@ class BookingPetugasAdapter(
                 val statuses = listOf(
                     BookingStatus.MENUNGGU_KONFIRMASI,
                     BookingStatus.DIKONFIRMASI,
-                    BookingStatus.DITOLAK,
-                    BookingStatus.DIBATALKAN
+                    BookingStatus.DITOLAK
                 )
                 val labels = statuses.map { it.label }
                 statusInput.setAdapter(

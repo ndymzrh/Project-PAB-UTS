@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.fragment.app.Fragment
 import androidx.core.content.ContextCompat
 import com.google.firebase.auth.FirebaseAuth
@@ -196,7 +197,7 @@ class AccountPetugasFragment : Fragment() {
     }
 
     private fun konfirmasiLogout() {
-        AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle("Keluar Akun")
             .setMessage("Apakah Anda yakin ingin keluar dari aplikasi?")
             .setPositiveButton("Ya, Keluar") { _, _ ->

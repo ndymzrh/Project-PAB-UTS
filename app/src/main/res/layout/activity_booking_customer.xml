@@ -439,6 +439,14 @@
                         app:chipSpacingVertical="4dp"
                         app:selectionRequired="true"
                         app:singleSelection="true" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Jam berwarna abu-abu sudah lewat atau sudah penuh."
+                        android:textColor="@color/bk_text_secondary"
+                        android:textSize="12sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
